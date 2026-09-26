@@ -7,6 +7,10 @@
 용어의 원형과 의미를 이해하고, 관련 개념을 따라가며
 자연스럽게 다음 지식으로 이동하도록 돕는 학습 플랫폼입니다.
 
+## Links
+
+**Development Log:** [프로젝트 개발 기록](https://heyunctl.tistory.com/pages/connected-it-learning-%EA%B0%80%EC%B9%AD)
+
 
 ## 왜 만들게 되었나
 
