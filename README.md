@@ -688,10 +688,10 @@ PostgreSQL에는 파일 자체가 아닌 경로 또는 URL을 저장하는 구�
 관계 데이터는 다음 세 테이블을 기준으로 구성한다.
 
 - `glossary`: 학습 대상이 되는 용어 정보
-- `relationship_types`: 관계 유형과 방향성 정보
-- `term_relationships`: 실제 용어 간 관계 정보
+- `relation_types`: 관계 유형과 방향성 정보
+- `glossary_links`: 실제 용어 간 관계 정보
 
-`relationship_types`에는 각 관계 유형과 함께
+`relation_types`에는 각 관계 유형과 함께
 해당 관계가 단방향인지 양방향인지를 저장한다.
 
 - 단방향: 구성, 종류, 동작 관련, 데이터 흐름, 선행 → 후행
@@ -702,7 +702,7 @@ PostgreSQL에는 파일 자체가 아닌 경로 또는 URL을 저장하는 구�
 
 실제 관계 데이터에는 다음 정보를 저장한다.
 
-`source_term_id / target_term_id / relationship_type_id / 관계 강도 / 관계 설명`
+`source_term_id / target_term_id / relation_type_id / 관계 강도 / 관계 설명`
 
 동일한 용어 쌍에 여러 관계 유형이 존재하는 경우에는
 각 관계를 별도의 데이터로 저장한다.
@@ -713,7 +713,7 @@ stdout을 이해한 뒤 Pipe를 학습하는
 `선행 → 후행` 관계가 될 수 있으므로
 두 관계를 각각 저장한다.
 
-반대로 `source_term_id`, `target_term_id`, `relationship_type_id`가
+반대로 `source_term_id`, `target_term_id`, `relation_type_id`가
 모두 같은 완전히 동일한 관계는
 중복 저장할 수 없도록 데이터베이스에서 제한한다.
 
@@ -1055,11 +1055,11 @@ FastAPI와 PostgreSQL은 Docker Compose가 구성한
 
 ### Backend
 
-- [ ] FastAPI 프로젝트 기본 구조 구성
-- [ ] 데이터베이스 연결
-- [ ] 용어 조회 API 구현
-- [ ] 분류 및 태그 조회 API 구현
-- [ ] 개념 간 관계 조회 API 구현
+- [x] FastAPI 프로젝트 기본 구조 구성
+- [x] 데이터베이스 연결
+- [x] 용어 조회 API 구현
+- [x] 분류 및 태그 조회 API 구현
+- [x] 개념 간 관계 조회 API 구현
 - [ ] 관계 기반 신규 학습 대상 조회 API 구현
 - [ ] 사용자별 표시 정보 설정 저장 API 구현
 - [ ] 학습 결과(`다시 / 보통 / 쉬움`) 저장 API 구현
