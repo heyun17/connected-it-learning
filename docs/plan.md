@@ -30,6 +30,7 @@
 - 테스트 용어 5~10개와 관계 데이터 입력
 - FastAPI와 PostgreSQL 연결
 - 용어 / 분류 / 태그 / 관계 조회
+- Docker Compose로 FastAPI + PostgreSQL 로컬 실행 확인
 - 기본 학습 카드 UI 구현
 - 1·2·3단계에 따른 정보 표시
 - 관련 개념 확인 및 이동
@@ -56,11 +57,8 @@
 - 신규 용어 10개 1단계 완료 후 해금 기능 구현
 - 사용자별 표시 정보 설정 구현
 - 전체 학습 흐름 통합 및 주요 버그 수정
-- FastAPI Docker 환경 구성
-- PostgreSQL 컨테이너 구성
-- Docker Compose로 FastAPI + PostgreSQL 연결
 - 환경변수 및 설정 분리
-- 로컬 Docker Compose 실행 확인
+- Docker / Docker Compose 배포 설정 점검
 - Cloud 환경 1차 배포
 - 실제 배포 환경에서 핵심 학습 흐름 테스트
 - README / Architecture 초안 작성
