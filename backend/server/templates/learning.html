@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connected IT Learning</title>
+    <link rel="stylesheet" href="/static/css/learning.css">
+</head>
+<body data-initial-term-id="{{ initial_term_id }}">
+    <main class="page-shell">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Connected IT Learning</p>
+                <h1>학습 카드</h1>
+            </div>
+            <div class="stage-control" aria-label="시연용 학습 단계 선택">
+                <span>시연 단계</span>
+                <button type="button" class="stage-button is-active" data-stage="1">1단계</button>
+                <button type="button" class="stage-button" data-stage="2">2단계</button>
+                <button type="button" class="stage-button" data-stage="3">3단계</button>
+            </div>
+        </header>
+
+        <section class="learning-layout">
+            <article class="learning-card" id="learning-card" aria-live="polite">
+                <div class="card-meta">
+                    <span class="category-badge" id="category-badge">불러오는 중</span>
+                    <div class="tag-list" id="tag-list"></div>
+                </div>
+
+                <div class="card-front">
+                    <p class="stage-label" id="stage-label">1단계 · 이름과 정체 파악</p>
+                    <h2 id="term-name">...</h2>
+                    <p class="full-name full-name-front" id="full-name-front"></p>
+                </div>
+
+                <button type="button" id="reveal-button" class="primary-button">답 확인</button>
+
+                <div id="answer-area" class="answer-area" hidden>
+                    <div id="stage-content"></div>
+                </div>
+
+                <p class="status-message" id="status-message" role="status"></p>
+            </article>
+
+            <aside class="related-panel">
+                <div class="related-heading">
+                    <div>
+                        <p class="eyebrow">Relationship</p>
+                        <h2>관련 개념</h2>
+                    </div>
+                    <span class="related-count" id="related-count">0</span>
+                </div>
+
+                <p class="panel-help">관련 개념을 누르면 페이지 전체를 새로고침하지 않고 같은 카드에서 이동합니다.</p>
+                <div id="related-list" class="related-list"></div>
+            </aside>
+        </section>
+    </main>
+
+    <script src="/static/js/learning.js" defer></script>
+</body>
+</html>
