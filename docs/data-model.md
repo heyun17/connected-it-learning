@@ -15,6 +15,7 @@ Connected IT Learning에서 사용하는 PostgreSQL 데이터 구조를 정리�
 - 분류
 - 태그
 - 개념 간 관계
+- 사용자
 - 사용자별 학습 상태
 - 학습 기록
 - 미디어 경로
@@ -39,6 +40,14 @@ glossary_links ──→ relation_types
     │
     └──── glossary
 
+users
+    │
+    │ 1:N
+    ▼
+user_term_progress
+    ▲
+    │ N:1
+    │
 glossary
     │
     │ 1:N
@@ -56,8 +65,8 @@ review_logs
 
 사용자의 현재 학습 상태와 과거 학습 기록도 서로 분리해서 관리한다.
 
-`user_term_progress`는 `user_id`로 사용자도 식별하지만,
-사용자 인증 방식과 사용자 테이블 구조는 아직 확정하지 않았다.
+초기 버전에서는 `users` 테이블로 사용자를 식별하고,
+`user_term_progress`의 `user_id`를 통해 각 사용자의 학습 상태를 분리한다.
 
 
 ## 용어 데이터
@@ -432,6 +441,43 @@ UDP → TCP
 이를 통해 용어 삭제 과정에서 관계 데이터가 의도하지 않게 함께 사라지는 것을 방지한다.
 
 
+## 사용자 데이터
+
+### users
+
+초기 버전의 사용자를 식별하기 위한 기본 정보를 저장한다.
+
+기본 구조:
+
+```text
+user_id
+username
+created_at
+```
+
+| 필드 | 역할 |
+| --- | --- |
+| `user_id` | 사용자 내부 식별자, Primary Key |
+| `username` | 사용자가 입력하는 이름 |
+| `created_at` | 사용자 생성 시점 |
+
+세부 규칙:
+
+- `username`은 UNIQUE로 관리
+- 사용자 이름 입력 시 앞뒤 공백을 제거한 값을 조회 및 저장에 사용
+- 기존 `username`이 있으면 해당 `user_id`를 사용
+- 기존 `username`이 없으면 새 사용자 행을 생성
+- 초기 버전의 사용자 이름 입력은 보안 인증이 아니라 사용자 선택 기능
+- 공개 서비스 단계에서 비밀번호, 이메일 등 인증 정보를 추가하더라도 다른 학습 데이터는 `user_id`를 기준으로 계속 연결
+
+관계:
+
+```text
+users 1 ─── N user_term_progress
+```
+
+
+
 ## 사용자별 학습 상태
 
 ### user_term_progress
@@ -469,6 +515,8 @@ updated_at
 | `updated_at` | 현재 상태가 마지막으로 변경된 시점 |
 
 `term_id`는 `glossary.term_id`를 참조한다.
+
+`user_id`는 `users.user_id`를 참조한다.
 
 
 ### 사용자와 용어의 UNIQUE 제약
@@ -518,9 +566,12 @@ user_term_progress 행 없음
 
 `user_term_progress`는 사용자 식별을 위해 `user_id`를 사용한다.
 
-사용자 인증 방식과 `user_id` 생성 방식은 아직 확정하지 않았다.
+`user_id`는 `users.user_id`를 참조한다.
 
-따라서 사용자 자체의 최종 테이블 구조는 인증 방식을 확정한 뒤 결정한다.
+초기 버전에서는 사용자 이름 입력으로 기존 사용자를 조회하거나 새 사용자를 생성한 뒤,
+해당 `user_id`를 현재 학습 세션에서 사용한다.
+
+공개 서비스 단계의 실제 인증 방식은 추후 확정한다.
 
 
 ## 학습 기록
@@ -580,6 +631,8 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 | --- | --- |
 | `glossary.term_id` | Primary Key |
 | `glossary.category_id` | `categories` 참조 |
+| `users.user_id` | Primary Key |
+| `users.username` | UNIQUE |
 | `term_tags` | 동일한 `term_id + tag_id` 중복 금지 |
 | `glossary_links` | 동일한 `source_term_id + target_term_id + relation_type_id` 중복 금지 |
 | `glossary_links` | 자기 자신과 관계 생성 금지 |
@@ -594,6 +647,7 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 
 | 데이터 | 역할 |
 | --- | --- |
+| `users` | 사용자 식별 정보 |
 | `glossary` | 용어 자체의 학습 정보 |
 | `categories` | 용어의 분류 |
 | `tags` | 학습 영역과 관련 주제 |
@@ -612,8 +666,7 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 - `common_usage`의 다중값 저장 방식
 - `usage_example`의 다중값 저장 방식
 - `visual_material`의 다중값 저장 방식
-- 사용자 인증 구조
-- `user_id` 생성 방식 및 사용자 테이블 구조
+- 공개 서비스 단계의 실제 사용자 인증 구조
 - 사용자별 표시 정보 설정 저장 구조
 - 사용자별 선택 폰트 및 기타 UI 설정 저장 구조
 - 학습 보상으로 해금된 UI 요소를 별도로 저장할지, 학습 진행 상태에서 계산할지 여부
