@@ -463,11 +463,14 @@ created_at
 
 세부 규칙:
 
-- `username`은 UNIQUE로 관리
 - 사용자 이름 입력 시 앞뒤 공백을 제거한 값을 조회 및 저장에 사용
+- `username` 조회와 중복 판정은 대소문자를 구분하지 않음
+- `Heyun`, `heyun`, `HEYUN`처럼 대소문자만 다른 이름은 같은 사용자로 처리
+- 대소문자를 구분하지 않는 기준으로 `username` 중복 생성을 방지
 - 기존 `username`이 있으면 해당 `user_id`를 사용
 - 기존 `username`이 없으면 새 사용자 행을 생성
 - 초기 버전의 사용자 이름 입력은 보안 인증이 아니라 사용자 선택 기능
+- 브라우저 세션에는 현재 `user_id`만 저장하고 세션 종료 후에는 다시 사용자 이름을 입력
 - 공개 서비스 단계에서 비밀번호, 이메일 등 인증 정보를 추가하더라도 다른 학습 데이터는 `user_id`를 기준으로 계속 연결
 
 관계:
@@ -632,7 +635,7 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 | `glossary.term_id` | Primary Key |
 | `glossary.category_id` | `categories` 참조 |
 | `users.user_id` | Primary Key |
-| `users.username` | UNIQUE |
+| `users.username` | 대소문자를 구분하지 않는 기준으로 중복 금지 |
 | `term_tags` | 동일한 `term_id + tag_id` 중복 금지 |
 | `glossary_links` | 동일한 `source_term_id + target_term_id + relation_type_id` 중복 금지 |
 | `glossary_links` | 자기 자신과 관계 생성 금지 |
