@@ -1,12 +1,12 @@
 const state = {
-    termId: Number(document.body.dataset.initialTermId || 1),
-    stage: 1,
-    term: null,
-    links: [],
+    current: null,
     revealed: false,
+    busy: false,
 };
 
 const elements = {
+    card: document.querySelector("#learning-card"),
+    completionCard: document.querySelector("#completion-card"),
     category: document.querySelector("#category-badge"),
     tags: document.querySelector("#tag-list"),
     stageLabel: document.querySelector("#stage-label"),
@@ -15,10 +15,17 @@ const elements = {
     revealButton: document.querySelector("#reveal-button"),
     answerArea: document.querySelector("#answer-area"),
     stageContent: document.querySelector("#stage-content"),
+    ratingButtons: [...document.querySelectorAll(".rating-button")],
     status: document.querySelector("#status-message"),
-    relatedCount: document.querySelector("#related-count"),
-    relatedList: document.querySelector("#related-list"),
-    stageButtons: [...document.querySelectorAll(".stage-button")],
+    lapLabel: document.querySelector("#lap-label"),
+    progressLabel: document.querySelector("#progress-label"),
+    completedCount: document.querySelector("#completed-count"),
+    againCount: document.querySelector("#again-count"),
+    completionTitle: document.querySelector("#completion-title"),
+    logoutButton: document.querySelector("#logout-button"),
+    logoutModal: document.querySelector("#logout-modal"),
+    logoutCancel: document.querySelector("#logout-cancel"),
+    logoutConfirm: document.querySelector("#logout-confirm"),
 };
 
 const stageNames = {
@@ -58,15 +65,15 @@ function listBlock(title, values) {
     `;
 }
 
-function stageContent(term) {
-    if (state.stage === 1) {
+function stageContent(term, stage) {
+    if (stage === 1) {
         return [
             infoBlock("풀네임", term.full_name),
             infoBlock("사전적 의미", term.dictionary_meaning),
         ].join("");
     }
 
-    if (state.stage === 2) {
+    if (stage === 2) {
         return [
             infoBlock("풀네임", term.full_name),
             infoBlock("사전적 의미", term.dictionary_meaning),
@@ -86,107 +93,151 @@ function stageContent(term) {
     ].join("");
 }
 
-function renderCard() {
-    const term = state.term;
-    if (!term) return;
+function renderCard(data) {
+    state.current = data;
+    state.revealed = false;
+
+    if (data.complete) {
+        elements.card.hidden = true;
+        elements.completionCard.hidden = false;
+        elements.lapLabel.textContent = "학습 완료";
+        elements.progressLabel.textContent = "";
+        elements.completedCount.textContent = String(data.completed_count);
+        elements.againCount.textContent = String(data.again_count);
+        elements.completionTitle.textContent = "오늘의 학습을 완료했습니다.";
+        return;
+    }
+
+    elements.card.hidden = false;
+    elements.completionCard.hidden = true;
+
+    const term = data.term;
+    const stage = data.learning_stage || 1;
 
     elements.category.textContent = term.category.name;
     elements.tags.innerHTML = term.tags
         .map((tag) => `<span class="tag">${escapeHtml(tag.name)}</span>`)
         .join("");
-    elements.stageLabel.textContent = stageNames[state.stage];
+
+    elements.stageLabel.textContent = stageNames[stage];
     elements.termName.textContent = term.term;
 
-    const showFullNameOnFront = state.stage !== 3 && Boolean(term.full_name);
+    const showFullNameOnFront = stage !== 3 && Boolean(term.full_name);
     elements.fullNameFront.textContent = showFullNameOnFront ? term.full_name : "";
 
-    elements.stageContent.innerHTML = stageContent(term);
-    elements.answerArea.hidden = !state.revealed;
-    elements.revealButton.hidden = state.revealed;
-
-    elements.stageButtons.forEach((button) => {
-        button.classList.toggle("is-active", Number(button.dataset.stage) === state.stage);
-    });
-}
-
-function relationDirection(link) {
-    if (link.direction === "bidirectional") return "↔";
-    if (link.direction === "incoming") return "←";
-    return "→";
-}
-
-function renderLinks() {
-    elements.relatedCount.textContent = String(state.links.length);
-
-    if (state.links.length === 0) {
-        elements.relatedList.innerHTML = '<p class="empty-related">연결된 관련 개념이 없습니다.</p>';
-        return;
-    }
-
-    elements.relatedList.innerHTML = state.links.map((link) => `
-        <button type="button" class="related-item" data-term-id="${link.related_term.term_id}">
-            <span class="related-item-top">
-                <span class="related-term">${escapeHtml(link.related_term.term)}</span>
-                <span class="strength">${escapeHtml(link.strength)}</span>
-            </span>
-            <span class="relation-meta">${relationDirection(link)} ${escapeHtml(link.relation_type)}</span>
-            ${link.description ? `<span class="relation-description">${escapeHtml(link.description)}</span>` : ""}
-        </button>
-    `).join("");
-
-    elements.relatedList.querySelectorAll(".related-item").forEach((button) => {
-        button.addEventListener("click", () => {
-            loadTerm(Number(button.dataset.termId));
-        });
-    });
-}
-
-async function fetchJson(url) {
-    const response = await fetch(url);
-    if (!response.ok) {
-        const detail = await response.json().catch(() => ({}));
-        throw new Error(detail.detail || `요청 실패: ${response.status}`);
-    }
-    return response.json();
-}
-
-async function loadTerm(termId) {
-    elements.status.textContent = "";
-    elements.termName.textContent = "불러오는 중...";
+    elements.stageContent.innerHTML = stageContent(term, stage);
     elements.answerArea.hidden = true;
     elements.revealButton.hidden = false;
+    elements.status.textContent = data.message || "";
+
+    const lapText = data.lap_number === 1
+        ? "첫 바퀴"
+        : `재출제 ${data.lap_number - 1}바퀴`;
+    elements.lapLabel.textContent = lapText;
+    elements.progressLabel.textContent = `${data.lap_position} / ${data.lap_size}`;
+}
+
+async function fetchJson(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+        window.location.href = "/";
+        throw new Error("사용자 세션이 종료되었습니다.");
+    }
+
+    if (!response.ok) {
+        throw new Error(data.detail || `요청 실패: ${response.status}`);
+    }
+
+    return data;
+}
+
+async function loadCurrentCard() {
+    elements.status.textContent = "";
 
     try {
-        const [term, links] = await Promise.all([
-            fetchJson(`/api/glossary/${termId}`),
-            fetchJson(`/api/glossary/${termId}/links`),
-        ]);
-
-        state.termId = termId;
-        state.term = term;
-        state.links = links;
-        state.revealed = false;
-
-        history.replaceState(null, "", `/learn/${termId}`);
-        renderCard();
-        renderLinks();
+        const data = await fetchJson("/api/learning/current");
+        renderCard(data);
     } catch (error) {
         elements.status.textContent = error.message;
-        elements.termName.textContent = "용어를 불러오지 못했습니다.";
+    }
+}
+
+async function rateCard(rating) {
+    if (state.busy || !state.current || state.current.complete) return;
+
+    state.busy = true;
+    elements.ratingButtons.forEach((button) => {
+        button.disabled = true;
+    });
+    elements.status.textContent = "저장 중...";
+
+    try {
+        const data = await fetchJson("/api/learning/rate", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({rating}),
+        });
+        renderCard(data);
+    } catch (error) {
+        elements.status.textContent = error.message;
+    } finally {
+        state.busy = false;
+        elements.ratingButtons.forEach((button) => {
+            button.disabled = false;
+        });
+    }
+}
+
+function openLogoutModal() {
+    elements.logoutModal.hidden = false;
+    elements.logoutConfirm.focus();
+}
+
+function closeLogoutModal() {
+    elements.logoutModal.hidden = true;
+}
+
+async function logout() {
+    elements.logoutConfirm.disabled = true;
+
+    try {
+        await fetchJson("/api/session/logout", {method: "POST"});
+        window.location.href = "/";
+    } catch (error) {
+        elements.status.textContent = error.message;
+        closeLogoutModal();
+        elements.logoutConfirm.disabled = false;
     }
 }
 
 elements.revealButton.addEventListener("click", () => {
     state.revealed = true;
-    renderCard();
+    elements.answerArea.hidden = false;
+    elements.revealButton.hidden = true;
 });
 
-elements.stageButtons.forEach((button) => {
+elements.ratingButtons.forEach((button) => {
     button.addEventListener("click", () => {
-        state.stage = Number(button.dataset.stage);
-        state.revealed = false;
-        renderCard();
+        rateCard(Number(button.dataset.rating));
     });
 });
 
-loadTerm(state.termId);
+elements.logoutButton.addEventListener("click", openLogoutModal);
+elements.logoutCancel.addEventListener("click", closeLogoutModal);
+elements.logoutConfirm.addEventListener("click", logout);
+
+elements.logoutModal.addEventListener("click", (event) => {
+    if (event.target === elements.logoutModal) {
+        closeLogoutModal();
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !elements.logoutModal.hidden) {
+        closeLogoutModal();
+    }
+});
+
+loadCurrentCard();

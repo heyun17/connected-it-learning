@@ -3,7 +3,9 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
+from server.core.config import SESSION_SECRET
 from server.db.database import SessionLocal
 from server.db.init_db import create_schema, seed_demo_data
 from server.routes.api import router as api_router
@@ -22,8 +24,19 @@ async def lifespan(app: FastAPI):
 
 api = FastAPI(
     title="Connected IT Learning API",
-    version="0.2.0",
+    version="0.4.5",
     lifespan=lifespan,
+)
+
+# max_age=None makes this a browser-session cookie.
+# Closing the browser ends the selected-user session.
+api.add_middleware(
+    SessionMiddleware,
+    secret_key=SESSION_SECRET,
+    session_cookie="connected_it_session",
+    max_age=None,
+    same_site="lax",
+    https_only=False,
 )
 
 api.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")

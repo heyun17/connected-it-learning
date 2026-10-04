@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CategoryOut(BaseModel):
@@ -46,3 +46,30 @@ class RelationOut(BaseModel):
     strength: str
     description: str | None
     related_term: GlossarySummaryOut
+
+
+class UsernameIn(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+
+
+class SessionUserOut(BaseModel):
+    user_id: int
+    username: str
+
+
+class RatingIn(BaseModel):
+    rating: int
+
+
+class LearningCardOut(BaseModel):
+    complete: bool
+    term: GlossaryDetailOut | None = None
+    learning_stage: int | None = None
+    lap_number: int = 1
+    lap_position: int = 0
+    lap_size: int = 0
+    completed_count: int = 0
+    again_count: int = 0
+    deferred_count: int = 0
+    session_target_count: int = 0
+    message: str | None = None

@@ -1,6 +1,23 @@
 from __future__ import annotations
 
-from sqlalchemy import Boolean, CheckConstraint, Column, ForeignKey, Integer, JSON, String, Table, Text, UniqueConstraint
+from datetime import datetime
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    JSON,
+    String,
+    Table,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from server.db.database import Base
@@ -84,12 +101,106 @@ class GlossaryLink(Base):
     )
 
     link_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    source_term_id: Mapped[int] = mapped_column(ForeignKey("glossary.term_id", ondelete="CASCADE"), nullable=False)
-    target_term_id: Mapped[int] = mapped_column(ForeignKey("glossary.term_id", ondelete="CASCADE"), nullable=False)
-    relation_type_id: Mapped[int] = mapped_column(ForeignKey("relation_types.relation_type_id"), nullable=False)
+    source_term_id: Mapped[int] = mapped_column(
+        ForeignKey("glossary.term_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    target_term_id: Mapped[int] = mapped_column(
+        ForeignKey("glossary.term_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    relation_type_id: Mapped[int] = mapped_column(
+        ForeignKey("relation_types.relation_type_id"),
+        nullable=False,
+    )
     strength: Mapped[str] = mapped_column(String(10), nullable=False, default="보통")
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     source_term: Mapped[Glossary] = relationship(foreign_keys=[source_term_id])
     target_term: Mapped[Glossary] = relationship(foreign_keys=[target_term_id])
     relation_type: Mapped[RelationType] = relationship()
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(100), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+    term_progress: Mapped[list[UserTermProgress]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+
+Index("uq_users_username_lower", func.lower(User.username), unique=True)
+
+
+class UserTermProgress(Base):
+    __tablename__ = "user_term_progress"
+    __table_args__ = (
+        UniqueConstraint("user_id", "term_id", name="uq_user_term_progress"),
+        CheckConstraint("learning_stage IN (1, 2, 3)", name="ck_learning_stage"),
+    )
+
+    progress_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    term_id: Mapped[int] = mapped_column(
+        ForeignKey("glossary.term_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    learning_stage: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+    # FSRS values are prepared now, but scheduling is connected in the next step.
+    fsrs_state: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    fsrs_step: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    fsrs_stability: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fsrs_difficulty: Mapped[float | None] = mapped_column(Float, nullable=True)
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    last_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    user: Mapped[User] = relationship(back_populates="term_progress")
+    term: Mapped[Glossary] = relationship()
+    review_logs: Mapped[list[ReviewLog]] = relationship(
+        back_populates="progress",
+        cascade="all, delete-orphan",
+    )
+
+
+class ReviewLog(Base):
+    __tablename__ = "review_logs"
+    __table_args__ = (
+        CheckConstraint("rating IN (1, 3, 4)", name="ck_review_rating"),
+        CheckConstraint("learning_stage IN (1, 2, 3)", name="ck_review_learning_stage"),
+    )
+
+    review_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    progress_id: Mapped[int] = mapped_column(
+        ForeignKey("user_term_progress.progress_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    learning_stage: Mapped[int] = mapped_column(Integer, nullable=False)
+    reviewed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    next_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    progress: Mapped[UserTermProgress] = relationship(back_populates="review_logs")

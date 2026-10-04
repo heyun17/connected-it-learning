@@ -20,6 +20,7 @@ services:
       context: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg://connected:connected@database:5432/connected_it_learning
+      SESSION_SECRET: connected-it-learning-local-dev-secret
     ports:
       - "8000:8000"
     depends_on:

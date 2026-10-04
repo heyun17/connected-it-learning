@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connected IT Learning · 사용자 선택</title>
+    <link rel="stylesheet" href="/static/css/learning.css">
+</head>
+<body class="login-body">
+    <main class="login-shell">
+        <section class="login-card">
+            <p class="eyebrow">Connected IT Learning</p>
+            <h1>학습자 이름을 입력하세요</h1>
+            <p class="login-help">
+                기존 이름이면 학습 기록을 이어서 불러오고,
+                처음 사용하는 이름이면 새 학습자로 시작합니다.
+            </p>
+
+            <form id="login-form" class="login-form">
+                <label for="username">사용자 이름</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    maxlength="100"
+                    autocomplete="off"
+                    autofocus
+                    required
+                >
+                <button type="submit" class="primary-button login-button">시작하기</button>
+            </form>
+
+            <p id="login-status" class="status-message" role="status"></p>
+            <p class="login-note">대소문자는 구분하지 않습니다.</p>
+        </section>
+    </main>
+
+    <script src="/static/js/login.js" defer></script>
+</body>
+</html>

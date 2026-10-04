@@ -1,10 +1,23 @@
-from server.models.learning import Category, Glossary, GlossaryLink, RelationType, Tag, term_tags
+from server.models.learning import (
+    Category,
+    Glossary,
+    GlossaryLink,
+    RelationType,
+    ReviewLog,
+    Tag,
+    User,
+    UserTermProgress,
+    term_tags,
+)
 
 __all__ = [
     "Category",
     "Glossary",
     "GlossaryLink",
     "RelationType",
+    "ReviewLog",
     "Tag",
+    "User",
+    "UserTermProgress",
     "term_tags",
 ]
