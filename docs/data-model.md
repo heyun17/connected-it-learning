@@ -91,12 +91,37 @@ review_logs
 | 자주 사용하는 곳 | `common_usage` | 복수 값 |
 | 사용 예시 | `usage_example` | 복수 값 |
 | 시각 자료 | `visual_material` | 복수 값 |
+| 학습 우선순위 | `priority_level` | 단일, `1 / 2 / 3` |
 
 콘텐츠는 가능한 한 각 항목을 채우는 것을 기본으로 한다.
 
 다만 용어의 성격상 해당 정보가 존재하지 않는 경우에는 값을 비워둘 수 있다.
 
 `common_usage`, `usage_example`, `visual_material`처럼 여러 값을 가질 수 있는 필드의 PostgreSQL 내부 저장 방식은 구현 시 확정한다.
+
+
+
+### 학습 우선순위
+
+`priority_level`은 용어의 난이도가 아니라 학습 우선순위와 필수도를 저장한다.
+
+| 저장 값 | 사용자 표시 | 의미 |
+| ---: | --- | --- |
+| `1` | 필수 | IT 초보자가 반드시 먼저 알아야 할 핵심 용어 |
+| `2` | 권장 | 수업·실습·클라우드 계열 취업 준비에서 자주 접하는 용어 |
+| `3` | 전체 | 전체 학습목차에서 학습할 가치가 있으나 필수·권장보다 우선순위가 낮은 용어 |
+
+세 범위는 누적 관계로 사용한다.
+
+```text
+필수 범위: priority_level = 1
+권장 범위: priority_level <= 2
+전체 범위: priority_level <= 3
+```
+
+`priority_level`에는 `1`, `2`, `3`만 저장할 수 있도록 제약을 둔다.
+
+각 단계의 실제 용어 수는 전체 Anki 덱 선별 완료 후 확정한다.
 
 
 ### 풀네임과 관계 데이터
@@ -634,6 +659,7 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 | --- | --- |
 | `glossary.term_id` | Primary Key |
 | `glossary.category_id` | `categories` 참조 |
+| `glossary.priority_level` | `1 / 2 / 3`만 허용 |
 | `users.user_id` | Primary Key |
 | `users.username` | 대소문자를 구분하지 않는 기준으로 중복 금지 |
 | `term_tags` | 동일한 `term_id + tag_id` 중복 금지 |
