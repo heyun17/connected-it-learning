@@ -608,6 +608,42 @@ Domain Tag를 구분하기 위한 제한된 강조 색상을 사용한다.
 - 구체적인 폰트 목록과 각 폰트의 해금 조건은 추후 확정
 
 
+### Cloud 1차 배포 대상 — 잠정
+
+10/18 1차 배포 대상으로 **Oracle Cloud Infrastructure(OCI) Always Free Compute**를 잠정 선택한다.
+
+선정 이유:
+
+- AWS는 11~12월 수업에서 신규 계정 기준 실습이나 무료 혜택을 사용할 가능성이 있어 현재 가입을 보류
+- Google Cloud Always Free `e2-micro`는 1GB RAM과 제한된 무료 네트워크가 현재 프로젝트에 빠듯함
+- OCI A1 Always Free는 FastAPI + PostgreSQL + Docker Compose를 한 VM에서 운영하기에 상대적으로 여유 있는 자원을 제공
+- 현재 로컬 Docker Compose 구조를 VM에 거의 그대로 배포할 수 있음
+- 무료 사용 기간에 별도 만료일이 없음
+
+예상 초기 구성:
+
+```text
+OCI A1 VM
+1 OCPU
+4GB RAM
+Ubuntu
+└─ Docker Compose
+   ├─ FastAPI
+   └─ PostgreSQL
+```
+
+주의 사항:
+
+- Always Free Compute는 최근 7일 동안 CPU, 네트워크, A1의 경우 메모리 사용률까지 모두 낮으면 idle 인스턴스로 회수될 수 있음
+- 실제 배포 전 로컬에서 Docker Compose 메모리 사용량을 측정하고, 배포 후 OCI Monitoring의 MemoryUtilization을 확인
+- A1 4GB 구성에서는 메모리 20%가 약 0.8GB이므로 정상 서비스 운영만으로 idle 조건을 벗어나는지 확인
+- 무료 인스턴스 용량 부족으로 신규 생성이 지연될 가능성이 있으므로 배포 직전에 처음 시도하지 않고 사전 생성 가능 여부를 확인
+- PostgreSQL 데이터는 VM 회수나 재생성에 대비해 별도 백업 절차를 마련
+- 실제 계정 생성 시점의 Oracle Free Tier 정책과 제공 한도를 다시 확인
+
+OCI는 현재 **잠정 배포 대상**이며, 실제 자원 사용량 측정이나 가입 가능 여부에 문제가 생길 때만 다른 대형 클라우드를 재검토한다.
+
+
 ### 개발 환경 및 기술 구성
 
 - Backend: FastAPI
@@ -616,7 +652,7 @@ Domain Tag를 구분하기 위한 제한된 강조 색상을 사용한다.
 - Container: Docker / Docker Compose
 - Frontend: Jinja2 / HTML / CSS / Vanilla JavaScript
 - Client-Server Communication: Fetch API
-- Deployment: Cloud 환경 배포 예정
+- Deployment: Oracle Cloud Infrastructure(OCI) Always Free 잠정
 
 개발 환경:
 
@@ -643,7 +679,7 @@ Frontend 구성:
 - 내장할 폰트의 구체적인 목록
 - 각 추가 폰트의 구체적인 해금 조건
 - 폰트를 제외한 단계 완료 보상의 구체적인 형태
-- 최종 Cloud 배포 환경
+- 10/18 1차 배포에서 OCI 사용이 어려울 경우의 대체 Cloud 환경
 
 
 ## 개발 운영 원칙

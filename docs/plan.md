@@ -3,7 +3,7 @@
 | 9/23 ~ 9/28 | 설계 1차 고정 (완료) | 데이터 구조, 3단계 학습, 분류·태그, 관계 구조, FSRS 기반 복습 구조 |
 | 9/29 ~ 10/5 | 핵심 흐름 1회 완주 + 1차 시연 | PostgreSQL → FastAPI → 사용자 선택 → 기본 UI → 단계 전환 → 관계 이동 → 학습 결과 및 복습 상태 저장 → 1차 시연 |
 | 10/6 ~ 10/11 | 핵심 로직 확장 | 초기 데이터 50개, 관계 기반 신규 학습 경로, FSRS 복습 대상 구성, 당일 재출제 및 이월 처리 |
-| 10/12 ~ 10/18 | 로컬 MVP 완성 + 1차 배포 | 사용자별 설정, 전체 기능 통합, Docker / Docker Compose, Cloud 1차 배포 |
+| 10/12 ~ 10/18 | 로컬 MVP 완성 + 1차 배포 | 사용자별 설정, 전체 기능 통합, Docker / Docker Compose, OCI 1차 배포(잠정) |
 | 10/19 ~ 10/23 | 1차 세미 프로젝트 | 개인 프로젝트 작업 중단 |
 | 10/23 수업 후 ~ 10/25 | 최종 배포·포트폴리오화 | 최종 버그 수정, 재배포, 전체 흐름 테스트, Screenshot, Troubleshooting, README / Architecture 최종 정리 |
 
@@ -87,7 +87,7 @@
 - 전체 학습 흐름 통합 및 주요 버그 수정
 - 환경변수 및 설정 분리
 - Docker / Docker Compose 배포 설정 점검
-- Cloud 환경 1차 배포
+- Oracle Cloud Infrastructure(OCI) Always Free 1차 배포(잠정)
 - 실제 배포 환경에서 핵심 학습 흐름 테스트
 - README / Architecture 초안 작성
 
