@@ -10,7 +10,7 @@ Connected IT Learning은 IT 용어를 개별적으로 암기하는 대신
 
 ## Links
 
-- **Development Log:** [프로젝트 개발 기록](https://heyunctl.tistory.com/pages/connected-it-learning-%EA%B0%80%EC%B9%AD)
+- **Development Blog:** [프로젝트 개발 기록](https://heyunctl.tistory.com/pages/connected-it-learning-%EA%B0%80%EC%B9%AD)
 - **Development Plan:** [docs/plan.md](docs/plan.md)
 - **Design Decisions:** [docs/decisions.md](docs/decisions.md)
 - **Decision Log:** [docs/decision-log.md](docs/decision-log.md)
@@ -408,10 +408,10 @@ FSRS를 이용한 실제 다음 복습 시점 계산,
 
 프로젝트의 상세 설계와 개발 과정은 README에서 분리해 관리한다.
 
-- [Design Decisions](docs/decisions.md) — 확정된 서비스 동작과 기술 결정
-- [Data Model](docs/data-model.md) — PostgreSQL 데이터 구조와 제약조건
 - [Development Plan](docs/plan.md) — 개발 일정과 구현 계획
+- [Design Decisions](docs/decisions.md) — 확정된 서비스 동작과 기술 결정
 - [Decision Log](docs/decision-log.md) — 주요 결정에 이르기까지의 과정 기록
+- [Data Model](docs/data-model.md) — PostgreSQL 데이터 구조와 제약조건
 
 
 ## Screenshots
