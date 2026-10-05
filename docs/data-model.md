@@ -92,6 +92,7 @@ review_logs
 | 사용 예시 | `usage_example` | 복수 값 |
 | 시각 자료 | `visual_material` | 복수 값 |
 | 학습 우선순위 | `priority_level` | 단일, `1 / 2 / 3` |
+| 기본 학습 순서 | `learning_order` | 단일, 고유 순서 값 |
 
 콘텐츠는 가능한 한 각 항목을 채우는 것을 기본으로 한다.
 
@@ -121,8 +122,20 @@ review_logs
 
 `priority_level`에는 `1`, `2`, `3`만 저장할 수 있도록 제약을 둔다.
 
-각 단계의 실제 용어 수는 전체 Anki 덱 선별 완료 후 확정한다.
+각 단계의 실제 용어 수는 전체 용어 목록 선별 완료 후 확정한다.
 
+
+### 기본 학습 순서
+
+`learning_order`는 신규 용어의 기본 학습 순서를 저장한다.
+
+전체 용어의 학습 선후관계를 검토해 확정한 순서를 이 값으로 저장한다.
+
+값이 작은 용어가 먼저 학습된다.
+
+신규 학습 대상을 조회할 때 미학습 용어 중 `learning_order`가 가장 앞선 용어부터 사용한다.
+
+`learning_order`는 사용자별 학습 진행 상태와 관계없이 용어 자체에 고정된 순서다.
 
 ### 풀네임과 관계 데이터
 
@@ -136,7 +149,6 @@ full_name: Concatenate
 ```
 
 개념 간 관계는 실제 학습 대상이 되는 `glossary`의 용어끼리 연결한다.
-
 
 ## 미디어 파일
 
@@ -660,6 +672,7 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 | `glossary.term_id` | Primary Key |
 | `glossary.category_id` | `categories` 참조 |
 | `glossary.priority_level` | `1 / 2 / 3`만 허용 |
+| `glossary.learning_order` | 기본 학습 순서를 나타내며 중복되지 않음 |
 | `users.user_id` | Primary Key |
 | `users.username` | 대소문자를 구분하지 않는 기준으로 중복 금지 |
 | `term_tags` | 동일한 `term_id + tag_id` 중복 금지 |
