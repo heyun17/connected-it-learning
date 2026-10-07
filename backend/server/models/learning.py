@@ -57,6 +57,10 @@ class Tag(Base):
 
 class Glossary(Base):
     __tablename__ = "glossary"
+    __table_args__ = (
+        CheckConstraint("priority_level IN (1, 2, 3)", name="ck_glossary_priority_level"),
+        CheckConstraint("learning_order > 0", name="ck_glossary_learning_order"),
+    )
 
     term_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     term: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
@@ -70,6 +74,8 @@ class Glossary(Base):
     common_usage: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     usage_example: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     visual_material: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    priority_level: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    learning_order: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
 
     category: Mapped[Category] = relationship(back_populates="glossary_items")
     tags: Mapped[list[Tag]] = relationship(
@@ -123,9 +129,23 @@ class GlossaryLink(Base):
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint(
+            "learning_scope IS NULL OR learning_scope IN (1, 2, 3)",
+            name="ck_user_learning_scope",
+        ),
+        CheckConstraint("daily_new_limit >= 1", name="ck_user_daily_new_limit"),
+    )
 
     user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     username: Mapped[str] = mapped_column(String(100), nullable=False)
+    learning_scope: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    daily_new_limit: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=20,
+        server_default="20",
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

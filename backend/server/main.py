@@ -7,7 +7,8 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from server.core.config import SESSION_SECRET
 from server.db.database import SessionLocal
-from server.db.init_db import create_schema, seed_demo_data
+from server.db.init_db import create_schema
+from server.db.loader import load_seed_data
 from server.routes.api import router as api_router
 from server.routes.pages import router as pages_router
 
@@ -18,13 +19,13 @@ BASE_DIR = Path(__file__).resolve().parent
 async def lifespan(app: FastAPI):
     create_schema()
     with SessionLocal() as db:
-        seed_demo_data(db)
+        load_seed_data(db)
     yield
 
 
 api = FastAPI(
     title="Connected IT Learning API",
-    version="0.4.5",
+    version="0.7.1",
     lifespan=lifespan,
 )
 
@@ -46,4 +47,4 @@ api.include_router(pages_router)
 
 @api.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "version": "0.7.1"}

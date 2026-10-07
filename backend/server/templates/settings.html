@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>설정 &middot; Connected IT Learning</title>
+    <link rel="stylesheet" href="/static/css/learning.css?v=7">
+</head>
+<body>
+    <main class="page-shell dashboard-shell">
+        <header class="app-header">
+            <a href="/home" class="brand-link" aria-label="기본 화면으로"><span>Connected IT Learning</span></a>
+            <nav class="top-nav" aria-label="주요 메뉴">
+                <a href="/stats">통계</a>
+                <a href="/settings" class="active">설정</a>
+            </nav>
+            <div class="user-menu">
+                <span class="current-user">{{ username }}</span>
+                <button type="button" id="logout-button" class="secondary-button compact-button">로그아웃</button>
+            </div>
+        </header>
+
+        <section class="settings-card">
+            <p class="eyebrow">Settings</p>
+            <h1>학습 설정</h1>
+
+            <form id="settings-form" class="settings-form">
+                <fieldset>
+                    <legend>학습 범위</legend>
+                    <p class="settings-help">표시된 개수는 해당 범위의 전체 용어 수입니다. 범위를 바꾸어도 이미 저장된 학습 기록은 유지되며, 변경한 범위는 오늘 학습부터 바로 적용됩니다.</p>
+                    <div class="scope-grid compact-scope-grid">
+                        <label class="scope-option setting-option">
+                            <input type="radio" name="learning_scope" value="1" {% if learning_scope == 1 %}checked{% endif %}>
+                            <span class="scope-title">필수 <strong>총 {{ scope_counts[1] }}개</strong></span>
+                        </label>
+                        <label class="scope-option setting-option">
+                            <input type="radio" name="learning_scope" value="2" {% if learning_scope == 2 %}checked{% endif %}>
+                            <span class="scope-title">권장 <strong>총 {{ scope_counts[2] }}개</strong></span>
+                        </label>
+                        <label class="scope-option setting-option">
+                            <input type="radio" name="learning_scope" value="3" {% if learning_scope == 3 %}checked{% endif %}>
+                            <span class="scope-title">전체 <strong>총 {{ scope_counts[3] }}개</strong></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>하루 신규 학습량</legend>
+                    <p class="settings-help">기본 20개, 최소 1개입니다. 최대 제한은 두지 않습니다. 학습 중 바꾸면 다음 카드부터 바로 반영됩니다.</p>
+                    <label class="daily-limit-field" for="daily-new-limit">
+                        <span>신규 용어</span>
+                        <input id="daily-new-limit" name="daily_new_limit" type="number" min="1" step="1" value="{{ daily_new_limit }}" required>
+                        <span>개 / 일</span>
+                    </label>
+                </fieldset>
+
+                <div class="settings-actions">
+                    <a href="/home" class="secondary-button button-link">취소</a>
+                    <button type="submit" class="primary-button">저장</button>
+                </div>
+                <p id="settings-status" class="status-message" role="status"></p>
+            </form>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="logout-modal" hidden>
+        <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+            <h2 id="logout-title">로그아웃</h2>
+            <p>학습을 종료하고 현재 학습까지 저장합니다.</p>
+            <div class="modal-actions">
+                <button type="button" id="logout-cancel" class="secondary-button">취소</button>
+                <button type="button" id="logout-confirm" class="primary-button modal-confirm">확인</button>
+            </div>
+        </section>
+    </div>
+
+    <p class="status-message shell-status" id="shell-status" role="status"></p>
+    <script src="/static/js/shell.js?v=7" defer></script>
+    <script src="/static/js/settings.js?v=7.1" defer></script>
+</body>
+</html>

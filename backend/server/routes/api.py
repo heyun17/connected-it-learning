@@ -1,11 +1,17 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from server.core.learning_day import MAX_DAILY_EXPOSURES, learning_day_bounds
+from server.core.fsrs_scheduler import as_utc, review_progress
+from server.core.learning_day import (
+    LEARN_AHEAD_LIMIT,
+    MAX_DAILY_EXPOSURES,
+    STAGE2_UNLOCK_COUNT,
+    learning_day_bounds,
+)
 from server.db.database import get_db
 from server.models import (
     Category,
@@ -17,7 +23,7 @@ from server.models import (
     User,
     UserTermProgress,
 )
-from server.routes.pages import initialize_learning_session
+from server.routes.pages import initialize_learning_session, invalidate_learning_session
 from server.schemas.learning import (
     CategoryOut,
     GlossaryDetailOut,
@@ -26,6 +32,8 @@ from server.schemas.learning import (
     RatingIn,
     RelationOut,
     SessionUserOut,
+    StudySettingsIn,
+    StudySettingsOut,
     TagOut,
     UsernameIn,
 )
@@ -46,6 +54,8 @@ def _summary(item: Glossary) -> GlossarySummaryOut:
         term=item.term,
         category=CategoryOut.model_validate(item.category),
         tags=[TagOut.model_validate(tag) for tag in item.tags],
+        priority_level=item.priority_level,
+        learning_order=item.learning_order,
     )
 
 
@@ -72,11 +82,15 @@ def _require_user_id(request: Request) -> int:
 
 
 def _ensure_learning_session(request: Request, db: Session, user_id: int) -> None:
-    if "learning_queue" not in request.session:
+    if "new_queue" not in request.session:
         initialize_learning_session(request, db, user_id)
 
 
-def _daily_review_count(db: Session, progress_id: int, now: datetime | None = None) -> int:
+def _daily_review_count(
+    db: Session,
+    progress_id: int,
+    now: datetime | None = None,
+) -> int:
     day_start, day_end = learning_day_bounds(now)
     return int(
         db.scalar(
@@ -88,6 +102,29 @@ def _daily_review_count(db: Session, progress_id: int, now: datetime | None = No
         )
         or 0
     )
+
+
+def _daily_limited_progress_ids(
+    db: Session,
+    user_id: int,
+    now: datetime | None = None,
+) -> set[int]:
+    day_start, day_end = learning_day_bounds(now)
+    rows = db.execute(
+        select(ReviewLog.progress_id)
+        .join(
+            UserTermProgress,
+            ReviewLog.progress_id == UserTermProgress.progress_id,
+        )
+        .where(
+            UserTermProgress.user_id == user_id,
+            ReviewLog.reviewed_at >= day_start,
+            ReviewLog.reviewed_at < day_end,
+        )
+        .group_by(ReviewLog.progress_id)
+        .having(func.count(ReviewLog.review_id) >= MAX_DAILY_EXPOSURES)
+    ).all()
+    return {int(progress_id) for (progress_id,) in rows}
 
 
 def _daily_learning_summary(
@@ -110,10 +147,7 @@ def _daily_learning_summary(
                 UserTermProgress,
                 ReviewLog.progress_id == UserTermProgress.progress_id,
             )
-            .where(
-                *base_conditions,
-                ReviewLog.rating.in_((3, 4)),
-            )
+            .where(*base_conditions)
         )
         or 0
     )
@@ -136,25 +170,246 @@ def _daily_learning_summary(
     return completed_count, again_count
 
 
-def _mark_daily_limited(request: Request, term_id: int) -> None:
-    limited_terms = {int(value) for value in request.session.get("daily_limited_terms", [])}
-    limited_terms.add(int(term_id))
-    request.session["daily_limited_terms"] = sorted(limited_terms)
+
+def _stage1_completed_progress_ids(db: Session, user_id: int) -> list[int]:
+    rows = db.execute(
+        select(ReviewLog.progress_id)
+        .join(
+            UserTermProgress,
+            ReviewLog.progress_id == UserTermProgress.progress_id,
+        )
+        .where(
+            UserTermProgress.user_id == user_id,
+            ReviewLog.learning_stage == 1,
+            ReviewLog.rating.in_((3, 4)),
+        )
+        .distinct()
+    ).all()
+    return [int(progress_id) for (progress_id,) in rows]
 
 
-def _advance_to_retry_lap_if_needed(request: Request) -> None:
-    queue = list(request.session.get("learning_queue", []))
-    retry_queue = list(request.session.get("retry_queue", []))
+def _promote_stage1_completions_if_unlocked(db: Session, user_id: int) -> bool:
+    """Unlock stage 2 after 10 distinct terms complete stage 1.
 
-    if queue or not retry_queue:
+    Until the threshold is reached, a term that received Good/Easy in stage 1
+    remains displayed as stage 1 on same-day reviews. Once unlocked, every term
+    that has already completed stage 1 advances to stage 2 for its next review.
+    """
+    completed_ids = _stage1_completed_progress_ids(db, user_id)
+    if len(completed_ids) < STAGE2_UNLOCK_COUNT:
+        return False
+
+    rows = db.scalars(
+        select(UserTermProgress).where(
+            UserTermProgress.user_id == user_id,
+            UserTermProgress.learning_stage == 1,
+            UserTermProgress.progress_id.in_(completed_ids),
+        )
+    ).all()
+    for row in rows:
+        row.learning_stage = 2
+    return True
+
+def _learning_due_overrides(request: Request) -> dict[int, datetime]:
+    """Return transient intraday queue due overrides stored in the session.
+
+    These values affect display order only. The persisted FSRS due_at is never
+    changed by this queue-spacing rule.
+    """
+    raw = request.session.get("learning_due_overrides", {})
+    result: dict[int, datetime] = {}
+    if not isinstance(raw, dict):
+        return result
+
+    for key, value in raw.items():
+        try:
+            progress_id = int(key)
+            parsed = datetime.fromisoformat(str(value))
+        except (TypeError, ValueError):
+            continue
+        result[progress_id] = as_utc(parsed)
+    return result
+
+
+def _set_learning_due_override(
+    request: Request,
+    progress_id: int,
+    due: datetime | None,
+) -> None:
+    overrides = {
+        str(key): value.isoformat()
+        for key, value in _learning_due_overrides(request).items()
+    }
+    key = str(progress_id)
+    if due is None:
+        overrides.pop(key, None)
+    else:
+        overrides[key] = as_utc(due).isoformat()
+
+    if overrides:
+        request.session["learning_due_overrides"] = overrides
+    else:
+        request.session.pop("learning_due_overrides", None)
+
+
+def _effective_due(request: Request, progress: UserTermProgress) -> datetime | None:
+    override = _learning_due_overrides(request).get(progress.progress_id)
+    return override or as_utc(progress.due_at)
+
+
+def _eligible_review_progresses(
+    request: Request,
+    db: Session,
+    user_id: int,
+    now: datetime,
+) -> list[UserTermProgress]:
+    """Return cards in the two-stage order used for intraday learning.
+
+    Due-now cards are exhausted first. Only after that queue is empty can
+    Learning/Relearning cards inside the 20-minute learn-ahead window be shown.
+    A transient queue due override may be used to prevent an intraday learning
+    card from appearing immediately after it was just answered.
+    """
+    now = as_utc(now)
+    cutoff = now + LEARN_AHEAD_LIMIT
+    limited_progress_ids = _daily_limited_progress_ids(db, user_id, now)
+
+    rows = list(
+        db.scalars(
+            select(UserTermProgress).where(UserTermProgress.user_id == user_id)
+        ).all()
+    )
+    if limited_progress_ids:
+        rows = [row for row in rows if row.progress_id not in limited_progress_ids]
+
+    def sort_key(row: UserTermProgress):
+        due = _effective_due(request, row)
+        return (due is not None, due or datetime.min.replace(tzinfo=timezone.utc), row.progress_id)
+
+    due_now = [
+        row
+        for row in rows
+        if _effective_due(request, row) is None
+        or _effective_due(request, row) <= now
+    ]
+    if due_now:
+        return sorted(due_now, key=sort_key)
+
+    learn_ahead = [
+        row
+        for row in rows
+        if row.fsrs_step is not None
+        and _effective_due(request, row) is not None
+        and now < _effective_due(request, row) <= cutoff
+    ]
+    return sorted(learn_ahead, key=sort_key)
+
+
+def _has_due_main_review(
+    request: Request,
+    db: Session,
+    user_id: int,
+    now: datetime,
+    *,
+    exclude_progress_id: int,
+) -> bool:
+    """Whether the main queue still has a due non-learning review card."""
+    limited_progress_ids = _daily_limited_progress_ids(db, user_id, now)
+    rows = list(
+        db.scalars(
+            select(UserTermProgress).where(
+                UserTermProgress.user_id == user_id,
+                UserTermProgress.progress_id != exclude_progress_id,
+                UserTermProgress.fsrs_step.is_(None),
+            )
+        ).all()
+    )
+    for row in rows:
+        if row.progress_id in limited_progress_ids:
+            continue
+        due = _effective_due(request, row)
+        if due is None or due <= now:
+            return True
+    return False
+
+
+def _requeue_intraday_learning(
+    request: Request,
+    db: Session,
+    user_id: int,
+    progress: UserTermProgress,
+    now: datetime,
+) -> None:
+    """Apply the intraday anti-immediate-repeat queue rule.
+
+    The FSRS due_at remains untouched. When the just-answered intraday learning
+    card would be pulled straight back by Learn Ahead and the main review queue
+    is empty, temporarily position it just after the next intraday learning card
+    when possible. This is a queue-only adjustment.
+    """
+    _set_learning_due_override(request, progress.progress_id, None)
+
+    if progress.fsrs_step is None or progress.due_at is None:
         return
 
-    request.session["learning_queue"] = retry_queue
-    request.session["retry_queue"] = []
-    request.session["lap_number"] = int(request.session.get("lap_number", 1)) + 1
-    request.session["lap_size"] = len(retry_queue)
-    request.session["lap_index"] = 0
+    now = as_utc(now)
+    entry_due = as_utc(progress.due_at)
+    cutoff = now + LEARN_AHEAD_LIMIT
+    if entry_due > cutoff:
+        return
 
+    # The queue is considered collapsed only when the main review queue is empty.
+    if _has_due_main_review(
+        request,
+        db,
+        user_id,
+        now,
+        exclude_progress_id=progress.progress_id,
+    ):
+        return
+
+    limited_progress_ids = _daily_limited_progress_ids(db, user_id, now)
+    others = list(
+        db.scalars(
+            select(UserTermProgress).where(
+                UserTermProgress.user_id == user_id,
+                UserTermProgress.progress_id != progress.progress_id,
+                UserTermProgress.fsrs_step.is_not(None),
+                UserTermProgress.due_at.is_not(None),
+            )
+        ).all()
+    )
+    candidates: list[tuple[datetime, int]] = []
+    for other in others:
+        if other.progress_id in limited_progress_ids:
+            continue
+        due = _effective_due(request, other)
+        if due is not None:
+            candidates.append((due, other.progress_id))
+
+    if not candidates:
+        return
+
+    next_due, _ = min(candidates, key=lambda item: (item[0], item[1]))
+
+    # Only move the card when it would otherwise be shown immediately, and
+    # keep the temporary due inside the learn-ahead window.
+    if next_due >= entry_due and next_due + timedelta(seconds=1) < cutoff:
+        _set_learning_due_override(
+            request,
+            progress.progress_id,
+            next_due + timedelta(seconds=1),
+        )
+
+
+def _next_review_progress(
+    request: Request,
+    db: Session,
+    user_id: int,
+    now: datetime,
+) -> UserTermProgress | None:
+    eligible = _eligible_review_progresses(request, db, user_id, now)
+    return eligible[0] if eligible else None
 
 def _learning_card_response(
     request: Request,
@@ -162,59 +417,60 @@ def _learning_card_response(
     *,
     message: str | None = None,
 ) -> LearningCardOut:
-    _advance_to_retry_lap_if_needed(request)
-
-    queue = list(request.session.get("learning_queue", []))
     user_id = _require_user_id(request)
     completed_count, again_count = _daily_learning_summary(db, user_id)
-    deferred_count = len(request.session.get("daily_limited_terms", []))
-    target_count = int(request.session.get("session_target_count", 0))
-    lap_number = int(request.session.get("lap_number", 1))
-    lap_size = int(request.session.get("lap_size", len(queue)))
-    lap_index = int(request.session.get("lap_index", 0))
+    new_queue = [int(value) for value in request.session.get("new_queue", [])]
+    new_total = int(request.session.get("new_total", len(new_queue)))
 
-    if not queue:
-        if target_count == 0:
-            done_message = "현재 테스트 용어의 1단계 학습이 모두 완료되어 있습니다."
-        else:
-            done_message = "오늘의 학습을 완료했습니다."
-
-        return LearningCardOut(
-            complete=True,
-            completed_count=completed_count,
-            again_count=again_count,
-            deferred_count=deferred_count,
-            session_target_count=target_count,
-            lap_number=lap_number,
-            lap_position=lap_index,
-            lap_size=lap_size,
-            message=message or done_message,
+    if new_queue:
+        request.session.pop("current_review_progress_id", None)
+        term_id = new_queue[0]
+        phase = "new"
+        new_position = new_total - len(new_queue) + 1
+        progress = db.scalar(
+            select(UserTermProgress).where(
+                UserTermProgress.user_id == user_id,
+                UserTermProgress.term_id == term_id,
+            )
         )
+    else:
+        now = datetime.now(timezone.utc)
+        progress = _next_review_progress(request, db, user_id, now)
+        if progress is None:
+            request.session.pop("current_review_progress_id", None)
+            if new_total == 0 and completed_count == 0:
+                done_message = "현재 학습할 카드가 없습니다."
+            else:
+                done_message = "오늘의 학습을 완료했습니다."
 
-    term_id = int(queue[0])
+            return LearningCardOut(
+                complete=True,
+                completed_count=completed_count,
+                again_count=again_count,
+                new_total=new_total,
+                message=message or done_message,
+            )
+
+        request.session["current_review_progress_id"] = progress.progress_id
+        term_id = progress.term_id
+        phase = "review"
+        new_position = new_total
+
     item = db.scalar(_glossary_query().where(Glossary.term_id == term_id))
     if not item:
         raise HTTPException(status_code=404, detail="현재 학습 용어를 찾을 수 없습니다.")
 
-    progress = db.scalar(
-        select(UserTermProgress).where(
-            UserTermProgress.user_id == user_id,
-            UserTermProgress.term_id == term_id,
-        )
-    )
     learning_stage = progress.learning_stage if progress else 1
 
     return LearningCardOut(
         complete=False,
+        phase=phase,
         term=_detail(item),
         learning_stage=learning_stage,
-        lap_number=lap_number,
-        lap_position=lap_index + 1,
-        lap_size=lap_size,
+        new_position=new_position,
+        new_total=new_total,
         completed_count=completed_count,
         again_count=again_count,
-        deferred_count=deferred_count,
-        session_target_count=target_count,
         message=message,
     )
 
@@ -275,6 +531,34 @@ def current_session(request: Request, db: Session = Depends(get_db)):
     return SessionUserOut(user_id=user.user_id, username=user.username)
 
 
+@router.put("/settings", response_model=StudySettingsOut)
+def update_study_settings(
+    payload: StudySettingsIn,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    user_id = _require_user_id(request)
+    user = db.get(User, user_id)
+    if not user:
+        request.session.clear()
+        raise HTTPException(status_code=401, detail="사용자 정보를 찾을 수 없습니다.")
+
+    user.learning_scope = payload.learning_scope
+    user.daily_new_limit = payload.daily_new_limit
+    db.commit()
+
+    # Rebuild today's queue immediately so widening the learning scope or
+    # increasing the daily-new limit can add eligible new cards on the same day.
+    # Already-rated cards and Review Log rows are preserved.
+    invalidate_learning_session(request)
+    initialize_learning_session(request, db, user_id)
+
+    return StudySettingsOut(
+        learning_scope=user.learning_scope,
+        daily_new_limit=user.daily_new_limit,
+    )
+
+
 @router.get("/learning/current", response_model=LearningCardOut)
 def current_learning_card(
     request: Request,
@@ -297,23 +581,37 @@ def rate_learning_card(
     if payload.rating not in (1, 3, 4):
         raise HTTPException(status_code=400, detail="평가는 다시(1), 보통(3), 쉬움(4)만 사용할 수 있습니다.")
 
-    queue = list(request.session.get("learning_queue", []))
-    if not queue:
-        _advance_to_retry_lap_if_needed(request)
-        queue = list(request.session.get("learning_queue", []))
+    new_queue = [int(value) for value in request.session.get("new_queue", [])]
+    now = datetime.now(timezone.utc)
 
-    if not queue:
-        return _learning_card_response(request, db)
-
-    term_id = int(queue.pop(0))
-    progress = db.scalar(
-        select(UserTermProgress).where(
-            UserTermProgress.user_id == user_id,
-            UserTermProgress.term_id == term_id,
+    if new_queue:
+        phase = "new"
+        term_id = new_queue[0]
+        progress = db.scalar(
+            select(UserTermProgress).where(
+                UserTermProgress.user_id == user_id,
+                UserTermProgress.term_id == term_id,
+            )
         )
-    )
+    else:
+        phase = "review"
+        current_progress_id = request.session.get("current_review_progress_id")
+        if current_progress_id is not None:
+            progress = db.scalar(
+                select(UserTermProgress).where(
+                    UserTermProgress.progress_id == int(current_progress_id),
+                    UserTermProgress.user_id == user_id,
+                )
+            )
+        else:
+            progress = _next_review_progress(request, db, user_id, now)
 
-    if not progress:
+        if progress is None:
+            request.session.pop("current_review_progress_id", None)
+            return _learning_card_response(request, db)
+        term_id = progress.term_id
+
+    if progress is None:
         progress = UserTermProgress(
             user_id=user_id,
             term_id=term_id,
@@ -322,38 +620,18 @@ def rate_learning_card(
         db.add(progress)
         db.flush()
 
-    evaluated_stage = progress.learning_stage
-    now = datetime.now(timezone.utc)
-    reviews_before = _daily_review_count(db, progress.progress_id, now)
-
-    # Server-side guard for stale/multiple browser sessions.
-    # Never record or schedule an exposure beyond the daily limit.
-    if reviews_before >= MAX_DAILY_EXPOSURES:
-        _mark_daily_limited(request, term_id)
-        request.session["learning_queue"] = queue
-        request.session["lap_index"] = int(request.session.get("lap_index", 0)) + 1
+    # A card may be rated at most five times in one learning day.
+    # Keep the fifth rating, then exclude the card from today's display.
+    # This guard also protects against stale/multiple browser submissions.
+    if _daily_review_count(db, progress.progress_id, now) >= MAX_DAILY_EXPOSURES:
+        if phase == "new":
+            request.session["new_queue"] = new_queue[1:]
+        else:
+            request.session.pop("current_review_progress_id", None)
         return _learning_card_response(request, db)
 
-    current_exposure = reviews_before + 1
-
-    if payload.rating == 1:
-        request.session["again_count"] = int(request.session.get("again_count", 0)) + 1
-
-        if current_exposure < MAX_DAILY_EXPOSURES:
-            retry_queue = list(request.session.get("retry_queue", []))
-            retry_queue.append(term_id)
-            request.session["retry_queue"] = retry_queue
-        else:
-            _mark_daily_limited(request, term_id)
-    else:
-        if progress.learning_stage < 3:
-            progress.learning_stage += 1
-        request.session["completed_count"] = int(
-            request.session.get("completed_count", 0)
-        ) + 1
-
-    progress.last_reviewed_at = now
-    progress.updated_at = now
+    evaluated_stage = progress.learning_stage
+    next_due_at = review_progress(progress, payload.rating, now)
 
     db.add(
         ReviewLog(
@@ -361,16 +639,31 @@ def rate_learning_card(
             rating=payload.rating,
             learning_stage=evaluated_stage,
             reviewed_at=now,
-            next_due_at=None,
+            next_due_at=next_due_at,
         )
     )
-    db.commit()
+    db.flush()
 
-    request.session["learning_queue"] = queue
-    request.session["lap_index"] = int(request.session.get("lap_index", 0)) + 1
+    if payload.rating in (3, 4):
+        if evaluated_stage == 1:
+            # Stage 1 completion is recorded immediately, but stage 2 does not
+            # become visible until 10 distinct terms have completed stage 1.
+            _promote_stage1_completions_if_unlocked(db, user_id)
+        elif evaluated_stage == 2:
+            progress.learning_stage = 3
+
+    if phase == "new":
+        request.session["new_queue"] = new_queue[1:]
+    else:
+        request.session.pop("current_review_progress_id", None)
+
+    db.commit()
+    db.refresh(progress)
+
+    if phase == "review":
+        _requeue_intraday_learning(request, db, user_id, progress, now)
 
     return _learning_card_response(request, db)
-
 
 @router.get("/glossary", response_model=list[GlossarySummaryOut])
 def list_glossary(db: Session = Depends(get_db)):

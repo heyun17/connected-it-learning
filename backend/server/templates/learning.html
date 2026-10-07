@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>학습 카드 · Connected IT Learning</title>
-    <link rel="stylesheet" href="/static/css/learning.css">
+    <link rel="stylesheet" href="/static/css/learning.css?v=7">
 </head>
 <body>
     <main class="page-shell">
@@ -29,7 +29,7 @@
         </div>
 
         <section class="learning-progress" id="learning-progress">
-            <span id="lap-label">불러오는 중...</span>
+            <span id="phase-label">불러오는 중...</span>
             <span id="progress-label"></span>
         </section>
 
@@ -43,7 +43,9 @@
                 <div class="card-front">
                     <p class="stage-label" id="stage-label">1단계 · 이름과 정체 파악</p>
                     <h2 id="term-name">...</h2>
+                    <div class="audio-control-row" id="term-audio-controls"></div>
                     <p class="full-name full-name-front" id="full-name-front"></p>
+                    <div class="audio-control-row" id="full-name-audio-controls"></div>
                 </div>
 
                 <button type="button" id="reveal-button" class="primary-button">답 확인</button>
@@ -84,6 +86,6 @@
         </section>
     </div>
 
-    <script src="/static/js/learning.js" defer></script>
+    <script src="/static/js/learning.js?v=7" defer></script>
 </body>
 </html>

@@ -1,0 +1,246 @@
+{
+  "categories": [
+    "환경 / 인터페이스",
+    "Shell",
+    "입출력 개념",
+    "연결 개념"
+  ],
+  "tags": [
+    {
+      "name": "Linux",
+      "tag_kind": "domain",
+      "criteria_group": null,
+      "description": "Linux 학습 영역"
+    },
+    {
+      "name": "IT",
+      "tag_kind": "domain",
+      "criteria_group": null,
+      "description": "IT 기초 학습 영역"
+    },
+    {
+      "name": "Shell·Bash",
+      "tag_kind": "detail",
+      "criteria_group": "Linux",
+      "description": null
+    },
+    {
+      "name": "입출력",
+      "tag_kind": "detail",
+      "criteria_group": "Linux",
+      "description": null
+    }
+  ],
+  "terms": [
+    {
+      "term": "Terminal",
+      "category": "환경 / 인터페이스",
+      "pronunciation_audio": null,
+      "full_name": null,
+      "full_name_pronunciation_audio": null,
+      "dictionary_meaning": "끝, 종착점, 단말처럼 어떤 흐름의 끝에 위치한 지점을 뜻한다.",
+      "it_definition": "사용자가 Shell과 상호작용할 수 있도록 문자 기반 입출력 화면을 제공하는 인터페이스다.",
+      "core_content": "Terminal 자체가 명령어를 해석하는 것은 아니다. 입력을 Shell에 전달하고 결과를 화면에 표시하는 역할을 한다.",
+      "common_usage": [
+        "Linux CLI 작업",
+        "SSH 접속 후 명령 실행",
+        "개발 도구의 내장 터미널"
+      ],
+      "usage_example": [
+        "Windows Terminal에서 PowerShell 또는 WSL Shell 열기"
+      ],
+      "visual_material": [],
+      "priority_level": 1,
+      "learning_order": 1,
+      "tags": [
+        "Linux",
+        "IT"
+      ]
+    },
+    {
+      "term": "Shell",
+      "category": "Shell",
+      "pronunciation_audio": null,
+      "full_name": null,
+      "full_name_pronunciation_audio": null,
+      "dictionary_meaning": "껍데기, 겉을 둘러싼 층이라는 뜻이다.",
+      "it_definition": "사용자의 명령을 해석해 운영체제 기능이나 프로그램 실행으로 연결하는 명령 해석 환경이다.",
+      "core_content": "Terminal이 입출력 창이라면 Shell은 그 안에서 명령을 해석하는 프로그램이다. Bash, Zsh, PowerShell 등이 Shell의 예다.",
+      "common_usage": [
+        "CLI 명령 해석",
+        "환경 변수와 파이프라인 처리",
+        "Shell script 실행"
+      ],
+      "usage_example": [
+        "Bash에서 ls -lah 실행"
+      ],
+      "visual_material": [],
+      "priority_level": 1,
+      "learning_order": 2,
+      "tags": [
+        "Linux",
+        "IT",
+        "Shell·Bash"
+      ]
+    },
+    {
+      "term": "Bash",
+      "category": "Shell",
+      "pronunciation_audio": null,
+      "full_name": "Bourne Again SHell",
+      "full_name_pronunciation_audio": null,
+      "dictionary_meaning": "Bourne Shell을 다시 만든다는 이름에 'born again'이라는 말장난을 결합한 이름이다.",
+      "it_definition": "GNU 프로젝트에서 개발한 Unix 계열 Shell로, Linux에서 매우 널리 사용된다.",
+      "core_content": "명령 실행, 변수, 조건문, 반복문, 리다이렉션, 파이프 등 CLI 작업과 Shell script 기능을 제공한다.",
+      "common_usage": [
+        "Linux 서버 관리",
+        "Shell script",
+        "Docker/Linux 환경의 명령 실행"
+      ],
+      "usage_example": [
+        "bash script.sh",
+        "echo $PATH"
+      ],
+      "visual_material": [],
+      "priority_level": 2,
+      "learning_order": 3,
+      "tags": [
+        "Linux",
+        "Shell·Bash"
+      ]
+    },
+    {
+      "term": "stdout",
+      "category": "입출력 개념",
+      "pronunciation_audio": null,
+      "full_name": "Standard Output",
+      "full_name_pronunciation_audio": null,
+      "dictionary_meaning": "프로그램이 정상적인 출력 결과를 내보내는 표준 출력 통로를 뜻한다.",
+      "it_definition": "프로세스가 일반 출력 데이터를 내보내는 표준 스트림이며 보통 터미널 화면에 연결된다.",
+      "core_content": "파일 디스크립터 1번이다. 리다이렉션이나 Pipe를 사용하면 화면 대신 파일이나 다른 프로세스로 보낼 수 있다.",
+      "common_usage": [
+        "명령 결과 출력",
+        "리다이렉션",
+        "Pipe 연결"
+      ],
+      "usage_example": [
+        "ls > files.txt",
+        "ls | grep .py"
+      ],
+      "visual_material": [],
+      "priority_level": 2,
+      "learning_order": 4,
+      "tags": [
+        "Linux",
+        "IT",
+        "입출력"
+      ]
+    },
+    {
+      "term": "Pipe",
+      "category": "연결 개념",
+      "pronunciation_audio": null,
+      "full_name": null,
+      "full_name_pronunciation_audio": null,
+      "dictionary_meaning": "액체나 기체가 흐르는 관처럼 한쪽의 내용을 다른 쪽으로 전달하는 통로를 뜻한다.",
+      "it_definition": "한 프로세스의 출력(stdout)을 다른 프로세스의 입력(stdin)으로 연결하는 IPC 및 Shell 기능이다.",
+      "core_content": "Shell에서 | 기호로 표현한다. 앞 명령의 stdout이 뒤 명령의 stdin으로 이어져 여러 작은 명령을 조합할 수 있다.",
+      "common_usage": [
+        "명령 조합",
+        "출력 필터링",
+        "텍스트 처리 파이프라인"
+      ],
+      "usage_example": [
+        "ps aux | grep python",
+        "cat file.txt | grep error"
+      ],
+      "visual_material": [],
+      "priority_level": 3,
+      "learning_order": 5,
+      "tags": [
+        "Linux",
+        "IT",
+        "입출력"
+      ]
+    }
+  ],
+  "relation_types": [
+    {
+      "name": "구성",
+      "is_bidirectional": false,
+      "description": null
+    },
+    {
+      "name": "종류",
+      "is_bidirectional": false,
+      "description": null
+    },
+    {
+      "name": "동작 관련",
+      "is_bidirectional": false,
+      "description": null
+    },
+    {
+      "name": "데이터 흐름",
+      "is_bidirectional": false,
+      "description": null
+    },
+    {
+      "name": "선행 → 후행",
+      "is_bidirectional": false,
+      "description": null
+    },
+    {
+      "name": "대조 / 짝",
+      "is_bidirectional": true,
+      "description": null
+    },
+    {
+      "name": "함께 사용",
+      "is_bidirectional": true,
+      "description": null
+    },
+    {
+      "name": "관련",
+      "is_bidirectional": true,
+      "description": null
+    }
+  ],
+  "relations": [
+    {
+      "source": "Terminal",
+      "target": "Shell",
+      "relation_type": "선행 → 후행",
+      "strength": "강함",
+      "description": "Terminal과 Shell의 역할 차이를 먼저 연결해 이해하면 CLI 구조를 구분하기 쉽다."
+    },
+    {
+      "source": "Bash",
+      "target": "Shell",
+      "relation_type": "종류",
+      "strength": "강함",
+      "description": "Bash는 Shell의 대표적인 구현 중 하나다."
+    },
+    {
+      "source": "Bash",
+      "target": "stdout",
+      "relation_type": "동작 관련",
+      "strength": "보통",
+      "description": "Bash에서 실행한 명령의 일반 출력은 stdout을 통해 전달된다."
+    },
+    {
+      "source": "stdout",
+      "target": "Pipe",
+      "relation_type": "데이터 흐름",
+      "strength": "강함",
+      "description": "Pipe는 앞 명령의 stdout을 다음 명령의 입력으로 연결한다."
+    },
+    {
+      "source": "Shell",
+      "target": "Pipe",
+      "relation_type": "함께 사용",
+      "strength": "보통",
+      "description": "Pipe는 Shell에서 명령들을 조합할 때 자주 사용한다."
+    }
+  ]
+}

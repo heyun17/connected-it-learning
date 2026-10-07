@@ -2,6 +2,7 @@ const state = {
     current: null,
     revealed: false,
     busy: false,
+    audioGeneration: 0,
 };
 
 const elements = {
@@ -11,13 +12,15 @@ const elements = {
     tags: document.querySelector("#tag-list"),
     stageLabel: document.querySelector("#stage-label"),
     termName: document.querySelector("#term-name"),
+    termAudioControls: document.querySelector("#term-audio-controls"),
     fullNameFront: document.querySelector("#full-name-front"),
+    fullNameAudioControls: document.querySelector("#full-name-audio-controls"),
     revealButton: document.querySelector("#reveal-button"),
     answerArea: document.querySelector("#answer-area"),
     stageContent: document.querySelector("#stage-content"),
     ratingButtons: [...document.querySelectorAll(".rating-button")],
     status: document.querySelector("#status-message"),
-    lapLabel: document.querySelector("#lap-label"),
+    phaseLabel: document.querySelector("#phase-label"),
     progressLabel: document.querySelector("#progress-label"),
     completedCount: document.querySelector("#completed-count"),
     againCount: document.querySelector("#again-count"),
@@ -93,18 +96,94 @@ function stageContent(term, stage) {
     ].join("");
 }
 
+function playAudioOnce(url) {
+    if (!url) return Promise.resolve(false);
+
+    return new Promise((resolve) => {
+        const audio = new Audio(url);
+        let settled = false;
+        const finish = (played) => {
+            if (settled) return;
+            settled = true;
+            resolve(played);
+        };
+
+        audio.addEventListener("ended", () => finish(true), {once: true});
+        audio.addEventListener("error", () => finish(false), {once: true});
+
+        const result = audio.play();
+        if (result && typeof result.catch === "function") {
+            result.catch(() => finish(false));
+        }
+    });
+}
+
+function renderAudioButton(container, label, url) {
+    container.replaceChildren();
+    if (!url) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "audio-button";
+    button.textContent = label;
+    button.addEventListener("click", async () => {
+        const played = await playAudioOnce(url);
+        if (!played) {
+            elements.status.textContent = "오디오를 재생하지 못했습니다.";
+        }
+    });
+    container.append(button);
+}
+
+function renderAudioControls(term, stage) {
+    const showTermAudio = stage === 1 || stage === 2;
+    renderAudioButton(
+        elements.termAudioControls,
+        "용어 발음 듣기",
+        showTermAudio ? term.pronunciation_audio : null,
+    );
+
+    renderAudioButton(
+        elements.fullNameAudioControls,
+        "풀네임 발음 듣기",
+        term.full_name_pronunciation_audio,
+    );
+}
+
+async function autoPlayStageAudio(term, stage, generation) {
+    const sequence = [];
+
+    if (stage === 1) {
+        if (term.pronunciation_audio) sequence.push(term.pronunciation_audio);
+        if (term.full_name_pronunciation_audio) {
+            sequence.push(term.full_name_pronunciation_audio);
+            sequence.push(term.full_name_pronunciation_audio);
+        }
+    } else if (stage === 2 && term.full_name_pronunciation_audio) {
+        sequence.push(term.full_name_pronunciation_audio);
+    }
+
+    for (const url of sequence) {
+        if (generation !== state.audioGeneration) return;
+        const played = await playAudioOnce(url);
+        if (!played) return;
+    }
+}
+
 function renderCard(data) {
+    state.audioGeneration += 1;
+    const audioGeneration = state.audioGeneration;
     state.current = data;
     state.revealed = false;
 
     if (data.complete) {
         elements.card.hidden = true;
         elements.completionCard.hidden = false;
-        elements.lapLabel.textContent = "학습 완료";
+        elements.phaseLabel.textContent = "학습 완료";
         elements.progressLabel.textContent = "";
         elements.completedCount.textContent = String(data.completed_count);
         elements.againCount.textContent = String(data.again_count);
-        elements.completionTitle.textContent = "오늘의 학습을 완료했습니다.";
+        elements.completionTitle.textContent = data.message || "오늘의 학습을 완료했습니다.";
         return;
     }
 
@@ -124,17 +203,22 @@ function renderCard(data) {
 
     const showFullNameOnFront = stage !== 3 && Boolean(term.full_name);
     elements.fullNameFront.textContent = showFullNameOnFront ? term.full_name : "";
+    renderAudioControls(term, stage);
 
     elements.stageContent.innerHTML = stageContent(term, stage);
     elements.answerArea.hidden = true;
     elements.revealButton.hidden = false;
     elements.status.textContent = data.message || "";
 
-    const lapText = data.lap_number === 1
-        ? "첫 바퀴"
-        : `재출제 ${data.lap_number - 1}바퀴`;
-    elements.lapLabel.textContent = lapText;
-    elements.progressLabel.textContent = `${data.lap_position} / ${data.lap_size}`;
+    if (data.phase === "new") {
+        elements.phaseLabel.textContent = "신규 학습";
+        elements.progressLabel.textContent = `${data.new_position} / ${data.new_total}`;
+    } else {
+        elements.phaseLabel.textContent = "복습";
+        elements.progressLabel.textContent = "FSRS due";
+    }
+
+    autoPlayStageAudio(term, stage, audioGeneration);
 }
 
 async function fetchJson(url, options = {}) {
@@ -168,6 +252,7 @@ async function rateCard(rating) {
     if (state.busy || !state.current || state.current.complete) return;
 
     state.busy = true;
+    state.audioGeneration += 1;
     elements.ratingButtons.forEach((button) => {
         button.disabled = true;
     });

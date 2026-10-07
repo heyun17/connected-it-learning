@@ -1,137 +1,172 @@
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from server.core.learning_day import MAX_DAILY_EXPOSURES, learning_day_bounds
+from server.core.learning_day import LEARN_AHEAD_LIMIT, MAX_DAILY_EXPOSURES, learning_day_bounds
+from server.core.new_learning import (
+    build_new_queue,
+    eligible_unseen_count,
+    first_seen_today_term_ids,
+    scope_counts,
+)
 from server.db.database import SessionLocal
-from server.models import Glossary, ReviewLog, UserTermProgress
+from server.models import ReviewLog, User, UserTermProgress
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 router = APIRouter()
 
+SCOPE_LABELS = {
+    1: "필수",
+    2: "권장",
+    3: "전체",
+}
+
+
+def invalidate_learning_session(request: Request) -> None:
+    for key in (
+        "new_queue",
+        "new_total",
+        "current_review_progress_id",
+    ):
+        request.session.pop(key, None)
+
 
 def initialize_learning_session(request: Request, db: Session, user_id: int) -> None:
-    term_ids = list(db.scalars(select(Glossary.term_id).order_by(Glossary.term_id)).all())
+    """Build today's never-seen queue from user settings and strong relations."""
+    user = db.get(User, user_id)
+    if not user or user.learning_scope not in (1, 2, 3):
+        request.session["new_queue"] = []
+        request.session["new_total"] = 0
+        request.session.pop("current_review_progress_id", None)
+        return
 
-    progress_rows = db.scalars(
-        select(UserTermProgress).where(
-            UserTermProgress.user_id == user_id,
-            UserTermProgress.term_id.in_(term_ids) if term_ids else False,
-        )
-    ).all()
-    progress_by_term = {row.term_id: row for row in progress_rows}
-
-    day_start, day_end = learning_day_bounds()
-    progress_ids = [row.progress_id for row in progress_rows]
-    review_counts: dict[int, int] = {}
-    if progress_ids:
-        count_rows = db.execute(
-            select(ReviewLog.progress_id, func.count(ReviewLog.review_id))
-            .where(
-                ReviewLog.progress_id.in_(progress_ids),
-                ReviewLog.reviewed_at >= day_start,
-                ReviewLog.reviewed_at < day_end,
-            )
-            .group_by(ReviewLog.progress_id)
-        ).all()
-        review_counts = {int(progress_id): int(count) for progress_id, count in count_rows}
-
-    # Stage-1 progress rows are unfinished cards. Put them before never-seen cards.
-    # A card with five ratings today is excluded until the next learning day.
-    unfinished: list[int] = []
-    new_terms: list[int] = []
-    limited_terms: list[int] = []
-
-    for term_id in term_ids:
-        progress = progress_by_term.get(term_id)
-        if progress is None:
-            new_terms.append(term_id)
-            continue
-
-        if progress.learning_stage != 1:
-            continue
-
-        if review_counts.get(progress.progress_id, 0) >= MAX_DAILY_EXPOSURES:
-            limited_terms.append(term_id)
-            continue
-
-        unfinished.append(term_id)
-
-    queue = unfinished + new_terms
-
-    request.session["learning_queue"] = queue
-    request.session["retry_queue"] = []
-    request.session["lap_number"] = 1
-    request.session["lap_size"] = len(queue)
-    request.session["lap_index"] = 0
-    request.session["session_target_count"] = len(queue)
-    request.session["completed_count"] = 0
-    request.session["again_count"] = 0
-    request.session["daily_limited_terms"] = limited_terms
+    new_terms, _, new_total = build_new_queue(db, user)
+    request.session["new_queue"] = new_terms
+    request.session["new_total"] = new_total
+    request.session.pop("current_review_progress_id", None)
+    for key in (
+        "learning_queue",
+        "retry_queue",
+        "lap_number",
+        "lap_size",
+        "lap_index",
+        "session_target_count",
+        "completed_count",
+        "again_count",
+        "daily_limited_terms",
+        "review_queue",
+    ):
+        request.session.pop(key, None)
 
 
-def home_learning_summary(db: Session, user_id: int) -> dict[str, int | bool]:
-    term_ids = list(db.scalars(select(Glossary.term_id).order_by(Glossary.term_id)).all())
-    total_count = len(term_ids)
-
-    if not term_ids:
+def home_learning_summary(db: Session, user_id: int) -> dict[str, object]:
+    user = db.get(User, user_id)
+    if not user or user.learning_scope not in (1, 2, 3):
         return {
             "total_count": 0,
             "remaining_count": 0,
             "today_learned_count": 0,
+            "today_new_count": 0,
+            "daily_new_limit": 20,
+            "scope_label": "",
             "complete": True,
         }
 
-    progress_rows = db.scalars(
-        select(UserTermProgress).where(
-            UserTermProgress.user_id == user_id,
-            UserTermProgress.term_id.in_(term_ids),
-        )
-    ).all()
-    progress_by_term = {row.term_id: row for row in progress_rows}
+    counts = scope_counts(db)
+    total_count = counts[user.learning_scope]
+    unseen_count = eligible_unseen_count(db, user)
+    today_new_count = len(first_seen_today_term_ids(db, user_id))
+    new_remaining = min(
+        unseen_count,
+        max(0, user.daily_new_limit - today_new_count),
+    )
 
-    day_start, day_end = learning_day_bounds()
-    progress_ids = [row.progress_id for row in progress_rows]
-    review_counts: dict[int, int] = {}
-    if progress_ids:
-        count_rows = db.execute(
-            select(ReviewLog.progress_id, func.count(ReviewLog.review_id))
+    now = datetime.now(timezone.utc)
+    day_start, day_end = learning_day_bounds(now)
+    limited_rows = db.execute(
+        select(ReviewLog.progress_id)
+        .join(
+            UserTermProgress,
+            ReviewLog.progress_id == UserTermProgress.progress_id,
+        )
+        .where(
+            UserTermProgress.user_id == user_id,
+            ReviewLog.reviewed_at >= day_start,
+            ReviewLog.reviewed_at < day_end,
+        )
+        .group_by(ReviewLog.progress_id)
+        .having(func.count(ReviewLog.review_id) >= MAX_DAILY_EXPOSURES)
+    ).all()
+    limited_progress_ids = {int(progress_id) for (progress_id,) in limited_rows}
+    eligibility = [UserTermProgress.user_id == user_id]
+    if limited_progress_ids:
+        eligibility.append(UserTermProgress.progress_id.not_in(limited_progress_ids))
+
+    due_count = int(
+        db.scalar(
+            select(func.count(UserTermProgress.progress_id)).where(
+                *eligibility,
+                or_(
+                    UserTermProgress.due_at.is_(None),
+                    UserTermProgress.due_at <= now,
+                ),
+            )
+        )
+        or 0
+    )
+
+    learn_ahead_count = 0
+    if new_remaining == 0 and due_count == 0:
+        learn_ahead_count = int(
+            db.scalar(
+                select(func.count(UserTermProgress.progress_id)).where(
+                    *eligibility,
+                    UserTermProgress.due_at.is_not(None),
+                    UserTermProgress.due_at > now,
+                    UserTermProgress.due_at <= now + LEARN_AHEAD_LIMIT,
+                    UserTermProgress.fsrs_step.is_not(None),
+                )
+            )
+            or 0
+        )
+
+    if new_remaining > 0:
+        remaining_count = new_remaining
+    elif due_count > 0:
+        remaining_count = due_count
+    else:
+        remaining_count = learn_ahead_count
+
+    today_learned_count = int(
+        db.scalar(
+            select(func.count(func.distinct(ReviewLog.progress_id)))
+            .join(
+                UserTermProgress,
+                ReviewLog.progress_id == UserTermProgress.progress_id,
+            )
             .where(
-                ReviewLog.progress_id.in_(progress_ids),
+                UserTermProgress.user_id == user_id,
                 ReviewLog.reviewed_at >= day_start,
                 ReviewLog.reviewed_at < day_end,
             )
-            .group_by(ReviewLog.progress_id)
-        ).all()
-        review_counts = {int(progress_id): int(count) for progress_id, count in count_rows}
-
-    today_learned_count = sum(1 for count in review_counts.values() if count > 0)
-
-    remaining_count = 0
-    for term_id in term_ids:
-        progress = progress_by_term.get(term_id)
-        if progress is None:
-            remaining_count += 1
-            continue
-
-        # v4.5 still uses the current stage-1 test queue.
-        # FSRS/due_at-based review counts are connected in the next implementation step.
-        if (
-            progress.learning_stage == 1
-            and review_counts.get(progress.progress_id, 0) < MAX_DAILY_EXPOSURES
-        ):
-            remaining_count += 1
+        )
+        or 0
+    )
 
     return {
         "total_count": total_count,
         "remaining_count": remaining_count,
         "today_learned_count": today_learned_count,
+        "today_new_count": today_new_count,
+        "daily_new_limit": user.daily_new_limit,
+        "scope_label": SCOPE_LABELS[user.learning_scope],
         "complete": remaining_count == 0,
     }
 
@@ -142,6 +177,12 @@ def _require_page_user(request: Request) -> tuple[int, str] | None:
     if not user_id or not username:
         return None
     return int(user_id), str(username)
+
+
+def _user_scope_ready(user_id: int) -> bool:
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        return bool(user and user.learning_scope in (1, 2, 3))
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -156,26 +197,46 @@ def login_page(request: Request):
     )
 
 
-@router.get("/home", response_class=HTMLResponse)
-def home_page(request: Request):
-    user = _require_page_user(request)
-    if not user:
+@router.get("/scope", response_class=HTMLResponse)
+def scope_page(request: Request):
+    current = _require_page_user(request)
+    if not current:
         return RedirectResponse(url="/", status_code=303)
 
-    user_id, username = user
+    user_id, username = current
     with SessionLocal() as db:
+        user = db.get(User, user_id)
+        if not user:
+            request.session.clear()
+            return RedirectResponse(url="/", status_code=303)
+        if user.learning_scope in (1, 2, 3):
+            return RedirectResponse(url="/home", status_code=303)
+        counts = scope_counts(db)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="scope.html",
+        context={"username": username, "scope_counts": counts},
+    )
+
+
+@router.get("/home", response_class=HTMLResponse)
+def home_page(request: Request):
+    current = _require_page_user(request)
+    if not current:
+        return RedirectResponse(url="/", status_code=303)
+
+    user_id, username = current
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        if not user:
+            request.session.clear()
+            return RedirectResponse(url="/", status_code=303)
+        if user.learning_scope not in (1, 2, 3):
+            return RedirectResponse(url="/scope", status_code=303)
         summary = home_learning_summary(db, user_id)
 
-    queue = list(request.session.get("learning_queue", []))
-    retry_queue = list(request.session.get("retry_queue", []))
-    has_session_progress = bool(
-        queue
-        and (
-            int(request.session.get("lap_index", 0)) > 0
-            or bool(retry_queue)
-            or int(request.session.get("lap_number", 1)) > 1
-        )
-    )
+    has_session_progress = bool(request.session.get("learning_started")) and not summary["complete"]
 
     return templates.TemplateResponse(
         request=request,
@@ -190,15 +251,21 @@ def home_page(request: Request):
 
 @router.get("/learn", response_class=HTMLResponse)
 def learning_page(request: Request):
-    user = _require_page_user(request)
-    if not user:
+    current = _require_page_user(request)
+    if not current:
         return RedirectResponse(url="/", status_code=303)
 
-    user_id, username = user
+    user_id, username = current
+    if not _user_scope_ready(user_id):
+        return RedirectResponse(url="/scope", status_code=303)
 
-    if "learning_queue" not in request.session:
+    if "new_queue" not in request.session:
         with SessionLocal() as db:
             initialize_learning_session(request, db, user_id)
+
+    # "이어하기"는 실제로 학습 화면에 들어온 뒤에만 사용한다.
+    # 범위 선택/설정 저장 과정에서 큐를 준비한 것만으로는 학습 시작으로 보지 않는다.
+    request.session["learning_started"] = True
 
     return templates.TemplateResponse(
         request=request,
@@ -209,11 +276,14 @@ def learning_page(request: Request):
 
 @router.get("/stats", response_class=HTMLResponse)
 def stats_page(request: Request):
-    user = _require_page_user(request)
-    if not user:
+    current = _require_page_user(request)
+    if not current:
         return RedirectResponse(url="/", status_code=303)
 
-    _, username = user
+    user_id, username = current
+    if not _user_scope_ready(user_id):
+        return RedirectResponse(url="/scope", status_code=303)
+
     return templates.TemplateResponse(
         request=request,
         name="placeholder.html",
@@ -228,18 +298,29 @@ def stats_page(request: Request):
 
 @router.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request):
-    user = _require_page_user(request)
-    if not user:
+    current = _require_page_user(request)
+    if not current:
         return RedirectResponse(url="/", status_code=303)
 
-    _, username = user
+    user_id, username = current
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        if not user:
+            request.session.clear()
+            return RedirectResponse(url="/", status_code=303)
+        if user.learning_scope not in (1, 2, 3):
+            return RedirectResponse(url="/scope", status_code=303)
+        counts = scope_counts(db)
+        learning_scope = user.learning_scope
+        daily_new_limit = user.daily_new_limit
+
     return templates.TemplateResponse(
         request=request,
-        name="placeholder.html",
+        name="settings.html",
         context={
             "username": username,
-            "page_title": "설정",
-            "page_description": "하루 신규 학습량과 화면 설정은 이후 구현에서 연결합니다.",
-            "active_nav": "settings",
+            "scope_counts": counts,
+            "learning_scope": learning_scope,
+            "daily_new_limit": daily_new_limit,
         },
     )

@@ -624,3 +624,204 @@ h1 {
         min-height: 430px;
     }
 }
+
+/* v4.6 FSRS / audio controls */
+.audio-control-row {
+    min-height: 0;
+    margin-top: 8px;
+}
+
+.audio-button {
+    border: 1px solid #d7dbe2;
+    border-radius: 999px;
+    padding: 7px 12px;
+    background: #fff;
+    color: #4f5968;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.audio-button:hover {
+    background: #f4f6f8;
+    color: #1d2433;
+}
+
+.completion-message {
+    margin: -4px 0 22px;
+    color: #687180;
+    line-height: 1.6;
+}
+
+/* v7 scope selection and study settings */
+.scope-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+}
+
+.scope-panel,
+.settings-card {
+    width: min(760px, 100%);
+    border: 1px solid #e2e5ea;
+    border-radius: 22px;
+    padding: 42px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(26, 34, 48, .06);
+}
+
+.scope-panel h1,
+.settings-card h1 {
+    margin-bottom: 14px;
+}
+
+.scope-intro,
+.scope-note,
+.settings-help {
+    color: #687180;
+    line-height: 1.65;
+}
+
+.scope-intro {
+    margin-bottom: 26px;
+}
+
+.scope-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.scope-option {
+    width: 100%;
+    border: 1px solid #dce1e8;
+    border-radius: 16px;
+    padding: 20px;
+    background: #fff;
+    color: #1d2433;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+button.scope-option:hover,
+.setting-option:hover {
+    border-color: #8f98a6;
+    box-shadow: 0 8px 20px rgba(26, 34, 48, .06);
+    transform: translateY(-1px);
+}
+
+.scope-option.recommended {
+    border-width: 2px;
+}
+
+.scope-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.scope-title strong {
+    color: #596271;
+    font-size: 15px;
+}
+
+.scope-description {
+    display: block;
+    margin-top: 8px;
+    color: #687180;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.scope-note {
+    margin: 22px 0 0;
+    font-size: 13px;
+}
+
+.settings-card {
+    margin: 40px auto 0;
+}
+
+.settings-form {
+    display: grid;
+    gap: 28px;
+    margin-top: 30px;
+}
+
+.settings-form fieldset {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid #e7e9ed;
+    padding: 24px 0 0;
+}
+
+.settings-form legend {
+    padding: 0;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.settings-help {
+    margin: 8px 0 16px;
+    font-size: 13px;
+}
+
+.compact-scope-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.setting-option {
+    display: block;
+    padding: 16px;
+}
+
+.setting-option input {
+    margin: 0 0 12px;
+}
+
+.daily-limit-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+}
+
+.daily-limit-field input {
+    width: 120px;
+    border: 1px solid #cfd4dc;
+    border-radius: 12px;
+    padding: 11px 12px;
+    outline: none;
+}
+
+.daily-limit-field input:focus {
+    border-color: #515b69;
+    box-shadow: 0 0 0 3px rgba(81, 91, 105, .10);
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+@media (max-width: 720px) {
+    .scope-panel,
+    .settings-card {
+        padding: 28px 20px;
+    }
+
+    .compact-scope-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .daily-limit-field {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+}

@@ -23,6 +23,8 @@ class GlossarySummaryOut(BaseModel):
     term: str
     category: CategoryOut
     tags: list[TagOut]
+    priority_level: int
+    learning_order: int
 
 
 class GlossaryDetailOut(GlossarySummaryOut):
@@ -57,19 +59,27 @@ class SessionUserOut(BaseModel):
     username: str
 
 
+class StudySettingsIn(BaseModel):
+    learning_scope: int = Field(ge=1, le=3)
+    daily_new_limit: int = Field(ge=1)
+
+
+class StudySettingsOut(BaseModel):
+    learning_scope: int
+    daily_new_limit: int
+
+
 class RatingIn(BaseModel):
     rating: int
 
 
 class LearningCardOut(BaseModel):
     complete: bool
+    phase: str | None = None
     term: GlossaryDetailOut | None = None
     learning_stage: int | None = None
-    lap_number: int = 1
-    lap_position: int = 0
-    lap_size: int = 0
+    new_position: int = 0
+    new_total: int = 0
     completed_count: int = 0
     again_count: int = 0
-    deferred_count: int = 0
-    session_target_count: int = 0
     message: str | None = None

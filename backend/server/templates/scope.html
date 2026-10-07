@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connected IT Learning &middot; 학습 범위 선택</title>
+    <link rel="stylesheet" href="/static/css/learning.css?v=7">
+</head>
+<body>
+    <main class="page-shell scope-shell">
+        <section class="scope-panel">
+            <p class="eyebrow">Connected IT Learning</p>
+            <h1>학습 범위를 선택하세요</h1>
+            <p class="scope-intro">처음 시작할 학습 범위를 선택합니다. 나중에 설정에서 변경할 수 있고, 기존 학습 기록은 유지됩니다.</p>
+
+            <div class="scope-grid" id="scope-grid">
+                <button type="button" class="scope-option" data-scope="1">
+                    <span class="scope-title">필수 <strong>총 {{ scope_counts[1] }}개</strong></span>
+                    <span class="scope-description">가장 핵심적인 용어부터 빠르게 학습합니다. 학습 부담이 가장 적지만 다루는 범위가 좁습니다.</span>
+                </button>
+                <button type="button" class="scope-option recommended" data-scope="2">
+                    <span class="scope-title">권장 <strong>총 {{ scope_counts[2] }}개</strong></span>
+                    <span class="scope-description">필수 + 수업·실습·취업 준비에서 자주 접하는 용어까지 학습합니다. 학습량과 범위의 균형이 좋습니다.</span>
+                </button>
+                <button type="button" class="scope-option" data-scope="3">
+                    <span class="scope-title">전체 <strong>총 {{ scope_counts[3] }}개</strong></span>
+                    <span class="scope-description">준비된 모든 용어를 학습합니다. 가장 폭넓지만 학습량과 복습량이 가장 많습니다.</span>
+                </button>
+            </div>
+
+            <p class="scope-note">하루 신규 학습량은 기본 20개로 시작하며 설정에서 바꿀 수 있습니다.</p>
+            <p id="scope-status" class="status-message" role="status"></p>
+        </section>
+    </main>
+    <script src="/static/js/scope.js?v=7" defer></script>
+</body>
+</html>
