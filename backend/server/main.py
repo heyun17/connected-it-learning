@@ -1,3 +1,4 @@
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -16,7 +17,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     create_schema()
     with SessionLocal() as db:
         load_seed_data(db)
@@ -46,5 +47,5 @@ api.include_router(pages_router)
 
 
 @api.get("/health")
-def health():
+def health() -> dict[str, str]:
     return {"status": "ok", "version": "0.7.1"}

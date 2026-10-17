@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -186,7 +186,7 @@ def _user_scope_ready(user_id: int) -> bool:
 
 
 @router.get("/", response_class=HTMLResponse)
-def login_page(request: Request):
+def login_page(request: Request) -> Response:
     if request.session.get("user_id"):
         return RedirectResponse(url="/home", status_code=303)
 
@@ -198,7 +198,7 @@ def login_page(request: Request):
 
 
 @router.get("/scope", response_class=HTMLResponse)
-def scope_page(request: Request):
+def scope_page(request: Request) -> Response:
     current = _require_page_user(request)
     if not current:
         return RedirectResponse(url="/", status_code=303)
@@ -221,7 +221,7 @@ def scope_page(request: Request):
 
 
 @router.get("/home", response_class=HTMLResponse)
-def home_page(request: Request):
+def home_page(request: Request) -> Response:
     current = _require_page_user(request)
     if not current:
         return RedirectResponse(url="/", status_code=303)
@@ -250,7 +250,7 @@ def home_page(request: Request):
 
 
 @router.get("/learn", response_class=HTMLResponse)
-def learning_page(request: Request):
+def learning_page(request: Request) -> Response:
     current = _require_page_user(request)
     if not current:
         return RedirectResponse(url="/", status_code=303)
@@ -275,7 +275,7 @@ def learning_page(request: Request):
 
 
 @router.get("/stats", response_class=HTMLResponse)
-def stats_page(request: Request):
+def stats_page(request: Request) -> Response:
     current = _require_page_user(request)
     if not current:
         return RedirectResponse(url="/", status_code=303)
@@ -297,7 +297,7 @@ def stats_page(request: Request):
 
 
 @router.get("/settings", response_class=HTMLResponse)
-def settings_page(request: Request):
+def settings_page(request: Request) -> Response:
     current = _require_page_user(request)
     if not current:
         return RedirectResponse(url="/", status_code=303)

@@ -1,0 +1,14 @@
+# Run separately from the application Compose stack:
+# docker compose -f docker-compose.test.yml run --build --rm tests
+# This stack never connects to the application's PostgreSQL volume.
+services:
+  tests:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.test
+    environment:
+      DATABASE_URL: "sqlite+pysqlite:///:memory:"
+      SESSION_SECRET: test-only-not-for-production
+    volumes:
+      - ./backend:/workspace
+    command: pytest -q tests

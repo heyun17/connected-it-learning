@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import func, or_, select
+from collections.abc import Sequence
+
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -41,7 +43,7 @@ from server.schemas.learning import (
 router = APIRouter(prefix="/api")
 
 
-def _glossary_query():
+def _glossary_query() -> Select[tuple[Glossary]]:
     return select(Glossary).options(
         joinedload(Glossary.category),
         selectinload(Glossary.tags),
@@ -282,7 +284,7 @@ def _eligible_review_progresses(
     if limited_progress_ids:
         rows = [row for row in rows if row.progress_id not in limited_progress_ids]
 
-    def sort_key(row: UserTermProgress):
+    def sort_key(row: UserTermProgress) -> tuple[bool, datetime, int]:
         due = _effective_due(request, row)
         return (due is not None, due or datetime.min.replace(tzinfo=timezone.utc), row.progress_id)
 
@@ -480,7 +482,7 @@ def login(
     payload: UsernameIn,
     request: Request,
     db: Session = Depends(get_db),
-):
+) -> SessionUserOut:
     username = payload.username.strip()
     if not username:
         raise HTTPException(status_code=400, detail="사용자 이름을 입력해 주세요.")
@@ -514,7 +516,7 @@ def login(
 
 
 @router.post("/session/logout")
-def logout(request: Request):
+def logout(request: Request) -> dict[str, bool]:
     # Every rating is committed immediately.
     # An answer that was only revealed but not rated has no DB record.
     request.session.clear()
@@ -522,7 +524,7 @@ def logout(request: Request):
 
 
 @router.get("/session", response_model=SessionUserOut)
-def current_session(request: Request, db: Session = Depends(get_db)):
+def current_session(request: Request, db: Session = Depends(get_db)) -> SessionUserOut:
     user_id = _require_user_id(request)
     user = db.get(User, user_id)
     if not user:
@@ -536,7 +538,7 @@ def update_study_settings(
     payload: StudySettingsIn,
     request: Request,
     db: Session = Depends(get_db),
-):
+) -> StudySettingsOut:
     user_id = _require_user_id(request)
     user = db.get(User, user_id)
     if not user:
@@ -563,7 +565,7 @@ def update_study_settings(
 def current_learning_card(
     request: Request,
     db: Session = Depends(get_db),
-):
+) -> LearningCardOut:
     user_id = _require_user_id(request)
     _ensure_learning_session(request, db, user_id)
     return _learning_card_response(request, db)
@@ -574,7 +576,7 @@ def rate_learning_card(
     payload: RatingIn,
     request: Request,
     db: Session = Depends(get_db),
-):
+) -> LearningCardOut:
     user_id = _require_user_id(request)
     _ensure_learning_session(request, db, user_id)
 
@@ -666,13 +668,13 @@ def rate_learning_card(
     return _learning_card_response(request, db)
 
 @router.get("/glossary", response_model=list[GlossarySummaryOut])
-def list_glossary(db: Session = Depends(get_db)):
+def list_glossary(db: Session = Depends(get_db)) -> list[GlossarySummaryOut]:
     items = db.scalars(_glossary_query().order_by(Glossary.term_id)).all()
     return [_summary(item) for item in items]
 
 
 @router.get("/glossary/{term_id}", response_model=GlossaryDetailOut)
-def get_glossary(term_id: int, db: Session = Depends(get_db)):
+def get_glossary(term_id: int, db: Session = Depends(get_db)) -> GlossaryDetailOut:
     item = db.scalar(_glossary_query().where(Glossary.term_id == term_id))
     if not item:
         raise HTTPException(status_code=404, detail="용어를 찾을 수 없습니다.")
@@ -680,17 +682,17 @@ def get_glossary(term_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/categories", response_model=list[CategoryOut])
-def list_categories(db: Session = Depends(get_db)):
+def list_categories(db: Session = Depends(get_db)) -> Sequence[Category]:
     return db.scalars(select(Category).order_by(Category.category_id)).all()
 
 
 @router.get("/tags", response_model=list[TagOut])
-def list_tags(db: Session = Depends(get_db)):
+def list_tags(db: Session = Depends(get_db)) -> Sequence[Tag]:
     return db.scalars(select(Tag).order_by(Tag.tag_id)).all()
 
 
 @router.get("/relation-types")
-def list_relation_types(db: Session = Depends(get_db)):
+def list_relation_types(db: Session = Depends(get_db)) -> list[dict[str, object]]:
     items = db.scalars(
         select(RelationType).order_by(RelationType.relation_type_id)
     ).all()
@@ -706,7 +708,7 @@ def list_relation_types(db: Session = Depends(get_db)):
 
 
 @router.get("/glossary/{term_id}/links", response_model=list[RelationOut])
-def get_glossary_links(term_id: int, db: Session = Depends(get_db)):
+def get_glossary_links(term_id: int, db: Session = Depends(get_db)) -> list[RelationOut]:
     exists = db.scalar(select(Glossary.term_id).where(Glossary.term_id == term_id))
     if not exists:
         raise HTTPException(status_code=404, detail="용어를 찾을 수 없습니다.")

@@ -1,9 +1,22 @@
 from datetime import datetime, timezone
+from typing import overload
 
 from fsrs import Card, Rating, Scheduler, State
 
+from server.models import UserTermProgress
+
 
 scheduler = Scheduler()
+
+
+@overload
+def as_utc(value: datetime) -> datetime:
+    ...
+
+
+@overload
+def as_utc(value: None) -> None:
+    ...
 
 
 def as_utc(value: datetime | None) -> datetime | None:
@@ -14,7 +27,7 @@ def as_utc(value: datetime | None) -> datetime | None:
     return value.astimezone(timezone.utc)
 
 
-def build_card(progress, now: datetime) -> Card:
+def build_card(progress: UserTermProgress, now: datetime) -> Card:
     """Rebuild a py-fsrs Card from the persisted progress row."""
     current = as_utc(now)
     if progress.fsrs_state is None:
@@ -31,7 +44,7 @@ def build_card(progress, now: datetime) -> Card:
     )
 
 
-def review_progress(progress, rating_value: int, now: datetime) -> datetime:
+def review_progress(progress: UserTermProgress, rating_value: int, now: datetime) -> datetime:
     """Apply one rating with py-fsrs and persist the resulting scheduler state."""
     card = build_card(progress, now)
     updated_card, _ = scheduler.review_card(

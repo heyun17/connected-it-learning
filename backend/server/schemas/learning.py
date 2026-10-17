@@ -51,7 +51,9 @@ class RelationOut(BaseModel):
 
 
 class UsernameIn(BaseModel):
-    username: str = Field(min_length=1, max_length=100)
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(min_length=1, max_length=100, strict=True)
 
 
 class SessionUserOut(BaseModel):
@@ -60,8 +62,10 @@ class SessionUserOut(BaseModel):
 
 
 class StudySettingsIn(BaseModel):
-    learning_scope: int = Field(ge=1, le=3)
-    daily_new_limit: int = Field(ge=1)
+    model_config = ConfigDict(extra="forbid")
+
+    learning_scope: int = Field(ge=1, le=3, strict=True)
+    daily_new_limit: int = Field(ge=1, strict=True)
 
 
 class StudySettingsOut(BaseModel):
@@ -70,7 +74,9 @@ class StudySettingsOut(BaseModel):
 
 
 class RatingIn(BaseModel):
-    rating: int
+    model_config = ConfigDict(extra="forbid")
+
+    rating: int = Field(strict=True)
 
 
 class LearningCardOut(BaseModel):
