@@ -13,7 +13,7 @@ Connected IT Learning은 IT 용어를 개별적으로 암기하는 대신
 - **Development Blog:** [프로젝트 개발 기록](https://heyunctl.tistory.com/pages/connected-it-learning-%EA%B0%80%EC%B9%AD)
 - **Development Plan:** [docs/plan.md](docs/plan.md)
 - **Design Decisions:** [docs/decisions.md](docs/decisions.md)
-- **Decision Log:** [docs/decision-log.md](docs/decision-log.md)
+- **Latest Decision Log:** [docs/decision-log-1006-1017.md](docs/decision-log-1006-1017.md)
 - **Data Model:** [docs/data-model.md](docs/data-model.md)
 
 
@@ -249,96 +249,9 @@ FSRS 설정과 `다시 / 보통 / 쉬움` 처리 방식은
 
 ## 학습 데이터
 
-개인 학습을 위해 별도로 정리한
-IT · Linux · Network 기초 용어 데이터를 기반으로 한다.
+초기 프로토타입에서는 50개 용어를 선별해 학습 단계, 관계 기반 순서, FSRS 복습 흐름을 검증했다.
 
-이 중 프로젝트의 초기 학습 데이터로
-50개 용어를 우선 선별했다.
-
-초기 데이터는 단순히 전체 용어의 앞부분을 잘라 사용하는 것이 아니라,
-기초 학습 순서를 고려하면서
-용어 사이에 다양한 관계를 구성할 수 있도록 선정했다.
-
-
-### 초기 학습 데이터 50개
-
-#### 기초 · CLI
-
-`Linux`  
-`Process`  
-`File`  
-`Directory`  
-`Path`  
-`Working Directory`  
-`Terminal`  
-`Shell`  
-`Bash`  
-`Command`  
-`Option`  
-`Flag`  
-`Argument`
-
-
-#### Linux 명령 · 입출력
-
-`pwd`  
-`cd`  
-`ls`  
-`cat`  
-`grep`  
-`find`  
-`stdin`  
-`stdout`  
-`Redirection`  
-`Pipe`  
-`ps`  
-`kill`
-
-
-#### Network · Web 개념
-
-`Network`  
-`Protocol`  
-`IP`  
-`IP Address`  
-`MAC Address`  
-`Network Interface`  
-`Port`  
-`Client`  
-`Server`  
-`Packet`  
-`TCP`  
-`UDP`  
-`Socket`  
-`Listening`  
-`Routing`  
-`ARP`  
-`ICMP`  
-`HTTP`  
-`URL`
-
-
-#### Network 실습 명령
-
-`ip addr`  
-`ip route`  
-`ping`  
-`ss`  
-`nc`  
-`curl`
-
-
-초기 50개를 이용해 다음 핵심 흐름을 검증한다.
-
-- 학습 단계에 따른 정보 확장
-- 강한 관계를 반영한 신규 학습 순서 구성
-- 학습 결과 처리
-- FSRS 기반 복습
-- 사용자별 학습 화면
-
-초기 데이터에서 핵심 구조를 검증한 뒤
-전체 학습 데이터로 확장한다.
-
+현재 실제 학습 데이터는 영역 누락을 보완하기 위해 다시 정비 중이며, 최종 용어 수는 확정하지 않았다. 개발 중에는 5개 용어의 JSON 데모 데이터를 사용하고, 실제 데이터는 Anki 내보내기 데이터를 Python CLI로 PostgreSQL에 동기화하는 방식으로 전환할 예정이다.
 
 ## 기술 구성
 
@@ -388,40 +301,13 @@ FastAPI + PostgreSQL
 
 ## 현재 진행 상태
 
-용어·분류·태그·관계 데이터 구조와
-3단계 학습 및 복습 구조의 기본 설계를 완료했다.
+FastAPI · PostgreSQL · Docker Compose 기반의 핵심 학습 흐름과 `py-fsrs` 복습 로직을 구현했다. 신규 학습량, 현재 구현된 3단계 학습 범위, `learning_order`, 강한 관계 기반 신규 학습 순서도 동작한다.
 
-FastAPI · PostgreSQL · Docker Compose 기반으로
-사용자 선택과 사용자별 학습 상태 저장,
-`다시 / 보통 / 쉬움` 평가,
-Review Log 기록,
-로그인 → 기본 화면 → 학습 → 완료 → 기본 화면 흐름까지 구현했다.
+품질 검증을 위해 Docker와 pytest 기반 회귀 테스트를 구축했고, 현재 핵심 학습·FSRS·관계·API 흐름 44개 테스트가 통과한다. Python 타입 힌트와 Pydantic 입력 검증도 함께 보강했다.
 
-`py-fsrs`를 실제 학습 흐름에 연결해
-각 평가에 따른 카드 상태와 `due_at`을 저장하고,
-`due_at` 기준 복습 및 같은 날 Learning / Relearning 재학습 흐름을 구현했다.
+다음 단계는 실제 학습 데이터 재정비, Anki → PostgreSQL 동기화, 실제 관계·오디오 데이터 검증이다. 학습 범위의 최종 정책은 실제 데이터 구성을 확인한 뒤 다시 결정한다.
 
-현재는 신규 학습 로직을 확장해 다음 기능까지 구현했다.
-
-- 외부 JSON 기반 학습 데이터 로더
-- `priority_level` 기반 필수 / 권장 / 전체 학습 범위
-- 최초 사용자 학습 범위 선택
-- 설정에서 학습 범위 변경
-- 사용자별 하루 신규 학습량 설정
-- 설정 변경의 당일 즉시 반영
-- `learning_order` 기반 기본 신규 학습 순서
-- 강한 개념 관계를 우선하는 신규 학습 경로
-- 강한 관계 연쇄 및 중복·순환 방지
-- 강한 관계가 없을 때 기본 학습 순서로 복귀
-
-다음 단계에서는 검증이 완료된 실제 학습 데이터를 확장 적용하고,
-실제 관계 데이터 기준의 신규 학습 경로,
-대규모 복습 큐,
-오디오 데이터와 전체 학습 흐름을 검증한다.
-
-구체적인 구현 항목과 일정은
-[Development Plan](docs/plan.md)에서 관리한다.
-
+구체적인 구현 항목과 일정은 [Development Plan](docs/plan.md)에서 관리한다.
 
 ## Documentation
 
@@ -429,7 +315,7 @@ Review Log 기록,
 
 - [Development Plan](docs/plan.md) — 개발 일정과 구현 계획
 - [Design Decisions](docs/decisions.md) — 확정된 서비스 동작과 기술 결정
-- [Decision Log](docs/decision-log.md) — 주요 결정에 이르기까지의 과정 기록
+- [Latest Decision Log](docs/decision-log-1006-1017.md) — 최근 주요 결정과 변경 과정
 - [Data Model](docs/data-model.md) — PostgreSQL 데이터 구조와 제약조건
 
 
