@@ -41,6 +41,9 @@ glossary_links ──→ relation_types
     └──── glossary
 
 users
+    ├──── 1:1 ──── user_display_settings
+    │
+    ├──── 1:N ──── user_unlocks
     │
     │ 1:N
     ▼
@@ -532,6 +535,64 @@ created_at
 `daily_new_limit >= 1` 제약을 둔다.
 
 
+## 사용자별 화면 설정
+
+### user_display_settings
+
+사용자별 화면 표시 설정을 저장한다.
+
+사용자 한 명당 설정 행은 최대 한 건만 존재하며
+`user_id`를 Primary Key이자 `users.user_id` Foreign Key로 사용한다.
+
+기본 구조:
+
+```text
+user_id
+field_visibility
+font_key
+font_scale_percent
+updated_at
+```
+
+| 필드 | 역할 |
+| --- | --- |
+| `user_id` | 사용자 식별자, Primary Key / Foreign Key |
+| `field_visibility` | 기본 단계 표시 규칙에 대한 사용자별 표시 여부 override |
+| `font_key` | 선택한 프로젝트 내장 폰트 식별자 |
+| `font_scale_percent` | 글자 크기 비율, 기본값 100 |
+| `updated_at` | 마지막 설정 변경 시점 |
+
+`field_visibility`에는 실제 용어 내용을 저장하지 않는다.
+예를 들어 IT 정의를 표시할지 여부 같은 선택만 저장하며,
+실제 IT 정의 텍스트는 계속 `glossary.it_definition`에만 존재한다.
+
+신규 용어의 최초 1단계 학습에는 이 사용자 설정을 적용하지 않는다.
+해당 용어의 1단계를 완료한 뒤부터 사용자 설정을 적용할 수 있다.
+
+
+## 사용자별 보상 해금
+
+### user_unlocks
+
+추가 폰트처럼 한 번 획득하면 계속 유지되어야 하는 UI 보상 해금 기록을 저장한다.
+
+기본 구조:
+
+```text
+user_id
+unlock_key
+unlocked_at
+```
+
+`user_id + unlock_key` 조합을 Primary Key로 사용한다.
+
+2단계 및 사용자별 화면 설정의 최초 해금 여부는 이 테이블에 저장하지 않는다.
+해당 기능은 Review Log의 서로 다른 1단계 Good/Easy 완료 용어 수가 100개 이상인지 계산해 판정한다.
+
+구체적인 보상 해금 조건은 애플리케이션 코드에서 관리하며,
+데이터베이스에는 이미 획득한 보상의 결과만 기록한다.
+
+
 ## 사용자별 학습 상태
 
 ### user_term_progress
@@ -704,6 +765,8 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 | 데이터 | 역할 |
 | --- | --- |
 | `users` | 사용자 식별 정보 |
+| `user_display_settings` | 사용자별 화면 표시·폰트·글자 크기 설정 |
+| `user_unlocks` | 사용자가 획득한 지속형 UI 보상 해금 기록 |
 | `glossary` | 용어 자체의 학습 정보 |
 | `categories` | 용어의 분류 |
 | `tags` | 학습 영역과 관련 주제 |
@@ -723,8 +786,5 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 - `usage_example`의 다중값 저장 방식
 - `visual_material`의 다중값 저장 방식
 - 공개 서비스 단계의 실제 사용자 인증 구조
-- 사용자별 표시 정보 설정 저장 구조
-- 사용자별 선택 폰트 및 기타 UI 설정 저장 구조
-- 학습 보상으로 해금된 UI 요소를 별도로 저장할지, 학습 진행 상태에서 계산할지 여부
 - Anki 원본 데이터와 기존 `glossary` 행을 안정적으로 연결할 식별 방식
 - Anki → PostgreSQL 동기화에서 신규 / 변경 / 동일 데이터를 판정하는 구체적인 기준

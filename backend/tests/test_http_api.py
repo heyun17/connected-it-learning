@@ -172,14 +172,14 @@ def test_five_again_ratings_count_one_unique_card_and_exclude_today(
     assert after["complete"] is True
 
 
-def test_ten_distinct_good_ratings_unlock_stage_two(
+def test_one_hundred_distinct_good_ratings_unlock_stage_two(
     api_client: TestClient, db_factory: sessionmaker[Session]
 ) -> None:
-    # Add 8 more cards to the five demo items, without any live PostgreSQL access.
+    # Add 95 more cards to the five demo items, without any live PostgreSQL access.
     with db_factory() as db:
         category = db.scalar(select(Category).order_by(Category.category_id))
         assert category is not None
-        for index in range(6, 14):
+        for index in range(6, 101):
             db.add(Glossary(
                 term=f"TEST_CARD_{index:02d}", category_id=category.category_id,
                 learning_order=index, priority_level=3,
@@ -187,8 +187,8 @@ def test_ten_distinct_good_ratings_unlock_stage_two(
         db.commit()
 
     client = api_client
-    user_id = login_and_configure(client, scope=3, limit=10)
-    for _ in range(10):
+    user_id = login_and_configure(client, scope=3, limit=100)
+    for _ in range(99):
         card = client.get("/api/learning/current").json()
         assert card["phase"] == "new"
         response = client.post("/api/learning/rate", json={"rating": 3})
@@ -198,9 +198,21 @@ def test_ten_distinct_good_ratings_unlock_stage_two(
         progress = db.scalars(
             select(UserTermProgress).where(UserTermProgress.user_id == user_id)
         ).all()
-        assert len(progress) == 10
+        assert len(progress) == 99
+        assert all(item.learning_stage == 1 for item in progress)
+
+    card = client.get("/api/learning/current").json()
+    assert card["phase"] == "new"
+    response = client.post("/api/learning/rate", json={"rating": 3})
+    assert response.status_code == 200
+
+    with db_factory() as db:
+        progress = db.scalars(
+            select(UserTermProgress).where(UserTermProgress.user_id == user_id)
+        ).all()
+        assert len(progress) == 100
         assert all(item.learning_stage == 2 for item in progress)
-        assert db.scalar(select(func.count()).select_from(ReviewLog)) == 10
+        assert db.scalar(select(func.count()).select_from(ReviewLog)) == 100
 
 
 def test_due_now_precedes_learn_ahead_and_future_review_is_excluded(

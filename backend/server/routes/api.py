@@ -191,7 +191,7 @@ def _stage1_completed_progress_ids(db: Session, user_id: int) -> list[int]:
 
 
 def _promote_stage1_completions_if_unlocked(db: Session, user_id: int) -> bool:
-    """Unlock stage 2 after 10 distinct terms complete stage 1.
+    """Unlock stage 2 after 100 distinct terms complete stage 1.
 
     Until the threshold is reached, a term that received Good/Easy in stage 1
     remains displayed as stage 1 on same-day reviews. Once unlocked, every term

@@ -6,7 +6,9 @@ from server.models.learning import (
     ReviewLog,
     Tag,
     User,
+    UserDisplaySettings,
     UserTermProgress,
+    UserUnlock,
     term_tags,
 )
 
@@ -18,6 +20,8 @@ __all__ = [
     "ReviewLog",
     "Tag",
     "User",
+    "UserDisplaySettings",
     "UserTermProgress",
+    "UserUnlock",
     "term_tags",
 ]

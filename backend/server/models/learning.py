@@ -156,9 +156,78 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+    display_settings: Mapped[UserDisplaySettings | None] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
+    unlocks: Mapped[list[UserUnlock]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
 
 
 Index("uq_users_username_lower", func.lower(User.username), unique=True)
+
+
+class UserDisplaySettings(Base):
+    __tablename__ = "user_display_settings"
+    __table_args__ = (
+        CheckConstraint(
+            "font_scale_percent > 0",
+            name="ck_user_display_settings_font_scale_positive",
+        ),
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    field_visibility: Mapped[dict[str, bool]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=dict,
+    )
+    font_key: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        default="default",
+        server_default="default",
+    )
+    font_scale_percent: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=100,
+        server_default="100",
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    user: Mapped[User] = relationship(back_populates="display_settings")
+
+
+class UserUnlock(Base):
+    __tablename__ = "user_unlocks"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    unlock_key: Mapped[str] = mapped_column(
+        String(120),
+        primary_key=True,
+    )
+    unlocked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+    user: Mapped[User] = relationship(back_populates="unlocks")
 
 
 class UserTermProgress(Base):

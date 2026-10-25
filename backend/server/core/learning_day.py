@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 LEARNING_TIMEZONE = ZoneInfo("Asia/Seoul")
 LEARN_AHEAD_LIMIT = timedelta(minutes=20)
 MAX_DAILY_EXPOSURES = 5
-STAGE2_UNLOCK_COUNT = 10
+STAGE2_UNLOCK_COUNT = 100
 
 
 def learning_day_bounds(now: datetime | None = None) -> tuple[datetime, datetime]:
