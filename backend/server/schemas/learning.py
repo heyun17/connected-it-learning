@@ -89,6 +89,7 @@ class DisplaySettingsIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     field_visibility: dict[DisplayFieldKey, bool]
+    font_key: str = Field(min_length=1, max_length=100, strict=True)
     font_scale_percent: int = Field(ge=50, le=200, strict=True)
 
 
@@ -97,6 +98,7 @@ class DisplaySettingsOut(BaseModel):
     customized: bool
     field_visibility: dict[DisplayFieldKey, bool]
     font_key: str
+    available_fonts: list[str]
     font_scale_percent: int
 
 

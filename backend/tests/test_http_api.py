@@ -93,6 +93,7 @@ def test_unauthenticated_requests_and_invalid_input(api_client: TestClient) -> N
         "/api/display-settings",
         json={
             "field_visibility": {"unknown_field": True},
+            "font_key": "default",
             "font_scale_percent": 100,
         },
     ).status_code == 422
@@ -204,6 +205,7 @@ def test_one_hundred_distinct_good_ratings_unlock_stage_two(
         "/api/display-settings",
         json={
             "field_visibility": {"core_content": True},
+            "font_key": "default",
             "font_scale_percent": 100,
         },
     ).status_code == 403
@@ -242,12 +244,14 @@ def test_one_hundred_distinct_good_ratings_unlock_stage_two(
     assert unlocked.json()["unlocked"] is True
     assert unlocked.json()["customized"] is False
     assert unlocked.json()["field_visibility"]["core_content"] is False
+    assert unlocked.json()["available_fonts"] == ["default"]
     assert unlocked.json()["font_scale_percent"] == 100
 
     saved = client.put(
         "/api/display-settings",
         json={
             "field_visibility": {"core_content": True},
+            "font_key": "default",
             "font_scale_percent": 120,
         },
     )
@@ -261,6 +265,7 @@ def test_one_hundred_distinct_good_ratings_unlock_stage_two(
         assert settings is not None
         assert settings.field_visibility["core_content"] is True
         assert settings.field_visibility["full_name"] is True
+        assert settings.font_key == "default"
         assert settings.font_scale_percent == 120
 
 

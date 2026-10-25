@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>학습 카드 · Connected IT Learning</title>
-    <link rel="stylesheet" href="/static/css/learning.css?v=10">
+    <link rel="stylesheet" href="/static/css/learning.css?v=12">
 </head>
 <body>
     <main class="page-shell">
@@ -102,6 +102,11 @@
                 <label><input type="checkbox" name="common_usage"> 자주 사용하는 곳</label>
                 <label><input type="checkbox" name="usage_example"> 사용 예시</label>
 
+                <label class="font-setting">
+                    <span>폰트</span>
+                    <select id="font-key"></select>
+                </label>
+
                 <label class="font-scale-setting">
                     <span>글자 크기</span>
                     <input type="number" id="font-scale-percent" min="50" max="200" step="10" value="100">
@@ -128,6 +133,6 @@
         </section>
     </div>
 
-    <script src="/static/js/learning.js?v=11" defer></script>
+    <script src="/static/js/learning.js?v=12" defer></script>
 </body>
 </html>

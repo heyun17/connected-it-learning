@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from server.core.fsrs_scheduler import as_utc, review_progress
 from server.core.learning_day import (
     LEARN_AHEAD_LIMIT,
+    LEARNING_TIMEZONE,
     MAX_DAILY_EXPOSURES,
     STAGE2_UNLOCK_COUNT,
     learning_day_bounds,
@@ -25,6 +26,7 @@ from server.models import (
     User,
     UserDisplaySettings,
     UserTermProgress,
+    UserUnlock,
 )
 from server.routes.pages import initialize_learning_session, invalidate_learning_session
 from server.schemas.learning import (
@@ -52,6 +54,32 @@ DEFAULT_DISPLAY_FIELD_VISIBILITY = {
     "core_content": False,
     "common_usage": True,
     "usage_example": False,
+}
+
+FONT_TIERS = {
+    "default": ["default"],
+    "tier1": ["pretendard"],
+    "tier2": [
+        "nanum-square",
+        "nanum-myeongjo",
+        "nanum-barun-gothic",
+        "ridi-batang",
+        "gmarket-sans",
+    ],
+    "tier3": [
+        "nanum-square-neo",
+        "nanum-square-round",
+        "maru-buri",
+        "line-seed-kr",
+        "gangwon-education-modu",
+        "gg-century-batang",
+    ],
+}
+
+FONT_TIER_UNLOCK_KEYS = {
+    "tier1": "font_tier_1",
+    "tier2": "font_tier_2",
+    "tier3": "font_tier_3",
 }
 
 
@@ -200,6 +228,82 @@ def _stage1_completed_progress_ids(db: Session, user_id: int) -> list[int]:
         .distinct()
     ).all()
     return [int(progress_id) for (progress_id,) in rows]
+
+
+def _user_unlock_keys(db: Session, user_id: int) -> set[str]:
+    return set(
+        db.scalars(
+            select(UserUnlock.unlock_key).where(UserUnlock.user_id == user_id)
+        ).all()
+    )
+
+
+def _available_font_keys(db: Session, user_id: int) -> list[str]:
+    unlocks = _user_unlock_keys(db, user_id)
+    result = list(FONT_TIERS["default"])
+    for tier in ("tier1", "tier2", "tier3"):
+        if FONT_TIER_UNLOCK_KEYS[tier] in unlocks:
+            result.extend(FONT_TIERS[tier])
+    return result
+
+
+def _record_daily_completion_and_font_unlocks(
+    db: Session,
+    user_id: int,
+    *,
+    now: datetime | None = None,
+) -> str | None:
+    current = (now or datetime.now(timezone.utc)).astimezone(LEARNING_TIMEZONE)
+    today_key = f"daily_complete:{current.date().isoformat()}"
+    unlocks = _user_unlock_keys(db, user_id)
+
+    if today_key not in unlocks:
+        db.add(UserUnlock(user_id=user_id, unlock_key=today_key))
+        db.flush()
+        unlocks.add(today_key)
+
+    daily_dates = sorted(
+        datetime.fromisoformat(key.split(":", 1)[1]).date()
+        for key in unlocks
+        if key.startswith("daily_complete:")
+    )
+    streak = 0
+    cursor = current.date()
+    date_set = set(daily_dates)
+    while cursor in date_set:
+        streak += 1
+        cursor -= timedelta(days=1)
+
+    completed_cards = len(_stage1_completed_progress_ids(db, user_id))
+    messages: list[str] = []
+
+    tier1_key = FONT_TIER_UNLOCK_KEYS["tier1"]
+    tier2_key = FONT_TIER_UNLOCK_KEYS["tier2"]
+    tier3_key = FONT_TIER_UNLOCK_KEYS["tier3"]
+
+    if tier1_key not in unlocks:
+        db.add(UserUnlock(user_id=user_id, unlock_key=tier1_key))
+        unlocks.add(tier1_key)
+        messages.append("첫 학습일 완주 보상으로 Pretendard가 해금되었습니다.")
+
+    if completed_cards >= 500 and tier3_key not in unlocks:
+        early_tier2 = tier2_key not in unlocks
+        if early_tier2:
+            db.add(UserUnlock(user_id=user_id, unlock_key=tier2_key))
+            unlocks.add(tier2_key)
+        db.add(UserUnlock(user_id=user_id, unlock_key=tier3_key))
+        unlocks.add(tier3_key)
+        if early_tier2:
+            messages.append("서로 다른 카드 500개 학습을 먼저 달성해 2차·3차 폰트를 동시에 해금했습니다.")
+        else:
+            messages.append("서로 다른 카드 500개 학습 달성으로 3차 폰트가 해금되었습니다.")
+    elif streak >= 7 and tier2_key not in unlocks:
+        db.add(UserUnlock(user_id=user_id, unlock_key=tier2_key))
+        unlocks.add(tier2_key)
+        messages.append("7일 연속 완주로 2차 폰트가 해금되었습니다.")
+
+    db.flush()
+    return " ".join(messages) or None
 
 
 def _display_settings_unlocked(db: Session, user_id: int) -> bool:
@@ -461,6 +565,12 @@ def _learning_card_response(
                 done_message = "현재 학습할 카드가 없습니다."
             else:
                 done_message = "오늘의 학습을 완료했습니다."
+                unlock_message = _record_daily_completion_and_font_unlocks(
+                    db, user_id, now=now
+                )
+                if unlock_message:
+                    db.commit()
+                    done_message = f"{done_message} {unlock_message}"
 
             return LearningCardOut(
                 complete=True,
@@ -601,6 +711,7 @@ def get_display_settings(
             else DEFAULT_DISPLAY_FIELD_VISIBILITY
         ),
         font_key=settings.font_key if settings else "default",
+        available_fonts=_available_font_keys(db, user_id),
         font_scale_percent=settings.font_scale_percent if settings else 100,
     )
 
@@ -622,17 +733,22 @@ def update_display_settings(
         **DEFAULT_DISPLAY_FIELD_VISIBILITY,
         **dict(payload.field_visibility),
     }
+    available_fonts = _available_font_keys(db, user_id)
+    if payload.font_key not in available_fonts:
+        raise HTTPException(status_code=422, detail="아직 해금되지 않은 폰트입니다.")
 
     settings = db.get(UserDisplaySettings, user_id)
     if settings is None:
         settings = UserDisplaySettings(
             user_id=user_id,
             field_visibility=field_visibility,
+            font_key=payload.font_key,
             font_scale_percent=payload.font_scale_percent,
         )
         db.add(settings)
     else:
         settings.field_visibility = field_visibility
+        settings.font_key = payload.font_key
         settings.font_scale_percent = payload.font_scale_percent
 
     db.commit()
@@ -643,6 +759,7 @@ def update_display_settings(
         customized=True,
         field_visibility=settings.field_visibility,
         font_key=settings.font_key,
+        available_fonts=available_fonts,
         font_scale_percent=settings.font_scale_percent,
     )
 

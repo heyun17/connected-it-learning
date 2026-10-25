@@ -37,7 +37,24 @@ const elements = {
     displaySettingsForm: document.querySelector("#display-settings-form"),
     displaySettingsSave: document.querySelector("#display-settings-save"),
     displaySettingsStatus: document.querySelector("#display-settings-status"),
+    fontKey: document.querySelector("#font-key"),
     fontScalePercent: document.querySelector("#font-scale-percent"),
+};
+
+const fontLabels = {
+    "default": "Noto Sans KR",
+    "pretendard": "Pretendard",
+    "nanum-square": "나눔스퀘어",
+    "nanum-myeongjo": "나눔명조",
+    "nanum-barun-gothic": "나눔바른고딕",
+    "ridi-batang": "리디바탕",
+    "gmarket-sans": "Gmarket Sans",
+    "nanum-square-neo": "나눔스퀘어 네오",
+    "nanum-square-round": "나눔스퀘어라운드",
+    "maru-buri": "마루부리",
+    "line-seed-kr": "LINE Seed KR",
+    "gangwon-education-modu": "강원교육모두체",
+    "gg-century-batang": "경기천년바탕",
 };
 
 const displayFieldKeys = [
@@ -347,6 +364,16 @@ function fillDisplaySettingsForm() {
             input.checked = Boolean(visibility[key]);
         }
     });
+    const availableFonts = state.displaySettings?.available_fonts || ["default"];
+    elements.fontKey.replaceChildren(
+        ...availableFonts.map((key) => {
+            const option = document.createElement("option");
+            option.value = key;
+            option.textContent = fontLabels[key] || key;
+            return option;
+        }),
+    );
+    elements.fontKey.value = state.displaySettings?.font_key || "default";
     elements.fontScalePercent.value = String(
         state.displaySettings?.font_scale_percent ?? 100,
     );
@@ -375,6 +402,7 @@ async function saveDisplaySettings(event) {
             return [key, Boolean(input?.checked)];
         }),
     );
+    const fontKey = elements.fontKey.value;
     const fontScalePercent = Number(elements.fontScalePercent.value);
 
     try {
@@ -383,6 +411,7 @@ async function saveDisplaySettings(event) {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({
                 field_visibility: fieldVisibility,
+                font_key: fontKey,
                 font_scale_percent: fontScalePercent,
             }),
         });

@@ -988,3 +988,16 @@ button.scope-option:hover,
     border-radius: 10px;
     padding: 8px 10px;
 }
+
+.learning-card[data-font-key="pretendard"] { font-family: Pretendard, sans-serif; }
+.learning-card[data-font-key="nanum-square"] { font-family: "NanumSquare", sans-serif; }
+.learning-card[data-font-key="nanum-myeongjo"] { font-family: "Nanum Myeongjo", serif; }
+.learning-card[data-font-key="nanum-barun-gothic"] { font-family: "NanumBarunGothic", sans-serif; }
+.learning-card[data-font-key="ridi-batang"] { font-family: "RIDIBatang", serif; }
+.learning-card[data-font-key="gmarket-sans"] { font-family: "Gmarket Sans", sans-serif; }
+.learning-card[data-font-key="nanum-square-neo"] { font-family: "NanumSquareNeo", sans-serif; }
+.learning-card[data-font-key="nanum-square-round"] { font-family: "NanumSquareRound", sans-serif; }
+.learning-card[data-font-key="maru-buri"] { font-family: "MaruBuri", serif; }
+.learning-card[data-font-key="line-seed-kr"] { font-family: "LINE Seed KR", sans-serif; }
+.learning-card[data-font-key="gangwon-education-modu"] { font-family: "GangwonEduAll", sans-serif; }
+.learning-card[data-font-key="gg-century-batang"] { font-family: "GyeonggiBatang", serif; }
