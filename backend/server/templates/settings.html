@@ -35,11 +35,7 @@
                         </label>
                         <label class="scope-option setting-option">
                             <input type="radio" name="learning_scope" value="2" {% if learning_scope == 2 %}checked{% endif %}>
-                            <span class="scope-title">권장 <strong>총 {{ scope_counts[2] }}개</strong></span>
-                        </label>
-                        <label class="scope-option setting-option">
-                            <input type="radio" name="learning_scope" value="3" {% if learning_scope == 3 %}checked{% endif %}>
-                            <span class="scope-title">전체 <strong>총 {{ scope_counts[3] }}개</strong></span>
+                            <span class="scope-title">전체 <strong>총 {{ scope_counts[2] }}개</strong></span>
                         </label>
                     </div>
                 </fieldset>
@@ -76,6 +72,6 @@
 
     <p class="status-message shell-status" id="shell-status" role="status"></p>
     <script src="/static/js/shell.js?v=7" defer></script>
-    <script src="/static/js/settings.js?v=7.1" defer></script>
+    <script src="/static/js/settings.js?v=8" defer></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from server.models import Category, Glossary, GlossaryLink, RelationType, Tag
+from server.models import Category, Glossary, GlossaryLink, RelationType, Tag, User
 
 DEFAULT_SEED_PATH = Path(__file__).resolve().parents[2] / "data" / "demo_seed.json"
 VALID_STRENGTHS = {"강함", "보통", "약함"}
@@ -32,7 +32,7 @@ class SeedTerm(BaseModel):
     common_usage: list[str] = Field(default_factory=list)
     usage_example: list[str] = Field(default_factory=list)
     visual_material: list[str] = Field(default_factory=list)
-    priority_level: int = Field(ge=1, le=3)
+    priority_level: int = Field(ge=1, le=2)
     learning_order: int = Field(ge=1)
     tags: list[str] = Field(default_factory=list)
 
@@ -111,6 +111,26 @@ def read_seed_file(path: str | Path | None = None) -> SeedPayload:
     with seed_path.open("r", encoding="utf-8") as file:
         raw = json.load(file)
     return SeedPayload.model_validate(raw)
+
+
+def normalize_legacy_scope_values(db: Session) -> tuple[int, int]:
+    """Map removed third-tier development values to the final full scope."""
+    legacy_terms = list(
+        db.scalars(select(Glossary).where(Glossary.priority_level == 3)).all()
+    )
+    legacy_users = list(
+        db.scalars(select(User).where(User.learning_scope == 3)).all()
+    )
+
+    for item in legacy_terms:
+        item.priority_level = 2
+    for user in legacy_users:
+        user.learning_scope = 2
+
+    if legacy_terms or legacy_users:
+        db.commit()
+
+    return len(legacy_terms), len(legacy_users)
 
 
 def load_seed_data(db: Session, path: str | Path | None = None) -> int:

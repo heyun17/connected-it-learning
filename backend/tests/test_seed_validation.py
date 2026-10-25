@@ -10,8 +10,13 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from server.db.loader import SeedPayload, load_seed_data, read_seed_file
-from server.models import Category, Glossary, GlossaryLink, RelationType, Tag
+from server.db.loader import (
+    SeedPayload,
+    load_seed_data,
+    normalize_legacy_scope_values,
+    read_seed_file,
+)
+from server.models import Category, Glossary, GlossaryLink, RelationType, Tag, User
 
 
 def base_seed() -> dict:
@@ -38,6 +43,7 @@ def test_original_sample_is_valid_and_has_five_cards() -> None:
         (lambda doc: doc["relations"][0].update(relation_type="MISSING_RELATION"), "Unknown relation type"),
         (lambda doc: doc["relations"][0].update(strength="최강"), "Unknown relation strength"),
         (lambda doc: doc["terms"][0].update(priority_level=0), "priority_level"),
+        (lambda doc: doc["terms"][0].update(priority_level=3), "priority_level"),
         (lambda doc: doc["terms"][0].update(learning_order=0), "learning_order"),
     ],
 )
@@ -87,3 +93,19 @@ def test_duplicate_bidirectional_link_rolls_back_entire_load(
     assert db.scalar(select(func.count()).select_from(Glossary)) == 0
     assert db.scalar(select(func.count()).select_from(Category)) == 0
     assert db.scalar(select(func.count()).select_from(GlossaryLink)) == 0
+
+
+def test_legacy_scope_three_values_are_normalized(db: Session) -> None:
+    load_seed_data(db)
+    legacy_term = db.scalar(select(Glossary).order_by(Glossary.learning_order.desc()))
+    assert legacy_term is not None
+    legacy_term.priority_level = 3
+    legacy_user = User(username="legacy-scope", learning_scope=3, daily_new_limit=20)
+    db.add(legacy_user)
+    db.commit()
+
+    term_count, user_count = normalize_legacy_scope_values(db)
+
+    assert (term_count, user_count) == (1, 1)
+    assert legacy_term.priority_level == 2
+    assert legacy_user.learning_scope == 2

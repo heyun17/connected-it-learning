@@ -81,6 +81,7 @@ def test_unauthenticated_requests_and_invalid_input(api_client: TestClient) -> N
 
     login_and_configure(client)
     assert client.put("/api/settings", json={"learning_scope": 0, "daily_new_limit": 3}).status_code == 422
+    assert client.put("/api/settings", json={"learning_scope": 3, "daily_new_limit": 3}).status_code == 422
     assert client.put("/api/settings", json={"learning_scope": 4, "daily_new_limit": 3}).status_code == 422
     assert client.put("/api/settings", json={"learning_scope": 2, "daily_new_limit": 0}).status_code == 422
     assert client.put("/api/settings", json={"learning_scope": "2", "daily_new_limit": 3}).status_code == 422
@@ -132,7 +133,7 @@ def test_scope_and_limit_recalculate_after_two_new_ratings(api_client: TestClien
         result = client.post("/api/learning/rate", json={"rating": 3})
         assert result.status_code == 200
 
-    # 4 cards total in '권장'; two first-time cards already studied today.
+    # '전체' contains all five demo cards; two were already studied today.
     result = client.put("/api/settings", json={"learning_scope": 2, "daily_new_limit": 3})
     assert result.status_code == 200
     current = client.get("/api/learning/current").json()
@@ -140,15 +141,8 @@ def test_scope_and_limit_recalculate_after_two_new_ratings(api_client: TestClien
     assert current["new_total"] == 3
     assert current["new_position"] == 3
 
-    # Raising the quota to 5 still only yields the two unseen in-scope cards.
+    # Raising the quota immediately adds the remaining unseen full-scope cards.
     client.put("/api/settings", json={"learning_scope": 2, "daily_new_limit": 5})
-    current = client.get("/api/learning/current").json()
-    assert current["phase"] == "new"
-    assert current["new_total"] == 4
-    assert current["new_position"] == 3
-
-    # Going to '전체' adds the fifth card without resetting earlier ratings.
-    client.put("/api/settings", json={"learning_scope": 3, "daily_new_limit": 5})
     current = client.get("/api/learning/current").json()
     assert current["phase"] == "new"
     assert current["new_total"] == 5
@@ -196,12 +190,12 @@ def test_one_hundred_distinct_good_ratings_unlock_stage_two(
         for index in range(6, 101):
             db.add(Glossary(
                 term=f"TEST_CARD_{index:02d}", category_id=category.category_id,
-                learning_order=index, priority_level=3,
+                learning_order=index, priority_level=2,
             ))
         db.commit()
 
     client = api_client
-    user_id = login_and_configure(client, scope=3, limit=100)
+    user_id = login_and_configure(client, scope=2, limit=100)
 
     locked = client.get("/api/display-settings")
     assert locked.status_code == 200
@@ -281,13 +275,13 @@ def test_due_now_precedes_learn_ahead_and_future_review_is_excluded(
     with db_factory() as db:
         category = Category(name="대용량 테스트")
         db.add(category)
-        user = User(username="review-queue", learning_scope=3, daily_new_limit=1)
+        user = User(username="review-queue", learning_scope=2, daily_new_limit=1)
         db.add(user)
         db.flush()
         for index in range(26):
             card = Glossary(
                 term=f"QUEUE_{index:02d}", category_id=category.category_id,
-                learning_order=index + 1, priority_level=3,
+                learning_order=index + 1, priority_level=2,
             )
             db.add(card)
             db.flush()

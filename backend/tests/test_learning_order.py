@@ -35,10 +35,10 @@ def mark_seen(db: Session, user: User, glossary: Glossary, *, at: datetime = NOW
 
 def test_cumulative_scope_counts_and_order(populated_db: Session) -> None:
     counts = scope_counts(populated_db)
-    assert counts == {1: 2, 2: 4, 3: 5}
+    assert counts == {1: 2, 2: 5}
     assert len(relation_learning_order(populated_db, 1)) == 2
-    assert len(relation_learning_order(populated_db, 2)) == 4
-    assert len(relation_learning_order(populated_db, 3)) == 5
+    assert len(relation_learning_order(populated_db, 2)) == 5
+    assert relation_learning_order(populated_db, 3) == []
 
 
 def test_scope_and_daily_limit_recalculate_after_two_cards(populated_db: Session) -> None:
@@ -53,24 +53,20 @@ def test_scope_and_daily_limit_recalculate_after_two_cards(populated_db: Session
     }
     assert build_new_queue(db, user, NOW)[0] == []  # 필수 2개 소진
 
-    user.learning_scope = 2  # 권장 총 4개
+    user.learning_scope = 2  # 전체 총 5개
     user.daily_new_limit = 3
     queue, seen_today, today_target = build_new_queue(db, user, NOW)
     assert (len(queue), seen_today, today_target) == (1, 2, 3)
 
     user.daily_new_limit = 5
     queue, seen_today, today_target = build_new_queue(db, user, NOW)
-    assert (len(queue), seen_today, today_target) == (2, 2, 4)
-    assert eligible_unseen_count(db, user) == 2
-
-    user.learning_scope = 3  # 전체 5개, 같은 날 바로 확장
-    queue, seen_today, today_target = build_new_queue(db, user, NOW)
     assert (len(queue), seen_today, today_target) == (3, 2, 5)
+    assert eligible_unseen_count(db, user) == 3
 
 
 def test_decreasing_limit_does_not_reset_seen_count(populated_db: Session) -> None:
     db = populated_db
-    user = make_user(db, scope=3, limit=3)
+    user = make_user(db, scope=2, limit=3)
     cards = db.query(Glossary).order_by(Glossary.learning_order).all()
     for glossary in cards[:3]:
         mark_seen(db, user, glossary)

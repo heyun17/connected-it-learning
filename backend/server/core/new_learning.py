@@ -22,7 +22,6 @@ def scope_counts(db: Session) -> dict[int, int]:
     return {
         1: exact.get(1, 0),
         2: exact.get(1, 0) + exact.get(2, 0),
-        3: exact.get(1, 0) + exact.get(2, 0) + exact.get(3, 0),
     }
 
 
@@ -64,6 +63,9 @@ def relation_learning_order(db: Session, learning_scope: int) -> list[int]:
     either direction for learning-path purposes. The prerequisite relation keeps
     its semantic direction and guarantees source before target.
     """
+    if learning_scope not in (1, 2):
+        return []
+
     terms = list(
         db.scalars(
             select(Glossary)
@@ -146,7 +148,7 @@ def build_new_queue(
     now: datetime | None = None,
 ) -> tuple[list[int], int, int]:
     """Return (queue, today_first_seen_count, today_target_count)."""
-    if user.learning_scope not in (1, 2, 3):
+    if user.learning_scope not in (1, 2):
         return [], 0, 0
 
     current = now or datetime.now(timezone.utc)
@@ -168,7 +170,7 @@ def build_new_queue(
 
 
 def eligible_unseen_count(db: Session, user: User) -> int:
-    if user.learning_scope not in (1, 2, 3):
+    if user.learning_scope not in (1, 2):
         return 0
 
     seen = select(UserTermProgress.term_id).where(UserTermProgress.user_id == user.user_id)

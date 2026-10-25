@@ -24,8 +24,7 @@ router = APIRouter()
 
 SCOPE_LABELS = {
     1: "필수",
-    2: "권장",
-    3: "전체",
+    2: "전체",
 }
 
 
@@ -41,7 +40,7 @@ def invalidate_learning_session(request: Request) -> None:
 def initialize_learning_session(request: Request, db: Session, user_id: int) -> None:
     """Build today's never-seen queue from user settings and strong relations."""
     user = db.get(User, user_id)
-    if not user or user.learning_scope not in (1, 2, 3):
+    if not user or user.learning_scope not in (1, 2):
         request.session["new_queue"] = []
         request.session["new_total"] = 0
         request.session.pop("current_review_progress_id", None)
@@ -68,7 +67,7 @@ def initialize_learning_session(request: Request, db: Session, user_id: int) -> 
 
 def home_learning_summary(db: Session, user_id: int) -> dict[str, object]:
     user = db.get(User, user_id)
-    if not user or user.learning_scope not in (1, 2, 3):
+    if not user or user.learning_scope not in (1, 2):
         return {
             "total_count": 0,
             "remaining_count": 0,
@@ -182,7 +181,7 @@ def _require_page_user(request: Request) -> tuple[int, str] | None:
 def _user_scope_ready(user_id: int) -> bool:
     with SessionLocal() as db:
         user = db.get(User, user_id)
-        return bool(user and user.learning_scope in (1, 2, 3))
+        return bool(user and user.learning_scope in (1, 2))
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -209,7 +208,7 @@ def scope_page(request: Request) -> Response:
         if not user:
             request.session.clear()
             return RedirectResponse(url="/", status_code=303)
-        if user.learning_scope in (1, 2, 3):
+        if user.learning_scope in (1, 2):
             return RedirectResponse(url="/home", status_code=303)
         counts = scope_counts(db)
 
@@ -232,7 +231,7 @@ def home_page(request: Request) -> Response:
         if not user:
             request.session.clear()
             return RedirectResponse(url="/", status_code=303)
-        if user.learning_scope not in (1, 2, 3):
+        if user.learning_scope not in (1, 2):
             return RedirectResponse(url="/scope", status_code=303)
         summary = home_learning_summary(db, user_id)
 
@@ -308,7 +307,7 @@ def settings_page(request: Request) -> Response:
         if not user:
             request.session.clear()
             return RedirectResponse(url="/", status_code=303)
-        if user.learning_scope not in (1, 2, 3):
+        if user.learning_scope not in (1, 2):
             return RedirectResponse(url="/scope", status_code=303)
         counts = scope_counts(db)
         learning_scope = user.learning_scope

@@ -66,7 +66,7 @@ class SessionUserOut(BaseModel):
 class StudySettingsIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    learning_scope: int = Field(ge=1, le=3, strict=True)
+    learning_scope: int = Field(ge=1, le=2, strict=True)
     daily_new_limit: int = Field(ge=1, strict=True)
 
 

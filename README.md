@@ -307,9 +307,9 @@ FastAPI + PostgreSQL
 
 ## 현재 진행 상태
 
-FastAPI · PostgreSQL · Docker Compose 기반의 핵심 학습 흐름과 `py-fsrs` 복습 로직을 구현했다. 신규 학습량, 기존 필수 / 권장 / 전체 학습 범위, `learning_order`, 강한 관계 기반 신규 학습 순서도 현재 코드에서 동작한다.
+FastAPI · PostgreSQL · Docker Compose 기반의 핵심 학습 흐름과 `py-fsrs` 복습 로직을 구현했다. 신규 학습량, **필수 / 전체 2단계 학습 범위**, `learning_order`, 강한 관계 기반 신규 학습 순서가 현재 코드에서 동작한다.
 
-최종 사용자 학습 범위 정책은 **필수 / 전체 2단계**로 확정했다. 다음 구현 단계에서 기존 3단계 학습 범위 UI·API와 신규 카드 선정 로직을 최종 정책에 맞게 수정한다.
+학습 범위는 신규 카드 선정에만 적용하며, 이미 학습한 용어의 학습 상태와 Review Log, FSRS 일정은 범위를 변경해도 유지한다.
 
 품질 검증을 위해 Docker와 pytest 기반 회귀 테스트를 구축했고, 현재 핵심 학습·FSRS·관계·API 흐름 44개 테스트가 통과한다. Python 타입 힌트와 Pydantic 입력 검증도 함께 보강했다.
 

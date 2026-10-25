@@ -155,7 +155,7 @@
         "cat file.txt | grep error"
       ],
       "visual_material": [],
-      "priority_level": 3,
+      "priority_level": 2,
       "learning_order": 5,
       "tags": [
         "Linux",

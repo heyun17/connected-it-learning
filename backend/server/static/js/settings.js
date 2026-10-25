@@ -10,7 +10,7 @@ settingsForm.addEventListener("submit", async (event) => {
     const learningScope = Number(selectedScope?.value);
     const dailyNewLimit = Number(dailyNewLimitInput.value);
 
-    if (![1, 2, 3].includes(learningScope)) {
+    if (![1, 2].includes(learningScope)) {
         settingsStatus.textContent = "학습 범위를 선택해 주세요.";
         return;
     }
