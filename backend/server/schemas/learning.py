@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -73,6 +75,31 @@ class StudySettingsOut(BaseModel):
     daily_new_limit: int
 
 
+DisplayFieldKey = Literal[
+    "full_name",
+    "dictionary_meaning",
+    "it_definition",
+    "core_content",
+    "common_usage",
+    "usage_example",
+]
+
+
+class DisplaySettingsIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    field_visibility: dict[DisplayFieldKey, bool]
+    font_scale_percent: int = Field(ge=50, le=200, strict=True)
+
+
+class DisplaySettingsOut(BaseModel):
+    unlocked: bool
+    customized: bool
+    field_visibility: dict[DisplayFieldKey, bool]
+    font_key: str
+    font_scale_percent: int
+
+
 class RatingIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -88,4 +115,5 @@ class LearningCardOut(BaseModel):
     new_total: int = 0
     completed_count: int = 0
     again_count: int = 0
+    display_settings_unlocked: bool = False
     message: str | None = None

@@ -21,7 +21,13 @@ pytest.importorskip("fsrs")
 
 from server.db.database import get_db  # noqa: E402
 from server.db.loader import load_seed_data  # noqa: E402
-from server.models import Category, Glossary, ReviewLog, UserTermProgress  # noqa: E402
+from server.models import (  # noqa: E402
+    Category,
+    Glossary,
+    ReviewLog,
+    UserDisplaySettings,
+    UserTermProgress,
+)
 from server.routes import api as api_routes, pages as pages_routes  # noqa: E402
 
 
@@ -68,6 +74,7 @@ def test_unauthenticated_requests_and_invalid_input(api_client: TestClient) -> N
     client = api_client
     assert client.get("/api/session").status_code == 401
     assert client.get("/api/learning/current").status_code == 401
+    assert client.get("/api/display-settings").status_code == 401
     assert client.put("/api/settings", json={"learning_scope": 1, "daily_new_limit": 3}).status_code == 401
     assert client.post("/api/session/login", json={"username": "   "}).status_code == 400
     assert client.post("/api/session/login", json={"username": "x" * 101}).status_code == 422
@@ -81,6 +88,13 @@ def test_unauthenticated_requests_and_invalid_input(api_client: TestClient) -> N
     assert client.post("/api/learning/rate", json={"rating": "3"}).status_code == 422
     assert client.post("/api/session/login", json={"username": "extra-field", "unexpected": True}).status_code == 422
     assert client.post("/api/learning/rate", json={"rating": 2}).status_code == 400
+    assert client.put(
+        "/api/display-settings",
+        json={
+            "field_visibility": {"unknown_field": True},
+            "font_scale_percent": 100,
+        },
+    ).status_code == 422
 
 
 def test_login_reuses_user_case_insensitively_and_logout(api_client: TestClient) -> None:
@@ -188,6 +202,18 @@ def test_one_hundred_distinct_good_ratings_unlock_stage_two(
 
     client = api_client
     user_id = login_and_configure(client, scope=3, limit=100)
+
+    locked = client.get("/api/display-settings")
+    assert locked.status_code == 200
+    assert locked.json()["unlocked"] is False
+    assert client.put(
+        "/api/display-settings",
+        json={
+            "field_visibility": {"core_content": True},
+            "font_scale_percent": 100,
+        },
+    ).status_code == 403
+
     for _ in range(99):
         card = client.get("/api/learning/current").json()
         assert card["phase"] == "new"
@@ -201,10 +227,13 @@ def test_one_hundred_distinct_good_ratings_unlock_stage_two(
         assert len(progress) == 99
         assert all(item.learning_stage == 1 for item in progress)
 
+    assert client.get("/api/display-settings").json()["unlocked"] is False
+
     card = client.get("/api/learning/current").json()
     assert card["phase"] == "new"
     response = client.post("/api/learning/rate", json={"rating": 3})
     assert response.status_code == 200
+    assert response.json()["display_settings_unlocked"] is True
 
     with db_factory() as db:
         progress = db.scalars(
@@ -213,6 +242,32 @@ def test_one_hundred_distinct_good_ratings_unlock_stage_two(
         assert len(progress) == 100
         assert all(item.learning_stage == 2 for item in progress)
         assert db.scalar(select(func.count()).select_from(ReviewLog)) == 100
+
+    unlocked = client.get("/api/display-settings")
+    assert unlocked.status_code == 200
+    assert unlocked.json()["unlocked"] is True
+    assert unlocked.json()["customized"] is False
+    assert unlocked.json()["field_visibility"]["core_content"] is False
+    assert unlocked.json()["font_scale_percent"] == 100
+
+    saved = client.put(
+        "/api/display-settings",
+        json={
+            "field_visibility": {"core_content": True},
+            "font_scale_percent": 120,
+        },
+    )
+    assert saved.status_code == 200
+    assert saved.json()["customized"] is True
+    assert saved.json()["field_visibility"]["core_content"] is True
+    assert saved.json()["font_scale_percent"] == 120
+
+    with db_factory() as db:
+        settings = db.get(UserDisplaySettings, user_id)
+        assert settings is not None
+        assert settings.field_visibility["core_content"] is True
+        assert settings.field_visibility["full_name"] is True
+        assert settings.font_scale_percent == 120
 
 
 def test_due_now_precedes_learn_ahead_and_future_review_is_excluded(

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>학습 카드 · Connected IT Learning</title>
-    <link rel="stylesheet" href="/static/css/learning.css?v=7">
+    <link rel="stylesheet" href="/static/css/learning.css?v=9">
 </head>
 <body>
     <main class="page-shell">
@@ -26,6 +26,9 @@
 
         <div class="learning-heading">
             <h1>학습 카드</h1>
+            <button type="button" id="display-settings-button" class="secondary-button compact-button" hidden>
+                화면 설정
+            </button>
         </div>
 
         <section class="learning-progress" id="learning-progress">
@@ -75,6 +78,45 @@
         </section>
     </main>
 
+    <div class="modal-backdrop" id="display-settings-modal" hidden>
+        <section class="display-settings-modal" role="dialog" aria-modal="true" aria-labelledby="display-settings-title">
+            <div class="display-settings-header">
+                <div>
+                    <p class="eyebrow">Display</p>
+                    <h2 id="display-settings-title">화면 설정</h2>
+                </div>
+                <button type="button" id="display-settings-close" class="secondary-button compact-button" aria-label="화면 설정 닫기">
+                    닫기
+                </button>
+            </div>
+
+            <p class="display-settings-help">
+                1단계를 완료한 용어의 학습 화면에서 표시할 정보를 선택합니다.
+            </p>
+
+            <form id="display-settings-form" class="display-settings-form">
+                <label><input type="checkbox" name="full_name"> 풀네임</label>
+                <label><input type="checkbox" name="dictionary_meaning"> 사전적 의미</label>
+                <label><input type="checkbox" name="it_definition"> IT에서의 정의</label>
+                <label><input type="checkbox" name="core_content"> 핵심 내용</label>
+                <label><input type="checkbox" name="common_usage"> 자주 사용하는 곳</label>
+                <label><input type="checkbox" name="usage_example"> 사용 예시</label>
+
+                <label class="font-scale-setting">
+                    <span>글자 크기</span>
+                    <input type="number" id="font-scale-percent" min="50" max="200" step="10" value="100">
+                    <span>%</span>
+                </label>
+
+                <div class="modal-actions">
+                    <button type="button" id="display-settings-cancel" class="secondary-button">취소</button>
+                    <button type="submit" id="display-settings-save" class="primary-button">저장</button>
+                </div>
+            </form>
+            <p class="status-message" id="display-settings-status" role="status"></p>
+        </section>
+    </div>
+
     <div class="modal-backdrop" id="logout-modal" hidden>
         <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
             <h2 id="logout-title">로그아웃</h2>
@@ -86,6 +128,6 @@
         </section>
     </div>
 
-    <script src="/static/js/learning.js?v=7" defer></script>
+    <script src="/static/js/learning.js?v=9" defer></script>
 </body>
 </html>

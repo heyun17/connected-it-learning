@@ -23,11 +23,14 @@ from server.models import (
     ReviewLog,
     Tag,
     User,
+    UserDisplaySettings,
     UserTermProgress,
 )
 from server.routes.pages import initialize_learning_session, invalidate_learning_session
 from server.schemas.learning import (
     CategoryOut,
+    DisplaySettingsIn,
+    DisplaySettingsOut,
     GlossaryDetailOut,
     GlossarySummaryOut,
     LearningCardOut,
@@ -41,6 +44,15 @@ from server.schemas.learning import (
 )
 
 router = APIRouter(prefix="/api")
+
+DEFAULT_DISPLAY_FIELD_VISIBILITY = {
+    "full_name": True,
+    "dictionary_meaning": True,
+    "it_definition": True,
+    "core_content": False,
+    "common_usage": True,
+    "usage_example": False,
+}
 
 
 def _glossary_query() -> Select[tuple[Glossary]]:
@@ -188,6 +200,10 @@ def _stage1_completed_progress_ids(db: Session, user_id: int) -> list[int]:
         .distinct()
     ).all()
     return [int(progress_id) for (progress_id,) in rows]
+
+
+def _display_settings_unlocked(db: Session, user_id: int) -> bool:
+    return len(_stage1_completed_progress_ids(db, user_id)) >= STAGE2_UNLOCK_COUNT
 
 
 def _promote_stage1_completions_if_unlocked(db: Session, user_id: int) -> bool:
@@ -421,6 +437,7 @@ def _learning_card_response(
 ) -> LearningCardOut:
     user_id = _require_user_id(request)
     completed_count, again_count = _daily_learning_summary(db, user_id)
+    display_settings_unlocked = _display_settings_unlocked(db, user_id)
     new_queue = [int(value) for value in request.session.get("new_queue", [])]
     new_total = int(request.session.get("new_total", len(new_queue)))
 
@@ -450,6 +467,7 @@ def _learning_card_response(
                 completed_count=completed_count,
                 again_count=again_count,
                 new_total=new_total,
+                display_settings_unlocked=display_settings_unlocked,
                 message=message or done_message,
             )
 
@@ -473,6 +491,7 @@ def _learning_card_response(
         new_total=new_total,
         completed_count=completed_count,
         again_count=again_count,
+        display_settings_unlocked=display_settings_unlocked,
         message=message,
     )
 
@@ -558,6 +577,73 @@ def update_study_settings(
     return StudySettingsOut(
         learning_scope=user.learning_scope,
         daily_new_limit=user.daily_new_limit,
+    )
+
+
+@router.get("/display-settings", response_model=DisplaySettingsOut)
+def get_display_settings(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> DisplaySettingsOut:
+    user_id = _require_user_id(request)
+    unlocked = _display_settings_unlocked(db, user_id)
+    settings = db.get(UserDisplaySettings, user_id)
+
+    return DisplaySettingsOut(
+        unlocked=unlocked,
+        customized=settings is not None,
+        field_visibility=(
+            {
+                **DEFAULT_DISPLAY_FIELD_VISIBILITY,
+                **settings.field_visibility,
+            }
+            if settings
+            else DEFAULT_DISPLAY_FIELD_VISIBILITY
+        ),
+        font_key=settings.font_key if settings else "default",
+        font_scale_percent=settings.font_scale_percent if settings else 100,
+    )
+
+
+@router.put("/display-settings", response_model=DisplaySettingsOut)
+def update_display_settings(
+    payload: DisplaySettingsIn,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> DisplaySettingsOut:
+    user_id = _require_user_id(request)
+    if not _display_settings_unlocked(db, user_id):
+        raise HTTPException(
+            status_code=403,
+            detail=f"서로 다른 용어 {STAGE2_UNLOCK_COUNT}개의 1단계를 완료하면 화면 설정을 사용할 수 있습니다.",
+        )
+
+    field_visibility = {
+        **DEFAULT_DISPLAY_FIELD_VISIBILITY,
+        **dict(payload.field_visibility),
+    }
+
+    settings = db.get(UserDisplaySettings, user_id)
+    if settings is None:
+        settings = UserDisplaySettings(
+            user_id=user_id,
+            field_visibility=field_visibility,
+            font_scale_percent=payload.font_scale_percent,
+        )
+        db.add(settings)
+    else:
+        settings.field_visibility = field_visibility
+        settings.font_scale_percent = payload.font_scale_percent
+
+    db.commit()
+    db.refresh(settings)
+
+    return DisplaySettingsOut(
+        unlocked=True,
+        customized=True,
+        field_visibility=settings.field_visibility,
+        font_key=settings.font_key,
+        font_scale_percent=settings.font_scale_percent,
     )
 
 
@@ -649,7 +735,7 @@ def rate_learning_card(
     if payload.rating in (3, 4):
         if evaluated_stage == 1:
             # Stage 1 completion is recorded immediately, but stage 2 does not
-            # become visible until 10 distinct terms have completed stage 1.
+            # become visible until 100 distinct terms have completed stage 1.
             _promote_stage1_completions_if_unlocked(db, user_id)
         elif evaluated_stage == 2:
             progress.learning_stage = 3

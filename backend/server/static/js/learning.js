@@ -3,6 +3,7 @@ const state = {
     revealed: false,
     busy: false,
     audioGeneration: 0,
+    displaySettings: null,
 };
 
 const elements = {
@@ -29,7 +30,24 @@ const elements = {
     logoutModal: document.querySelector("#logout-modal"),
     logoutCancel: document.querySelector("#logout-cancel"),
     logoutConfirm: document.querySelector("#logout-confirm"),
+    displaySettingsButton: document.querySelector("#display-settings-button"),
+    displaySettingsModal: document.querySelector("#display-settings-modal"),
+    displaySettingsClose: document.querySelector("#display-settings-close"),
+    displaySettingsCancel: document.querySelector("#display-settings-cancel"),
+    displaySettingsForm: document.querySelector("#display-settings-form"),
+    displaySettingsSave: document.querySelector("#display-settings-save"),
+    displaySettingsStatus: document.querySelector("#display-settings-status"),
+    fontScalePercent: document.querySelector("#font-scale-percent"),
 };
+
+const displayFieldKeys = [
+    "full_name",
+    "dictionary_meaning",
+    "it_definition",
+    "core_content",
+    "common_usage",
+    "usage_example",
+];
 
 const stageNames = {
     1: "1단계 · 이름과 정체 파악",
@@ -68,7 +86,22 @@ function listBlock(title, values) {
     `;
 }
 
-function stageContent(term, stage) {
+function customStageContent(term, visibility) {
+    return [
+        visibility.full_name ? infoBlock("풀네임", term.full_name) : "",
+        visibility.dictionary_meaning ? infoBlock("사전적 의미", term.dictionary_meaning) : "",
+        visibility.it_definition ? infoBlock("IT에서의 정의", term.it_definition) : "",
+        visibility.core_content ? infoBlock("핵심 내용", term.core_content) : "",
+        visibility.common_usage ? listBlock("자주 사용하는 곳", term.common_usage) : "",
+        visibility.usage_example ? listBlock("사용 예시", term.usage_example) : "",
+    ].join("");
+}
+
+function stageContent(term, stage, customVisibility = null) {
+    if (customVisibility && stage >= 2) {
+        return customStageContent(term, customVisibility);
+    }
+
     if (stage === 1) {
         return [
             infoBlock("풀네임", term.full_name),
@@ -170,11 +203,42 @@ async function autoPlayStageAudio(term, stage, generation) {
     }
 }
 
+function renderCardDisplayPreferences(data) {
+    if (!data || data.complete || !data.term) return;
+
+    const term = data.term;
+    const stage = data.learning_stage || 1;
+    const settings = state.displaySettings;
+    const useCustom = Boolean(
+        settings?.unlocked
+        && settings?.customized
+        && stage >= 2
+    );
+    const visibility = useCustom ? settings.field_visibility : null;
+
+    const showFullNameOnFront = useCustom
+        ? Boolean(visibility.full_name && term.full_name)
+        : stage !== 3 && Boolean(term.full_name);
+
+    elements.fullNameFront.textContent = showFullNameOnFront ? term.full_name : "";
+    elements.stageContent.innerHTML = stageContent(term, stage, visibility);
+
+    const scalePercent = useCustom ? settings.font_scale_percent : 100;
+    elements.card.style.setProperty("--font-scale", String(scalePercent / 100));
+    elements.card.dataset.fontKey = useCustom ? settings.font_key : "default";
+}
+
 function renderCard(data) {
     state.audioGeneration += 1;
     const audioGeneration = state.audioGeneration;
     state.current = data;
     state.revealed = false;
+
+    const unlockedNow = Boolean(data.display_settings_unlocked);
+    elements.displaySettingsButton.hidden = !unlockedNow;
+    if (unlockedNow && !state.displaySettings?.unlocked) {
+        loadDisplaySettings();
+    }
 
     if (data.complete) {
         elements.card.hidden = true;
@@ -201,11 +265,8 @@ function renderCard(data) {
     elements.stageLabel.textContent = stageNames[stage];
     elements.termName.textContent = term.term;
 
-    const showFullNameOnFront = stage !== 3 && Boolean(term.full_name);
-    elements.fullNameFront.textContent = showFullNameOnFront ? term.full_name : "";
     renderAudioControls(term, stage);
-
-    elements.stageContent.innerHTML = stageContent(term, stage);
+    renderCardDisplayPreferences(data);
     elements.answerArea.hidden = true;
     elements.revealButton.hidden = false;
     elements.status.textContent = data.message || "";
@@ -235,6 +296,76 @@ async function fetchJson(url, options = {}) {
     }
 
     return data;
+}
+
+async function loadDisplaySettings() {
+    try {
+        const data = await fetchJson("/api/display-settings");
+        state.displaySettings = data;
+        elements.displaySettingsButton.hidden = !data.unlocked;
+        renderCardDisplayPreferences(state.current);
+    } catch (error) {
+        elements.displaySettingsButton.hidden = true;
+        elements.status.textContent = error.message;
+    }
+}
+
+function fillDisplaySettingsForm() {
+    const visibility = state.displaySettings?.field_visibility || {};
+    displayFieldKeys.forEach((key) => {
+        const input = elements.displaySettingsForm.elements.namedItem(key);
+        if (input) {
+            input.checked = Boolean(visibility[key]);
+        }
+    });
+    elements.fontScalePercent.value = String(
+        state.displaySettings?.font_scale_percent ?? 100,
+    );
+}
+
+function openDisplaySettingsModal() {
+    if (!state.displaySettings?.unlocked) return;
+    fillDisplaySettingsForm();
+    elements.displaySettingsStatus.textContent = "";
+    elements.displaySettingsModal.hidden = false;
+    elements.displaySettingsClose.focus();
+}
+
+function closeDisplaySettingsModal() {
+    elements.displaySettingsModal.hidden = true;
+}
+
+async function saveDisplaySettings(event) {
+    event.preventDefault();
+    elements.displaySettingsSave.disabled = true;
+    elements.displaySettingsStatus.textContent = "저장 중...";
+
+    const fieldVisibility = Object.fromEntries(
+        displayFieldKeys.map((key) => {
+            const input = elements.displaySettingsForm.elements.namedItem(key);
+            return [key, Boolean(input?.checked)];
+        }),
+    );
+    const fontScalePercent = Number(elements.fontScalePercent.value);
+
+    try {
+        const data = await fetchJson("/api/display-settings", {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                field_visibility: fieldVisibility,
+                font_scale_percent: fontScalePercent,
+            }),
+        });
+        state.displaySettings = data;
+        renderCardDisplayPreferences(state.current);
+        elements.status.textContent = "화면 설정을 저장했습니다.";
+        closeDisplaySettingsModal();
+    } catch (error) {
+        elements.displaySettingsStatus.textContent = error.message;
+    } finally {
+        elements.displaySettingsSave.disabled = false;
+    }
 }
 
 async function loadCurrentCard() {
@@ -309,6 +440,17 @@ elements.ratingButtons.forEach((button) => {
     });
 });
 
+elements.displaySettingsButton.addEventListener("click", openDisplaySettingsModal);
+elements.displaySettingsClose.addEventListener("click", closeDisplaySettingsModal);
+elements.displaySettingsCancel.addEventListener("click", closeDisplaySettingsModal);
+elements.displaySettingsForm.addEventListener("submit", saveDisplaySettings);
+
+elements.displaySettingsModal.addEventListener("click", (event) => {
+    if (event.target === elements.displaySettingsModal) {
+        closeDisplaySettingsModal();
+    }
+});
+
 elements.logoutButton.addEventListener("click", openLogoutModal);
 elements.logoutCancel.addEventListener("click", closeLogoutModal);
 elements.logoutConfirm.addEventListener("click", logout);
@@ -320,9 +462,17 @@ elements.logoutModal.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !elements.logoutModal.hidden) {
+    if (event.key !== "Escape") return;
+
+    if (!elements.displaySettingsModal.hidden) {
+        closeDisplaySettingsModal();
+        return;
+    }
+
+    if (!elements.logoutModal.hidden) {
         closeLogoutModal();
     }
 });
 
+loadDisplaySettings();
 loadCurrentCard();

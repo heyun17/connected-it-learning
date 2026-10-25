@@ -825,3 +825,101 @@ button.scope-option:hover,
         flex-wrap: wrap;
     }
 }
+
+
+/* v8 in-study display settings */
+.learning-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.display-settings-modal {
+    width: min(520px, 100%);
+    border-radius: 18px;
+    padding: 28px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(14, 19, 28, .22);
+}
+
+.display-settings-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.display-settings-header h2 {
+    margin-bottom: 0;
+}
+
+.display-settings-help {
+    margin: 18px 0 20px;
+    color: #596271;
+    line-height: 1.6;
+}
+
+.display-settings-form {
+    display: grid;
+    gap: 10px;
+}
+
+.display-settings-form > label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #e2e5ea;
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+}
+
+.display-settings-form input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+}
+
+.display-settings-form .modal-actions {
+    margin-top: 12px;
+}
+
+
+.learning-card {
+    --font-scale: 1;
+    font-size: calc(16px * var(--font-scale));
+}
+
+.learning-card .stage-label {
+    font-size: calc(13px * var(--font-scale));
+}
+
+.learning-card #term-name {
+    font-size: clamp(
+        calc(38px * var(--font-scale)),
+        calc(7vw * var(--font-scale)),
+        calc(64px * var(--font-scale))
+    );
+}
+
+.learning-card .full-name {
+    font-size: calc(18px * var(--font-scale));
+}
+
+.learning-card .info-title {
+    font-size: calc(12px * var(--font-scale));
+}
+
+.font-scale-setting {
+    display: grid !important;
+    grid-template-columns: 1fr 90px auto;
+    align-items: center;
+}
+
+.font-scale-setting input {
+    width: 100%;
+    border: 1px solid #cfd4dc;
+    border-radius: 10px;
+    padding: 8px 10px;
+}
