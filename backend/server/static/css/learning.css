@@ -165,6 +165,71 @@ h1 {
     color: #555e6c;
 }
 
+.domain-tag {
+    border-width: 1px;
+    border-style: solid;
+}
+
+.domain-computer-fundamentals {
+    background: #DCE6F1;
+    border-color: #3E5C76;
+    color: #3E5C76;
+}
+
+.domain-linux {
+    background: #FFE3A3;
+    border-color: #795000;
+    color: #795000;
+}
+
+.domain-network {
+    background: #BFDFFF;
+    border-color: #075C9C;
+    color: #075C9C;
+}
+
+.domain-software-development {
+    background: #D1F0D5;
+    border-color: #28633A;
+    color: #28633A;
+}
+
+.domain-web {
+    background: #FFD0C2;
+    border-color: #9A3B24;
+    color: #9A3B24;
+}
+
+.domain-data-systems {
+    background: #C8EBDD;
+    border-color: #176B58;
+    color: #176B58;
+}
+
+.domain-security {
+    background: #F6C3CF;
+    border-color: #922B48;
+    color: #922B48;
+}
+
+.domain-cloud {
+    background: #DDD5FF;
+    border-color: #5442A8;
+    color: #5442A8;
+}
+
+.domain-cloud-native {
+    background: #BDECEF;
+    border-color: #126C73;
+    color: #126C73;
+}
+
+.domain-ai {
+    background: #EAC8FA;
+    border-color: #722D91;
+    color: #722D91;
+}
+
 .card-front {
     text-align: center;
     padding: 28px 12px 38px;

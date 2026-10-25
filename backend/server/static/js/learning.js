@@ -55,6 +55,19 @@ const stageNames = {
     3: "3단계 · 핵심 내용과 실제 사용 이해",
 };
 
+const domainTagClasses = {
+    "Computer Fundamentals": "domain-computer-fundamentals",
+    "Linux": "domain-linux",
+    "Network": "domain-network",
+    "Software Development": "domain-software-development",
+    "Web": "domain-web",
+    "Data Systems": "domain-data-systems",
+    "Security": "domain-security",
+    "Cloud": "domain-cloud",
+    "Cloud Native": "domain-cloud-native",
+    "AI": "domain-ai",
+};
+
 function escapeHtml(value) {
     return String(value ?? "")
         .replaceAll("&", "&amp;")
@@ -259,7 +272,15 @@ function renderCard(data) {
 
     elements.category.textContent = term.category.name;
     elements.tags.innerHTML = term.tags
-        .map((tag) => `<span class="tag">${escapeHtml(tag.name)}</span>`)
+        .map((tag) => {
+            const domainClass = tag.tag_kind === "domain"
+                ? domainTagClasses[tag.name]
+                : null;
+            const className = domainClass
+                ? `tag domain-tag ${domainClass}`
+                : "tag";
+            return `<span class="${className}">${escapeHtml(tag.name)}</span>`;
+        })
         .join("");
 
     elements.stageLabel.textContent = stageNames[stage];
