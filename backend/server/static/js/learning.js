@@ -200,13 +200,21 @@ async function autoPlayStageAudio(term, stage, generation) {
     const sequence = [];
 
     if (stage === 1) {
-        if (term.pronunciation_audio) sequence.push(term.pronunciation_audio);
+        if (term.pronunciation_audio) {
+            sequence.push(term.pronunciation_audio);
+            sequence.push(term.pronunciation_audio);
+        }
         if (term.full_name_pronunciation_audio) {
             sequence.push(term.full_name_pronunciation_audio);
             sequence.push(term.full_name_pronunciation_audio);
         }
-    } else if (stage === 2 && term.full_name_pronunciation_audio) {
-        sequence.push(term.full_name_pronunciation_audio);
+    } else if (stage === 2) {
+        if (term.pronunciation_audio) {
+            sequence.push(term.pronunciation_audio);
+        }
+        if (term.full_name_pronunciation_audio) {
+            sequence.push(term.full_name_pronunciation_audio);
+        }
     }
 
     for (const url of sequence) {
