@@ -262,7 +262,7 @@ FSRS 설정과 `다시 / 보통 / 쉬움` 처리 방식은
 
 현재 최신 학습 데이터 작업본은 v157이며 **1,006개 용어**로 구성되어 있다. 이 중 필수 학습 대상은 527개이고, 전체 학습 범위에서는 1,006개를 사용한다. v157은 현재 데이터 통합 작업의 기준 버전이며 실제 서비스 적재 전 데이터 자체는 추가 수정될 수 있다.
 
-개발용 JSON 데모 데이터는 최종적으로 제거하고, Anki 기반 실제 데이터를 Python CLI를 통해 PostgreSQL에 동기화하는 구조로 전환할 예정이다.
+개발용 JSON 데모 데이터는 최종적으로 제거한다. 실제 학습 데이터는 Excel 파일을 canonical source로 관리하고, Excel에서 영구 부여한 `term_id`를 유지한 채 Python CLI로 PostgreSQL에 동기화한다. 필요하면 같은 `term_id`를 보존한 CSV 또는 Anki 형식으로 변환할 수 있다.
 
 ## 기술 구성
 
@@ -320,7 +320,7 @@ FastAPI · PostgreSQL · Docker Compose 기반의 핵심 학습 흐름과 `py-fs
 
 품질 검증을 위해 Docker와 pytest 기반 회귀 테스트를 구축했고, 현재 핵심 학습·FSRS·관계·API 흐름 44개 테스트가 통과한다. Python 타입 힌트와 Pydantic 입력 검증도 함께 보강했다.
 
-다음 단계는 v157 실제 데이터의 PostgreSQL 통합, Anki → PostgreSQL 동기화, 실제 관계·오디오 데이터 검증이다.
+다음 단계는 최종 Excel 데이터에 `term_id`를 부여해 PostgreSQL에 실제 동기화하고, Hybrid Retrieval 기반 관계 생성과 실제 오디오 데이터를 검증하는 것이다.
 
 구체적인 구현 항목과 일정은 [Development Plan](docs/plan.md)에서 관리한다.
 

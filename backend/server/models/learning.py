@@ -62,6 +62,7 @@ class Glossary(Base):
         CheckConstraint("learning_order > 0", name="ck_glossary_learning_order"),
     )
 
+    # Stable canonical ID assigned in the master Excel data and preserved across imports.
     term_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     term: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.category_id"), nullable=False)

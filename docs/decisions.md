@@ -61,7 +61,17 @@
 
 현재 JSON seed loader는 개발용 데모 데이터를 적재하기 위한 구조로 사용한다.
 
-실제 학습 데이터는 Anki 내보내기 데이터를 기준으로 Python CLI를 통해 PostgreSQL에 동기화하는 방향으로 전환한다.
+실제 학습 데이터의 **canonical source는 Excel 원본 파일**로 관리한다.
+필요하면 같은 원본을 CSV 또는 Anki로 변환할 수 있지만,
+변환 형식과 관계없이 Excel에서 부여한 `term_id`를 그대로 유지한다.
+
+`term_id`는 행 번호가 아니라 **용어 레코드의 영구 식별자**다.
+
+- 최초 부여 후 용어명·정의·태그 등이 수정되어도 같은 개념이면 `term_id` 유지
+- 삭제된 용어의 `term_id`는 결번으로 남기고 다른 용어에 재사용하지 않음
+- 용어를 합치거나 분리할 때 기존 개념을 가장 직접적으로 계승하는 레코드만 기존 ID를 유지하고 새 레코드는 새 ID를 부여
+- CSV 또는 Anki로 변환하더라도 `term_id` 필드를 보존
+- PostgreSQL `glossary.term_id`에도 같은 값을 Primary Key로 사용
 
 현재 최신 실제 학습 데이터 작업본은 `Beginner_IT_Linux_Network_FullDeck_v157.xlsx`이다.
 
@@ -73,13 +83,20 @@
 
 v157은 현재 데이터 통합 작업의 기준 버전이며, 최종 PostgreSQL 적재 전 학습 데이터 자체는 추가 수정될 수 있다.
 
-- 신규 데이터는 INSERT
-- 기존 데이터의 내용이 바뀐 경우 UPDATE
-- 내용이 동일한 데이터는 유지
-- Anki 내보내기에서 사라졌다는 이유만으로 DB 데이터를 자동 DELETE하지 않음
-- 기존 사용자의 `user_term_progress`, Review Log, FSRS 상태가 손상되지 않도록 기존 glossary 행과의 연결을 보존
+동기화 CLI는 Excel 또는 CSV master data를 읽어 `term_id` 기준으로 비교한다.
 
-Anki 원본과 PostgreSQL의 기존 glossary 행을 안정적으로 연결할 식별 방식은 실제 동기화 기능 구현 전에 확정한다.
+- 기본 실행은 dry-run이며 DB를 변경하지 않음
+- 신규 `term_id`는 INSERT
+- 같은 `term_id`의 내용이 바뀐 경우 기존 행을 UPDATE
+- 내용이 동일한 데이터는 유지
+- DB에는 있지만 master data에서 사라진 `term_id`는 MISSING으로 보고하고 자동 DELETE하지 않음
+- 같은 용어명이 다른 `term_id`로 재사용되면 stable ID 충돌로 거부
+- 기존 `glossary.term_id`를 유지하므로 `user_term_progress`, Review Log, FSRS 상태와 관계 참조를 보존
+- PostgreSQL 자동 증가 sequence가 존재하면 explicit `term_id` 적재 후 현재 최대 ID에 맞춰 조정
+
+현재 Excel의 `상세분류`, `용어 읽기 보정`, `풀네임 읽기 보정`은 아직 PostgreSQL 대응 컬럼이 없으므로
+동기화 CLI에서 source-only 필드로 명시하고 임의의 다른 컬럼에 매핑하지 않는다.
+실제 데이터 통합 단계에서 필요한 스키마를 별도로 확정한다.
 
 실제 데이터 동기화 구조로 전환한 뒤에는 개발용 `demo_seed.json`과 애플리케이션 시작 시 자동 seed하는 흐름을 제거한다.
 

@@ -78,11 +78,11 @@ review_logs
 
 학습 대상이 되는 IT 용어의 기본 정보를 저장한다.
 
-각 용어는 내부 식별자인 `term_id`를 기본 키로 가진다.
+각 용어는 Excel master data에서 최초 부여한 영구 식별자 `term_id`를 기본 키로 가진다. 이 값은 CSV·Anki·PostgreSQL로 변환해도 그대로 유지하며, 삭제된 ID는 재사용하지 않는다.
 
 | 정보 | 필드명 | 구조 |
 | --- | --- | --- |
-| 내부 식별자 | `term_id` | Primary Key |
+| 영구 용어 식별자 | `term_id` | Primary Key, Excel master data와 동일 값 |
 | 용어 | `term` | 단일 |
 | 분류 | `category_id` | `categories` 참조 |
 | 용어 발음 | `pronunciation_audio` | 단일 |
@@ -785,5 +785,4 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 - `usage_example`의 다중값 저장 방식
 - `visual_material`의 다중값 저장 방식
 - 공개 서비스 단계의 실제 사용자 인증 구조
-- Anki 원본 데이터와 기존 `glossary` 행을 안정적으로 연결할 식별 방식
-- Anki → PostgreSQL 동기화에서 신규 / 변경 / 동일 데이터를 판정하는 구체적인 기준
+- Excel 원본의 `상세분류`, `용어 읽기 보정`, `풀네임 읽기 보정`을 PostgreSQL에 저장할 최종 컬럼 구조
