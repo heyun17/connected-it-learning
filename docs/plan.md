@@ -118,7 +118,8 @@
 - [x] 기존 `term_id` 유지 시 학습 상태·Review Log·FSRS 보존 자동 테스트 추가
 - [ ] 최종 Excel 파일에 `term_id` 부여 및 실제 데이터로 동기화 CLI 실행 검증
 - [x] 관계 후보 생성 방식을 Gemini Embedding 2 + BM25 + RRF Hybrid Retrieval로 확정
-- [ ] Hybrid Retrieval 관계 후보 생성 파이프라인 구현 및 후보 품질 검증
+- [x] Hybrid Retrieval 관계 후보 생성 파이프라인 구현 (Gemini Embedding 2 + cosine + BM25 + RRF, fixture 검증)
+- [ ] 최종 학습 데이터 기준 Hybrid Retrieval 후보 품질·Recall@K 검증
 - [ ] LLM 관계 유형·강도·방향 판정 및 그래프 검증 파이프라인 구현
 - [ ] 실제 학습 데이터의 분류·태그·핵심 관계를 PostgreSQL에 적용
 - [ ] 실제 관계 데이터 기준 강한 관계 신규 학습 경로 검증
