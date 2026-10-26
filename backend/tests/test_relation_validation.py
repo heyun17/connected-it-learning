@@ -63,6 +63,18 @@ def test_bidirectional_relation_is_canonicalized_by_term_id() -> None:
     assert normalized.target_term_id == 9
 
 
+def test_bidirectional_relation_input_must_already_be_canonical() -> None:
+    report = validate_relation_graph(
+        {3, 9},
+        [relation(9, 3, "대조 / 짝")],
+        hub_min_degree=99,
+    )
+    assert any(
+        issue.code == "bidirectional_not_canonical"
+        for issue in report.errors
+    )
+
+
 def test_directional_relation_keeps_semantic_direction() -> None:
     normalized = normalize_relation(relation(9, 3, "종류"))
     assert normalized.source_term_id == 9
@@ -118,7 +130,7 @@ def test_prerequisite_cycle_is_reported() -> None:
         strong_relation_share_warning=1.1,
     )
     cycles = [
-        issue for issue in report.warnings
+        issue for issue in report.errors
         if issue.code == "prerequisite_cycle"
     ]
     assert len(cycles) == 1
