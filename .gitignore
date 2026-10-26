@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 backend/server/static/fonts/*.woff2
 backend/data/generated/
+.env.production
+backups/
+*.dump
+*.dump.sha256

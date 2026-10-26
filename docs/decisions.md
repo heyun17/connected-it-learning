@@ -912,22 +912,15 @@ Domain Tag를 구분하기 위한 제한된 강조 색상을 사용한다.
 - 위 조기 500개 달성은 일반 해금과 구분되는 **특별 업적**으로 처리하고 일반 해금보다 특별한 메시지를 표시
 
 
-### Cloud 1차 배포 대상 — 잠정
+### Cloud 배포 환경 — 확정
 
-10/18 1차 배포 대상으로 **Oracle Cloud Infrastructure(OCI) Always Free Compute**를 잠정 선택한다.
+1차 배포 환경은 **Oracle Cloud Infrastructure(OCI) A1 Compute**로 확정한다.
 
-선정 이유:
-
-- AWS는 11~12월 수업에서 신규 계정 기준 실습이나 무료 혜택을 사용할 가능성이 있어 현재 가입을 보류
-- Google Cloud Always Free `e2-micro`는 1GB RAM과 제한된 무료 네트워크가 현재 프로젝트에 빠듯함
-- OCI A1 Always Free는 FastAPI + PostgreSQL + Docker Compose를 한 VM에서 운영하기에 상대적으로 여유 있는 자원을 제공
-- 현재 로컬 Docker Compose 구조를 VM에 거의 그대로 배포할 수 있음
-- 무료 사용 기간에 별도 만료일이 없음
-
-예상 초기 구성:
+기본 구성:
 
 ```text
-OCI A1 VM
+OCI South Korea Central (Seoul)
+A1 VM
 1 OCPU
 4GB RAM
 Ubuntu
@@ -936,17 +929,51 @@ Ubuntu
    └─ PostgreSQL
 ```
 
-주의 사항:
+운영 환경은 로컬 개발 환경과 분리한다.
 
-- Always Free Compute는 최근 7일 동안 CPU, 네트워크, A1의 경우 메모리 사용률까지 모두 낮으면 idle 인스턴스로 회수될 수 있음
-- 실제 배포 전 로컬에서 Docker Compose 메모리 사용량을 측정하고, 배포 후 OCI Monitoring의 MemoryUtilization을 확인
-- A1 4GB 구성에서는 메모리 20%가 약 0.8GB이므로 정상 서비스 운영만으로 idle 조건을 벗어나는지 확인
-- 무료 인스턴스 용량 부족으로 신규 생성이 지연될 가능성이 있으므로 배포 직전에 처음 시도하지 않고 사전 생성 가능 여부를 확인
-- PostgreSQL 데이터는 VM 회수나 재생성에 대비해 별도 백업 절차를 마련
-- 실제 계정 생성 시점의 Oracle Free Tier 정책과 제공 한도를 다시 확인
+- 로컬 개발: `docker-compose.yml`
+- 운영 배포: `docker-compose.prod.yml`
+- 운영 Backend는 소스 bind mount와 `--reload`를 사용하지 않음
+- PostgreSQL `5432` 포트는 운영 환경에서 host에 공개하지 않음
+- FastAPI와 PostgreSQL은 Docker Compose 내부 network로 통신
+- 두 서비스 모두 `restart: unless-stopped` 적용
 
-OCI는 현재 **잠정 배포 대상**이며, 실제 자원 사용량 측정이나 가입 가능 여부에 문제가 생길 때만 다른 대형 클라우드를 재검토한다.
+실제 운영 환경변수는 Git에 저장하지 않는다.
 
+- 실제 파일: `.env.production`
+- 예시 파일: `.env.production.example`
+- DB 계정, 비밀번호, `DATABASE_URL`, `SESSION_SECRET`, 서비스 포트, 데이터·백업 경로를 환경변수로 관리
+
+PostgreSQL 데이터는 컨테이너 내부가 아니라 host의 영속 경로를 bind mount한다.
+
+```text
+/srv/connected-it-learning/postgres
+→ /var/lib/postgresql/data
+```
+
+실제 OCI 배포에서는 이 경로를 별도 Block Volume에 배치해
+컨테이너 재생성·업데이트와 DB 데이터를 분리한다.
+
+백업은 DB 영속성과 별도로 관리한다.
+
+- `scripts/backup_postgres.sh`
+  - PostgreSQL custom-format dump 생성
+  - SHA-256 checksum 생성
+  - 로컬 백업 보관 기간 적용
+  - `OCI_BACKUP_BUCKET`이 설정된 경우 OCI Object Storage에 dump와 checksum 업로드
+- `scripts/restore_postgres.sh`
+  - checksum 검증
+  - Backend 중지
+  - DB 복원
+  - Backend 재기동
+
+기본 백업 경로:
+
+```text
+/srv/connected-it-learning/backups
+```
+
+VM 자체 장애나 재생성에 대비해 운영 단계에서는 OCI Object Storage를 VM 외부 백업 위치로 사용한다.
 
 ### 개발 환경 및 기술 구성
 
@@ -957,7 +984,7 @@ OCI는 현재 **잠정 배포 대상**이며, 실제 자원 사용량 측정이�
 - Frontend: Jinja2 / HTML / CSS / Vanilla JavaScript
 - Client-Server Communication: Fetch API
 - MCP Server: 1차 개인 프로젝트 범위에서 사용하지 않음
-- Deployment: Oracle Cloud Infrastructure(OCI) Always Free 잠정
+- Deployment: Oracle Cloud Infrastructure(OCI) A1 Compute
 
 개발 환경:
 
@@ -982,16 +1009,6 @@ Frontend 구성:
   - 실제 학습 흐름에서 재출제 간격과 체감 순서는 추가 확인
 - 공개 서비스 단계의 실제 사용자 인증 방식
 - 폰트를 제외한 단계 완료 보상의 구체적인 형태
-- 10/18 1차 배포에서 OCI 사용이 어려울 경우의 대체 Cloud 환경
-
-
-## 개발 운영 원칙
-
-- 큰 기능 단위의 작업은 feature branch를 사용
-- 모든 사소한 수정마다 branch를 만들지는 않음
-- 주요 기능 구현이 끝나면 Pull Request를 통해 main에 병합하는 방식을 연습
-- 개인 프로젝트에서 Git 협업 흐름을 미리 경험하고 이후 팀 프로젝트에서 사용하는 branch / PR 작업 방식에 익숙해지는 것을 목적으로 함
-- 기능명세서는 주요 기능과 정책이 고정된 뒤 코드 책임 단위로 작성하며, 미확정 정책을 확정된 것처럼 먼저 문서화하지 않음
 
 
 ## 보류 / 확장
