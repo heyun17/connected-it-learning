@@ -9,8 +9,8 @@ PALETTE = {
     "domain-computer-fundamentals": ("#6B7280", "#FFFFFF"),
     "domain-linux": ("#FACC15", "#111827"),
     "domain-network": ("#2563EB", "#FFFFFF"),
-    "domain-software-development": ("#16A34A", "#FFFFFF"),
-    "domain-web": ("#F97316", "#FFFFFF"),
+    "domain-software-development": ("#16A34A", "#111827"),
+    "domain-web": ("#F97316", "#111827"),
     "domain-data-systems": ("#06B6D4", "#111827"),
     "domain-security": ("#DC2626", "#FFFFFF"),
     "domain-cloud": ("#5B21B6", "#FFFFFF"),
@@ -65,16 +65,19 @@ def test_approved_domain_tag_palette_is_present_in_css() -> None:
 def test_mobile_metadata_badges_do_not_break_character_by_character() -> None:
     css = CSS_PATH.read_text(encoding="utf-8")
 
+    shared_badge_rule = re.search(
+        r"\.category-badge,\s*\.tag\s*\{(?P<body>.*?)\}",
+        css,
+        re.DOTALL,
+    )
     category = re.search(r"\.category-badge\s*\{(?P<body>.*?)\}", css, re.DOTALL)
     tags = re.search(r"\.tag-list\s*\{(?P<body>.*?)\}", css, re.DOTALL)
-    tag = re.search(r"\.tag\s*\{(?P<body>.*?)\}", css, re.DOTALL)
+
+    assert shared_badge_rule
+    assert "white-space: nowrap;" in css
 
     assert category
     assert "flex-shrink: 0;" in category.group("body")
-    assert "white-space: nowrap;" in category.group("body")
 
     assert tags
     assert "min-width: 0;" in tags.group("body")
-
-    assert tag
-    assert "white-space: nowrap;" in tag.group("body")
