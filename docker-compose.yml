@@ -28,7 +28,9 @@ services:
         condition: service_healthy
     volumes:
       - ./backend:/workspace
-    command: uvicorn server.main:api --host 0.0.0.0 --port 8000 --reload
+    # The bind mount hides image-bundled static files in development, so prepare
+    # the same pinned local webfonts before starting the reload server.
+    command: sh -c "python scripts/fetch_webfonts.py && uvicorn server.main:api --host 0.0.0.0 --port 8000 --reload"
     healthcheck:
       test:
         - CMD
