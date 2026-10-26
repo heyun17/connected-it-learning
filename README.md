@@ -118,7 +118,12 @@ ping → ICMP
 복습 시점과 복습 순서는 FSRS 일정에 따르며,
 개념 간 관계가 복습 일정을 변경하지 않는다.
 
-관계 유형과 강도, 방향성, 저장 방식에 대한 상세 내용은
+관계 후보는 최종 학습 데이터 확정 후
+**Gemini Embedding 2 기반 Vector Search + BM25를 RRF로 결합한 Hybrid Retrieval**로 생성하고,
+후보 용어 쌍을 LLM이 실제 의미 관계에 따라 8개 관계 유형·강도·방향으로 판정한 뒤
+그래프 전체를 다시 검증하는 방식으로 구축할 예정이다.
+
+관계 유형과 강도, 방향성, 저장 방식 및 관계 생성 파이프라인에 대한 상세 내용은
 [Data Model](docs/data-model.md)과
 [Design Decisions](docs/decisions.md)에서 관리한다.
 
@@ -266,6 +271,8 @@ FSRS 설정과 `다시 / 보통 / 쉬움` 처리 방식은
 | Backend | FastAPI |
 | Database | PostgreSQL |
 | Spaced Repetition | FSRS (`py-fsrs`) |
+| Relation Retrieval | Gemini Embedding 2 / Vector Search / BM25 / RRF |
+| Relation Classification | LLM semantic judgment + graph validation |
 | Container | Docker / Docker Compose |
 | Frontend | Jinja2 / HTML / CSS / Vanilla JavaScript |
 | Client-Server Communication | Fetch API |

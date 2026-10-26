@@ -113,6 +113,9 @@
 - [x] 기존 필수 / 권장 / 전체 UI·API를 필수 / 전체 구조로 수정
 - [ ] Anki 원본과 PostgreSQL `glossary`의 안정적 식별 방식 및 동기화 CLI 구현
 - [ ] 신규 / 변경 / 동일 / 누락 데이터 동기화와 기존 학습 상태·Review Log·FSRS 보존 검증
+- [x] 관계 후보 생성 방식을 Gemini Embedding 2 + BM25 + RRF Hybrid Retrieval로 확정
+- [ ] Hybrid Retrieval 관계 후보 생성 파이프라인 구현 및 후보 품질 검증
+- [ ] LLM 관계 유형·강도·방향 판정 및 그래프 검증 파이프라인 구현
 - [ ] 실제 학습 데이터의 분류·태그·핵심 관계를 PostgreSQL에 적용
 - [ ] 실제 관계 데이터 기준 강한 관계 신규 학습 경로 검증
 - [ ] 실제 데이터 기준 신규 학습 → FSRS 복습 → 2단계·화면 설정 해금 전체 흐름 검증
