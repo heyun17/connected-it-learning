@@ -131,6 +131,6 @@
 - [ ] 전체 로컬 학습 흐름 및 자동 회귀 테스트 최종 검증
 - [x] Cloud 환경 최종 확정 및 환경변수·PostgreSQL 영속성·백업 구성
 - [ ] 실제 서비스 배포 및 배포 환경 핵심 학습 흐름 검증
-- [ ] Health Check · Prometheus · Grafana 및 서버·컨테이너 최소 운영 모니터링 구성
+- [x] Health Check · Prometheus · Grafana 및 서버·컨테이너 최소 운영 모니터링 구성
 - [ ] 기능명세서 · Architecture · Troubleshooting · 운영/배포 방법 정리
 - [ ] Screenshot · README 보강 및 배포 후 오류 수정·최종 전체 기능 점검

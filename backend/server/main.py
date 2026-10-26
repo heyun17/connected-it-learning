@@ -2,14 +2,18 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.sessions import SessionMiddleware
 
 from server.core.config import SESSION_SECRET
 from server.db.database import SessionLocal
 from server.db.init_db import create_schema
 from server.db.loader import load_seed_data, normalize_legacy_scope_values
+from server.monitoring import PrometheusMiddleware, metrics_response
 from server.routes.api import router as api_router
 from server.routes.pages import router as pages_router
 
@@ -33,6 +37,7 @@ api = FastAPI(
 
 # max_age=None makes this a browser-session cookie.
 # Closing the browser ends the selected-user session.
+api.add_middleware(PrometheusMiddleware)
 api.add_middleware(
     SessionMiddleware,
     secret_key=SESSION_SECRET,
@@ -47,6 +52,24 @@ api.include_router(api_router)
 api.include_router(pages_router)
 
 
+@api.get("/metrics", include_in_schema=False)
+def metrics() -> Response:
+    return metrics_response()
+
+
 @api.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "version": "0.7.1"}
+def health() -> dict[str, str] | JSONResponse:
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "degraded",
+                "database": "unavailable",
+                "version": "0.7.1",
+            },
+        )
+
+    return {"status": "ok", "database": "ok", "version": "0.7.1"}
