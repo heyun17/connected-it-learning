@@ -989,6 +989,114 @@ button.scope-option:hover,
     padding: 8px 10px;
 }
 
+@font-face {
+    font-family: "Noto Sans KR";
+    src: url("/static/fonts/NotoSansKR-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Pretendard";
+    src: url("/static/fonts/Pretendard-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "NanumSquare";
+    src: url("/static/fonts/NanumSquare-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Nanum Myeongjo";
+    src: url("/static/fonts/NanumMyeongjo-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "NanumBarunGothic";
+    src: url("/static/fonts/NanumBarunGothic-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "RIDIBatang";
+    src: url("/static/fonts/RIDIBatang-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Gmarket Sans";
+    src: url("/static/fonts/GmarketSans-Medium.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "NanumSquareNeo";
+    src: url("/static/fonts/NanumSquareNeo-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "NanumSquareRound";
+    src: url("/static/fonts/NanumSquareRound-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "MaruBuri";
+    src: url("/static/fonts/MaruBuri-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "LINE Seed KR";
+    src: url("/static/fonts/LINESeedKR-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "GangwonEduAll";
+    src: url("/static/fonts/GangwonEduAll-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "GyeonggiBatang";
+    src: url("/static/fonts/GyeonggiBatang-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+.learning-card[data-font-key="default"] {
+    font-family: "Noto Sans KR", sans-serif;
+}
+
 .learning-card[data-font-key="pretendard"] { font-family: Pretendard, sans-serif; }
 .learning-card[data-font-key="nanum-square"] { font-family: "NanumSquare", sans-serif; }
 .learning-card[data-font-key="nanum-myeongjo"] { font-family: "Nanum Myeongjo", serif; }
