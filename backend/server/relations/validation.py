@@ -208,7 +208,7 @@ def validate_relation_graph(
     relation_type_counts: Counter[str] = Counter()
     strong_count = 0
 
-    for index, record in enumerate(normalized, start=1):
+    for index, (raw_record, record) in enumerate(zip(records, normalized), start=1):
         if record.source_term_id == record.target_term_id:
             issues.append(
                 ValidationIssue(
@@ -257,18 +257,18 @@ def validate_relation_graph(
         seen_keys.add(key)
 
         if (
-            record.relation_type in BIDIRECTIONAL_RELATION_TYPES
-            and record.source_term_id > record.target_term_id
+            raw_record.relation_type in BIDIRECTIONAL_RELATION_TYPES
+            and raw_record.source_term_id > raw_record.target_term_id
         ):
             issues.append(
                 ValidationIssue(
                     code="bidirectional_not_canonical",
                     severity="error",
                     message=(
-                        f"{record.relation_type} must store the smaller term_id "
+                        f"{raw_record.relation_type} must store the smaller term_id "
                         "as source_term_id."
                     ),
-                    term_ids=(record.source_term_id, record.target_term_id),
+                    term_ids=(raw_record.source_term_id, raw_record.target_term_id),
                 )
             )
 
@@ -338,7 +338,7 @@ def validate_relation_graph(
         issues.append(
             ValidationIssue(
                 code="prerequisite_cycle",
-                severity="warning",
+                severity="error",
                 message=(
                     "선행 → 후행 contains a directed cycle: "
                     + " -> ".join(map(str, cycle))
