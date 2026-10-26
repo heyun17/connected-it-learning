@@ -11,6 +11,13 @@ from server.relations.retrieval import (
     collapse_unique_pairs,
     generate_hybrid_candidates,
 )
+from server.relations.validation import (
+    GraphValidationReport,
+    RelationRecord,
+    ValidationIssue,
+    normalize_relations,
+    validate_relation_graph,
+)
 
 __all__ = [
     "HybridCandidate",
@@ -18,4 +25,9 @@ __all__ = [
     "build_relation_document",
     "collapse_unique_pairs",
     "generate_hybrid_candidates",
+    "GraphValidationReport",
+    "RelationRecord",
+    "ValidationIssue",
+    "normalize_relations",
+    "validate_relation_graph",
 ]
