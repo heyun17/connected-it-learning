@@ -148,12 +148,15 @@ h1 {
 }
 
 .category-badge {
+    flex-shrink: 0;
     background: #eef0f3;
     color: #454c59;
+    white-space: nowrap;
 }
 
 .tag-list {
     display: flex;
+    min-width: 0;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 6px;
@@ -163,6 +166,7 @@ h1 {
     background: #f7f8fa;
     border: 1px solid #e3e6eb;
     color: #555e6c;
+    white-space: nowrap;
 }
 
 .domain-tag {
@@ -171,63 +175,63 @@ h1 {
 }
 
 .domain-computer-fundamentals {
-    background: #DCE6F1;
-    border-color: #3E5C76;
-    color: #3E5C76;
+    background: #6B7280;
+    border-color: #6B7280;
+    color: #FFFFFF;
 }
 
 .domain-linux {
-    background: #FFE3A3;
-    border-color: #795000;
-    color: #795000;
+    background: #FACC15;
+    border-color: #FACC15;
+    color: #111827;
 }
 
 .domain-network {
-    background: #BFDFFF;
-    border-color: #075C9C;
-    color: #075C9C;
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
 }
 
 .domain-software-development {
-    background: #D1F0D5;
-    border-color: #28633A;
-    color: #28633A;
+    background: #16A34A;
+    border-color: #16A34A;
+    color: #FFFFFF;
 }
 
 .domain-web {
-    background: #FFD0C2;
-    border-color: #9A3B24;
-    color: #9A3B24;
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF;
 }
 
 .domain-data-systems {
-    background: #C8EBDD;
-    border-color: #176B58;
-    color: #176B58;
+    background: #06B6D4;
+    border-color: #06B6D4;
+    color: #111827;
 }
 
 .domain-security {
-    background: #F6C3CF;
-    border-color: #922B48;
-    color: #922B48;
+    background: #DC2626;
+    border-color: #DC2626;
+    color: #FFFFFF;
 }
 
 .domain-cloud {
-    background: #DDD5FF;
-    border-color: #5442A8;
-    color: #5442A8;
+    background: #5B21B6;
+    border-color: #5B21B6;
+    color: #FFFFFF;
 }
 
 .domain-cloud-native {
-    background: #BDECEF;
-    border-color: #126C73;
-    color: #126C73;
+    background: #92400E;
+    border-color: #92400E;
+    color: #FFFFFF;
 }
 
 .domain-ai {
-    background: #EAC8FA;
-    border-color: #722D91;
-    color: #722D91;
+    background: #DB2777;
+    border-color: #DB2777;
+    color: #FFFFFF;
 }
 
 .card-front {
