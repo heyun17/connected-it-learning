@@ -120,7 +120,8 @@
 - [x] 관계 후보 생성 방식을 Gemini Embedding 2 + BM25 + RRF Hybrid Retrieval로 확정
 - [x] Hybrid Retrieval 관계 후보 생성 파이프라인 구현 (Gemini Embedding 2 + cosine + BM25 + RRF, fixture 검증)
 - [ ] 최종 학습 데이터 기준 Hybrid Retrieval 후보 품질·Recall@K 검증
-- [ ] LLM 관계 유형·강도·방향 판정 및 그래프 검증 파이프라인 구현
+- [x] 관계 판정 결과(8종·강도·방향·설명) 스키마 검증 및 그래프 검증 파이프라인 구현
+- [ ] Hybrid Retrieval 후보쌍 기준 실제 관계 판정 결과 생성 및 그래프 검증
 - [ ] 실제 학습 데이터의 분류·태그·핵심 관계를 PostgreSQL에 적용
 - [ ] 실제 관계 데이터 기준 강한 관계 신규 학습 경로 검증
 - [ ] 실제 데이터 기준 신규 학습 → FSRS 복습 → 2단계·화면 설정 해금 전체 흐름 검증
