@@ -57,7 +57,7 @@ def metrics() -> Response:
     return metrics_response()
 
 
-@api.get("/health")
+@api.get("/health", response_model=None)
 def health() -> dict[str, str] | JSONResponse:
     try:
         with SessionLocal() as db:
