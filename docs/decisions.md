@@ -282,7 +282,7 @@ v157은 현재 데이터 통합 작업의 기준 버전이며, 최종 PostgreSQL
 (term + IT 정의 + 핵심 내용 + 사용처 + Domain Tag 등)
     ↓
 ┌──────────────────────────┐
-│ Gemini Embedding 2       │ → 의미 기반 Vector Search
+│ 선정된 Embedding Model   │ → 의미 기반 Vector Search
 │ BM25                     │ → 키워드 기반 Lexical Search
 └──────────────────────────┘
     ↓
@@ -299,7 +299,6 @@ RRF(Reciprocal Rank Fusion)
 glossary_links
 ```
 
-- 의미 기반 후보 생성에는 `Gemini Embedding 2`를 우선 사용한다.
 - 임베딩 벡터 간 후보 순위는 cosine similarity를 기본으로 계산한다.
 - BM25는 정확한 용어명, 명령어, 기술명처럼 lexical signal이 강한 관계 후보를 보완한다.
 - Vector Search와 BM25 결과는 임의의 고정 가중치(예: 70:30)보다 우선적으로 RRF를 사용해 병합한다.
@@ -309,7 +308,49 @@ glossary_links
 - 최종 관계는 기존 8개 관계 유형, 방향성, 강도, 관계 설명 규칙을 그대로 따른다.
 - 판정 결과는 고립 노드, 과도한 허브 노드, 비정상적 순환, 특정 관계 유형 편중, 강한 관계 과밀 등을 코드로 다시 검증한다.
 - 최종 학습 데이터가 확정되기 전에는 전체 관계 생성을 실행하지 않는다.
-- 필요하면 `EmbeddingGemma 2`를 비교 실험 대상으로 사용해 실제 IT 용어 데이터에서 후보 품질을 비교할 수 있다.
+
+### 임베딩 모델 비교 및 최종 선택
+
+관계 후보 생성에 사용할 최종 임베딩 모델은 사전에 하나로 고정하지 않고,
+최종 학습 데이터에서 다음 3개 모델을 동일한 조건으로 비교한 뒤 결정한다.
+
+- `Gemini Embedding 2`
+  - Google AI Studio / Gemini API를 사용
+- `OpenAI text-embedding-3-large`
+  - OpenRouter API를 사용
+- `multilingual-e5-large`
+  - 로컬 환경에서 직접 실행
+
+비교 시 각 모델에 입력되는 관계 탐색용 원본 정보와 필드는 동일하게 유지한다.
+단, `multilingual-e5-large`의 `query:` / `passage:` prefix처럼 모델이 요구하는 권장 입력 형식은 각 모델에 맞게 적용한다.
+
+각 모델에서 생성한 임베딩 벡터는 동일한 후속 파이프라인으로 평가한다.
+
+```text
+최종 glossary
+    ↓
+동일한 관계 탐색용 정보 구성
+    ↓
+3개 임베딩 모델별 벡터 생성
+    ↓
+cosine similarity
+    ↓
+동일 BM25
+    ↓
+동일 RRF
+    ↓
+동일 Top-K
+    ↓
+Recall@5 / Recall@10 / Recall@20 비교
+```
+
+최종 임베딩 모델은 외부 벤치마크나 모델 규모만으로 선택하지 않고,
+실제 IT 용어 데이터에서 측정한 Recall@K 결과를 기준으로 선택한다.
+
+Hybrid Retrieval의 전체 구조인
+`Embedding Vector Search + BM25 + RRF → Top-N 후보 → 의미 판정 → 그래프 검증`
+은 유지한다.
+
 
 ### 관계를 반영한 신규 학습 순서
 

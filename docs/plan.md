@@ -117,9 +117,12 @@
 - [x] 신규 / 변경 / 동일 / 누락 판정 및 자동 DELETE 금지 로직 구현
 - [x] 기존 `term_id` 유지 시 학습 상태·Review Log·FSRS 보존 자동 테스트 추가
 - [ ] 최종 Excel 파일에 `term_id` 부여 및 실제 데이터로 동기화 CLI 실행 검증
-- [x] 관계 후보 생성 방식을 Gemini Embedding 2 + BM25 + RRF Hybrid Retrieval로 확정
+- [x] 관계 후보 생성 방식을 Embedding Vector Search + BM25 + RRF Hybrid Retrieval로 확정
 - [x] Hybrid Retrieval 관계 후보 생성 파이프라인 구현 (Gemini Embedding 2 + cosine + BM25 + RRF, fixture 검증)
-- [ ] 최종 학습 데이터 기준 Hybrid Retrieval 후보 품질·Recall@K 검증
+- [ ] 최종 학습 데이터 기준 `Gemini Embedding 2` / `OpenAI text-embedding-3-large` / `multilingual-e5-large` 임베딩 생성
+- [ ] 동일 BM25 · RRF · Top-K 조건에서 3개 임베딩 모델 Recall@5 / Recall@10 / Recall@20 비교
+- [ ] Recall@K 결과 기준 최종 임베딩 모델 선택
+- [ ] 선정된 최종 모델 기준 Hybrid Retrieval 후보 품질 최종 검증
 - [x] 관계 판정 결과(8종·강도·방향·설명) 스키마 검증 및 그래프 검증 파이프라인 구현
 - [ ] Hybrid Retrieval 후보쌍 기준 실제 관계 판정 결과 생성 및 그래프 검증
 - [ ] 실제 학습 데이터의 분류·태그·핵심 관계를 PostgreSQL에 적용
