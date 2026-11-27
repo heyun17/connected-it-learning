@@ -59,7 +59,6 @@ GitHub Actions는 push/PR 시:
 
 1. pytest
 2. production Compose config 검증
-3. Prometheus config 검증
 
 을 실행한다.
 
@@ -90,10 +89,6 @@ GitHub Actions는 push/PR 시:
 - `POSTGRES_BACKUP_DIR`
 - `POSTGRES_BACKUP_RETENTION_DAYS`
 - `APP_PORT`
-- `GRAFANA_ADMIN_USER`
-- `GRAFANA_ADMIN_PASSWORD`
-- `GRAFANA_BIND_ADDRESS`
-- `GRAFANA_PORT`
 
 선택:
 
@@ -125,16 +120,7 @@ PostgreSQL 데이터:
 docker compose --env-file .env.production -f docker-compose.prod.yml config >/dev/null
 ```
 
-Prometheus 설정:
-
-```bash
-docker run --rm --entrypoint /bin/promtool \
-  -v "$PWD/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
-  prom/prometheus:v3.15.1 \
-  check config /etc/prometheus/prometheus.yml
-```
-
-두 검증을 통과한 뒤 기동한다.
+운영 Compose 설정 검증을 통과한 뒤 기동한다.
 
 ## 8. 운영 기동
 
@@ -160,49 +146,30 @@ curl -fsS http://127.0.0.1:${APP_PORT:-8000}/health
 
 - `database`
 - `backend`
-- `prometheus`
-- `grafana`
-- `node-exporter`
-- `cadvisor`
 
 외부 host port:
 
 - Backend: `APP_PORT`
-- Grafana: 기본 `127.0.0.1:GRAFANA_PORT`
 
-PostgreSQL, Prometheus, Node Exporter, cAdvisor는 host port를 공개하지 않는다.
+PostgreSQL은 운영 환경에서 host port를 공개하지 않는다.
+Prometheus, Grafana, Node Exporter, cAdvisor는 최종 운영 Compose에 포함하지 않는다.
 
-## 10. Grafana 접근
+## 10. OCI Monitoring 및 Alarm
 
-기본 설정은:
+OCI Compute instance의 자원 상태는 OCI Monitoring에서 확인한다.
 
-```text
-GRAFANA_BIND_ADDRESS=127.0.0.1
-GRAFANA_PORT=3000
-```
+주요 확인 대상:
 
-원격 PC에서 확인할 때는 SSH tunnel을 사용한다.
+- CPU utilization
+- Memory utilization
+- Network traffic
+- Compute instance의 최근 자원 사용 추이
 
-예:
+운영 배포 후 Oracle Cloud Agent의 Compute Instance Monitoring plugin이 활성 상태인지 확인하고,
+OCI Console에서 실제 metric이 수집되는지 검증한다.
 
-```bash
-ssh -L 3000:127.0.0.1:3000 USER@SERVER
-```
-
-그 뒤 로컬 브라우저에서:
-
-```text
-http://127.0.0.1:3000
-```
-
-으로 접속한다.
-
-Grafana는 시작 시:
-
-- Prometheus datasource
-- Connected IT Learning 운영 dashboard
-
-를 자동 provisioning한다.
+필요한 자원 임계치와 상태 변화에는 OCI Alarms를 설정하고 Notifications를 연결한다.
+이 모니터링은 OCI가 수집하는 Compute metric을 기준으로 인프라 상태와 idle/reclamation 위험을 확인하는 용도로 사용한다.
 
 ## 11. Health Check
 
@@ -223,31 +190,27 @@ DB 연결 실패:
 
 Docker의 Backend healthcheck도 같은 endpoint를 사용한다.
 
-## 12. 메트릭
+## 12. OCI Health Checks
 
-Backend:
+외부 서비스 가용성 확인에는 OCI Health Checks를 사용한다.
+
+대상 endpoint:
 
 ```text
-GET /metrics
+https://<service-host>/health
 ```
 
-Prometheus scrape 대상:
+정상 조건:
 
-- Backend
-- Prometheus
-- Node Exporter
-- cAdvisor
+- 외부 네트워크에서 endpoint 접근 가능
+- HTTP 200
+- application status ok
+- database status ok
 
-Grafana 기본 dashboard:
+Docker healthcheck는 VM 내부 readiness를 확인하고,
+OCI Health Checks는 VM 외부에서 실제 서비스 접근 가능 여부를 확인한다.
 
-- Backend up
-- request rate
-- 5xx rate
-- p95 latency
-- host CPU
-- host memory
-- container CPU
-- container memory
+Health Check가 실패하면 OCI network/security rule, 공개 서비스 port, FastAPI, PostgreSQL 순서로 원인을 분리한다.
 
 ## 13. PostgreSQL 백업
 
@@ -335,12 +298,6 @@ Database:
 
 ```bash
 docker compose --env-file .env.production -f docker-compose.prod.yml logs -f database
-```
-
-Monitoring:
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml logs -f prometheus grafana
 ```
 
 ## 17. 실제 학습 데이터 적용

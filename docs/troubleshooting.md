@@ -10,8 +10,8 @@
 3. PostgreSQL
 4. Backend log
 5. Browser / API
-6. Prometheus target
-7. Grafana datasource/dashboard
+6. OCI Monitoring metric
+7. OCI Health Check 상태
 ```
 
 ## 2. Docker Compose가 기동되지 않을 때
@@ -255,66 +255,41 @@ warning:
 
 검증 명령은 `glossary_links`를 변경하지 않는다.
 
-## 12. Prometheus target이 DOWN일 때
+## 12. OCI Monitoring metric이 수집되지 않을 때
 
-Prometheus 자체는 host port를 공개하지 않는다.
+OCI Console에서 Compute instance의 최근 metric이 보이지 않으면 다음을 확인한다.
 
-container 내부 target을 확인한다.
+- Compute instance가 실행 중인지
+- Oracle Cloud Agent가 정상 동작하는지
+- Compute Instance Monitoring plugin이 활성 상태인지
+- OCI Monitoring에서 올바른 compartment와 instance를 조회하고 있는지
+- 최근 시간 범위에 CPU, Memory, Network metric이 존재하는지
 
-설정:
+VM 내부 애플리케이션 로그와 OCI Monitoring metric은 서로 다른 계층이므로,
+애플리케이션이 정상이어도 monitoring plugin 문제로 metric이 누락될 수 있다.
 
-```text
-backend:8000/metrics
-prometheus:9090
-node-exporter:9100
-cadvisor:8080
-```
+## 13. OCI Health Check가 실패할 때
 
-우선 컨테이너 상태를 확인한다.
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml ps
-```
-
-Backend metrics:
+먼저 VM 내부에서 health endpoint를 확인한다.
 
 ```bash
-curl -s http://127.0.0.1:8000/metrics | head
+curl -i http://127.0.0.1:8000/health
 ```
 
-Prometheus 설정 검증:
+내부 요청이 정상인데 OCI Health Check가 실패하면 외부 접근 경로를 확인한다.
 
-```bash
-docker run --rm --entrypoint /bin/promtool \
-  -v "$PWD/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
-  prom/prometheus:v3.15.1 \
-  check config /etc/prometheus/prometheus.yml
-```
+확인 순서:
 
-## 13. Grafana에 데이터가 없을 때
+1. OCI Health Check 대상 host / port / path
+2. VCN security rule 또는 Network Security Group
+3. VM firewall
+4. 공개 서비스 port
+5. FastAPI `/health`
+6. PostgreSQL readiness
 
-Grafana는 기본적으로 host의 `127.0.0.1:3000`에만 bind한다.
+내부 `/health`도 실패하면 Backend 또는 PostgreSQL 문제로 분리해 확인한다.
 
-서버 외부에서 직접 접속하려면 포트를 공개하는 대신 SSH tunnel을 우선 사용한다.
-
-datasource URL:
-
-```text
-http://prometheus:9090
-```
-
-확인:
-
-- Grafana container 기동
-- Prometheus container 기동
-- 둘 다 `app_internal` network에 연결
-- provisioning 파일 mount 성공
-
-로그:
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml logs --tail=200 grafana
-```
+OCI Alarm이 발생했는데 Notification이 오지 않으면 Alarm 상태뿐 아니라 연결된 Notification topic과 subscription 상태를 함께 확인한다.
 
 ## 14. pytest가 실패할 때
 
@@ -332,7 +307,7 @@ docker compose -f docker-compose.test.yml run --build --rm tests
 docker compose --env-file .env.production.example -f docker-compose.prod.yml config >/dev/null
 ```
 
-GitHub Actions에서는 pytest와 운영 Compose/Prometheus 설정 검증을 각각 확인한다.
+GitHub Actions에서는 pytest와 운영 Compose 설정 검증을 각각 확인한다.
 
 ## 15. 브라우저에서 학습 상태가 이상할 때
 

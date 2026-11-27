@@ -2,7 +2,7 @@
 
 ## 1. 목적
 
-이 문서는 Connected IT Learning의 현재 코드 구조, 데이터 흐름, 배포 구조, 모니터링 구조를 설명한다.
+이 문서는 Connected IT Learning의 데이터 흐름과 최종 운영 기준의 애플리케이션·배포·모니터링 구조를 설명한다.
 
 서비스 정책은 `docs/decisions.md`, 테이블 상세는 `docs/data-model.md`를 기준으로 한다.
 
@@ -20,7 +20,7 @@ FastAPI
   ├─ Learning / FSRS logic
   ├─ Relation retrieval / validation
   ├─ Content sync
-  └─ Prometheus metrics
+  └─ Health Check
   │
   ▼
 PostgreSQL
@@ -29,14 +29,15 @@ PostgreSQL
 운영 환경:
 
 ```text
-OCI A1 VM
-└─ Docker Compose
-   ├─ backend
-   ├─ database (PostgreSQL)
-   ├─ prometheus
-   ├─ grafana
-   ├─ node-exporter
-   └─ cadvisor
+OCI
+├─ OCI Monitoring
+│  └─ Alarms / Notifications
+├─ OCI Health Checks
+│  └─ external → /health
+└─ A1 VM
+   └─ Docker Compose
+      ├─ backend
+      └─ database (PostgreSQL)
 ```
 
 ## 3. Backend 구조
@@ -65,7 +66,6 @@ backend/server/
 │  └─ pages.py
 ├─ schemas/
 │  └─ learning.py
-├─ monitoring.py
 ├─ templates/
 └─ static/
 ```
@@ -77,7 +77,6 @@ backend/server/
 - 정적 파일 mount
 - API/Page router 연결
 - `/health`
-- `/metrics`
 - 현재 개발 단계의 schema 생성 및 demo seed 로딩
 
 최종 실제 데이터 전환 후 demo seed 자동 로딩은 제거 대상이다.
@@ -128,7 +127,7 @@ User ──< UserUnlock
 주요 역할:
 
 - `glossary`: 학습 용어 원본
-- `categories`: 용어가 무엇인지 나타내는 단일 분류
+- `categories`: 용어가 어느 영역에서 쓰이며 어떤 역할을 하는지 나타내는 단일 분류
 - `tags`: Domain 등 다중 태그
 - `glossary_links`: 용어 간 관계
 - `users`: 사용자 선택 정보와 학습 기본 설정
@@ -272,7 +271,6 @@ GitHub Actions는:
 
 - pytest
 - production Compose config 검증
-- Prometheus config 검증
 
 을 실행한다.
 
@@ -285,7 +283,7 @@ GitHub Actions는:
 - PostgreSQL 5432 host 공개 없음
 - restart policy 적용
 - PostgreSQL host persistent path 사용
-- Prometheus/Grafana/Exporter 포함
+- 운영 모니터링은 Docker Compose 내부 서비스가 아니라 OCI native monitoring을 사용
 
 PostgreSQL 데이터 기본 경로:
 
@@ -304,26 +302,27 @@ PostgreSQL 데이터 기본 경로:
 ## 11. 모니터링 구조
 
 ```text
-backend /metrics ──────────────┐
-node-exporter ─────────────────┤
-cadvisor ──────────────────────┼→ Prometheus → Grafana
-Prometheus self metrics ───────┘
+OCI Compute
+    ↓
+OCI Monitoring
+    ↓
+Alarms / Notifications
+
+External OCI Health Check
+    ↓
+GET /health
+    ↓
+FastAPI + PostgreSQL readiness
 ```
 
-Backend application metrics:
+역할을 다음과 같이 분리한다.
 
-- HTTP request count
-- request duration histogram
-- in-progress request gauge
+- **OCI Monitoring**: VM의 CPU, Memory, Network 등 인프라 자원 상태와 사용 추이를 확인
+- **OCI Alarms / Notifications**: 필요한 임계치와 상태 변화에 대한 알림
+- **OCI Health Checks**: 외부 위치에서 공개 서비스의 `/health` 응답과 가용성을 확인
+- **Docker healthcheck**: VM 내부에서 Backend readiness를 확인
 
-Host / container metrics:
-
-- Node Exporter: CPU, memory, filesystem 등
-- cAdvisor: container CPU/memory 등
-
-Grafana는 Prometheus datasource와 기본 운영 대시보드를 provisioning한다.
-
-기본 Grafana bind address는 `127.0.0.1`이며 외부에 직접 공개하지 않는다.
+Prometheus, Grafana, Node Exporter, cAdvisor는 최종 운영 구성에 포함하지 않는다.
 
 ## 12. Health Check
 
@@ -353,4 +352,4 @@ Docker backend healthcheck도 이 endpoint를 사용한다.
 - 서비스: 오늘 신규 큐와 화면 노출 순서
 - PostgreSQL: 영속 데이터
 - Excel master: 실제 glossary canonical source
-- Prometheus/Grafana: 운영 관측
+- OCI Monitoring / Health Checks: 인프라 운영 관측과 외부 서비스 가용성 확인

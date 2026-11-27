@@ -329,8 +329,7 @@ python -m server.db.content_sync path/to/master.xlsx --apply
 | GET | `/api/tags` | 태그 목록 |
 | GET | `/api/relation-types` | 관계 유형 |
 | GET | `/api/glossary/{term_id}/links` | 용어 관계 |
-| GET | `/health` | 애플리케이션 + DB readiness |
-| GET | `/metrics` | Prometheus metrics |
+| GET | `/health` | 애플리케이션 + DB readiness. Docker healthcheck 및 OCI Health Checks에서 사용 |
 
 ## 15. 현재 데이터 의존 미완료 항목
 

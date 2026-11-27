@@ -94,9 +94,11 @@ v157은 현재 데이터 통합 작업의 기준 버전이며, 최종 PostgreSQL
 - 기존 `glossary.term_id`를 유지하므로 `user_term_progress`, Review Log, FSRS 상태와 관계 참조를 보존
 - PostgreSQL 자동 증가 sequence가 존재하면 explicit `term_id` 적재 후 현재 최대 ID에 맞춰 조정
 
-현재 Excel의 `상세분류`, `용어 읽기 보정`, `풀네임 읽기 보정`은 아직 PostgreSQL 대응 컬럼이 없으므로
-동기화 CLI에서 source-only 필드로 명시하고 임의의 다른 컬럼에 매핑하지 않는다.
-실제 데이터 통합 단계에서 필요한 스키마를 별도로 확정한다.
+최종 master data에서는 별도의 `상세분류`를 사용하지 않는다.
+
+- `분류`는 해당 용어가 어느 영역에서 쓰이며 어떤 역할을 하는지를 짧게 압축해서 보여주는 정보로 사용한다.
+- `상세분류`는 지나치게 세분화되거나 `IT에서의 정의`에 이미 포함된 내용을 반복하는 경우가 많아 학습 정보의 중복을 증가시키므로 제거한다.
+- `용어 읽기 보정`, `풀네임 읽기 보정`은 MP3 일괄 생성 시 TTS 입력을 보정하기 위한 source-only 필드로 유지하며 PostgreSQL glossary 컬럼으로 저장하지 않는다.
 
 실제 데이터 동기화 구조로 전환한 뒤에는 개발용 `demo_seed.json`과 애플리케이션 시작 시 자동 seed하는 흐름을 제거한다.
 
@@ -1016,6 +1018,20 @@ PostgreSQL 데이터는 컨테이너 내부가 아니라 host의 영속 경로�
 
 VM 자체 장애나 재생성에 대비해 운영 단계에서는 OCI Object Storage를 VM 외부 백업 위치로 사용한다.
 
+### 운영 모니터링 — 확정
+
+운영 모니터링은 기존 Prometheus + Grafana 자체 운영 구조에서 **OCI Monitoring + OCI Health Checks** 기반으로 변경한다.
+
+단일 OCI VM 규모에서는 Prometheus, Grafana, Node Exporter, cAdvisor를 별도 컨테이너로 운영하는 것보다 OCI가 제공하는 인프라 모니터링을 사용하는 편이 운영 복잡도가 낮고, OCI Compute의 실제 자원 사용 상태를 직접 확인하는 목적에도 더 적합하다고 판단한다.
+
+- **OCI Monitoring**: Compute VM의 CPU, Memory, Network 등 인프라 자원 상태와 사용 추이를 확인
+- **OCI Alarms / Notifications**: 필요한 자원 임계치와 상태 변화에 대한 알림
+- **OCI Health Checks**: 외부에서 서비스 `/health` endpoint의 가용성을 확인
+- **Docker healthcheck**: VM 내부에서 Backend와 PostgreSQL readiness를 확인
+- Prometheus, Grafana, Node Exporter, cAdvisor는 최종 운영 구성에서 제거
+
+OCI Monitoring은 인프라 상태를, OCI Health Checks는 외부 서비스 가용성을 담당하도록 책임을 분리한다.
+
 ### 개발 환경 및 기술 구성
 
 - Backend: FastAPI
@@ -1026,6 +1042,7 @@ VM 자체 장애나 재생성에 대비해 운영 단계에서는 OCI Object Sto
 - Client-Server Communication: Fetch API
 - MCP Server: 1차 개인 프로젝트 범위에서 사용하지 않음
 - Deployment: Oracle Cloud Infrastructure(OCI) A1 Compute
+- Monitoring: OCI Monitoring / OCI Alarms & Notifications / OCI Health Checks
 
 개발 환경:
 
