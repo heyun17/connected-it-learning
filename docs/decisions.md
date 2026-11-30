@@ -100,6 +100,32 @@ v157은 현재 데이터 통합 작업의 기준 버전이며, 최종 PostgreSQL
 - `상세분류`는 지나치게 세분화되거나 `IT에서의 정의`에 이미 포함된 내용을 반복하는 경우가 많아 학습 정보의 중복을 증가시키므로 제거한다.
 - `용어 읽기 보정`, `풀네임 읽기 보정`은 MP3 일괄 생성 시 TTS 입력을 보정하기 위한 source-only 필드로 유지하며 PostgreSQL glossary 컬럼으로 저장하지 않는다.
 
+### 학습 콘텐츠의 선행지식 의존성 규칙 — 확정
+
+각 신규 카드는 **해당 카드를 처음 보는 시점에 단독으로 읽어도 이해 가능해야 한다.**
+학습자가 아직 배우지 않은 기술 용어를 설명의 전제로 요구하는 구조를 만들지 않는다.
+
+다음 항목을 최종 학습 데이터의 필수 검증 대상으로 둔다.
+
+- 현재 용어보다 `learning_order`가 뒤인 용어를 설명에 사용하면서 그 의미를 이미 안다고 전제하지 않음
+- 용어집에 포함되지 않은 전문 용어·약어·제품명·서비스명을 설명의 핵심 재료로 사용하지 않음
+- `분류`, `사전적 의미`, `IT에서의 정의`, `핵심 내용`, `자주 사용하는 곳`, `사용 예시`가 초보자의 미학습 지식을 전제로 하지 않도록 작성
+- 특히 `자주 사용하는 곳`은 낯선 제품·서비스 이름을 나열하는 칸이 아니라 **어떤 환경·상황에서 해당 개념을 접하는지**를 설명하는 칸으로 사용
+- 특정 제품·서비스·프레임워크를 예로 들더라도 그 이름을 몰라서는 현재 용어를 이해할 수 없는 문장을 만들지 않음
+
+후행 용어가 현재 개념의 실제 선행지식이라면 다음 중 하나로 처리한다.
+
+1. 해당 용어의 `learning_order`를 앞으로 조정
+2. 현재 카드에서는 일반어로 풀어 설명하고 전문 용어는 이후 카드에서 학습
+3. 용어집 밖 전문어가 프로젝트 학습 범위에 반드시 필요하면 별도 학습 용어로 추가 검토
+
+예를 들어 `웹사이트`의 사용처를 설명하기 위해 아직 배우지 않은 `GitHub Pages`를 핵심 예시로 제시하는 방식은 피한다.
+먼저 `회사 홈페이지 / 블로그 / 쇼핑몰처럼 브라우저로 접속하는 서비스`처럼 현재 카드만으로 이해 가능한 일반적인 사용 맥락을 제시한다.
+
+이 검증은 단순 문자열 검사만으로 완료했다고 보지 않는다.
+`learning_order` 기반 후행 용어 탐지와 용어집 밖 기술어 후보 탐지는 보조 수단으로 사용하고,
+최종 판정은 각 문장이 실제로 미학습 개념을 이해의 전제로 요구하는지 의미 단위로 검토한다.
+
 실제 데이터 동기화 구조로 전환한 뒤에는 개발용 `demo_seed.json`과 애플리케이션 시작 시 자동 seed하는 흐름을 제거한다.
 
 
@@ -1032,6 +1058,70 @@ VM 자체 장애나 재생성에 대비해 운영 단계에서는 OCI Object Sto
 
 OCI Monitoring은 인프라 상태를, OCI Health Checks는 외부 서비스 가용성을 담당하도록 책임을 분리한다.
 
+### Infrastructure as Code — 확정
+
+OCI의 첫 운영 배포는 **OCI Console에서 직접 인프라를 구성하고 실제 서비스가 정상 동작하는지 검증한 뒤**, 동일한 인프라를 **Terraform으로 재현 가능한 형태로 코드화**한다.
+
+순서는 다음과 같이 고정한다.
+
+```text
+OCI Console에서 최초 인프라 구성
+→ Docker Compose로 실제 서비스 배포
+→ DB 영속성·백업·Monitoring·Alarm·Health Check 운영 검증
+→ 동일 OCI 인프라를 Terraform으로 IaC화
+→ terraform plan / apply 기준 재현 가능성 검증
+```
+
+Terraform을 첫 배포의 선행 조건으로 두지 않는다.
+
+- VCN, Subnet, Internet Gateway, Route, Security, Compute, Block Volume 등 실제 OCI 리소스 구조를 먼저 직접 이해하고 검증
+- Terraform 작업 때문에 실제 서비스 배포 완료가 늦어지는 것을 방지
+- 이미 검증한 운영 구성을 코드로 옮겨 Terraform 리소스와 실제 인프라의 대응을 명확히 함
+
+Terraform 도입 목적:
+
+- OCI 인프라 구성을 코드로 남겨 재현 가능하게 관리
+- 인프라 변경 사항을 Git에서 추적
+- VM 재생성 또는 환경 재구축 시 수동 클릭 절차를 줄임
+- 향후 OCI에서 AWS 등 다른 클라우드로 이전할 때 현재 서비스의 인프라 요구사항을 명시적인 코드로 참조
+
+Terraform은 애플리케이션 실행을 대체하지 않는다.
+
+- Terraform: VCN / Subnet / Routing / Security / Compute / Block Volume / Object Storage / Monitoring / Alarm / Health Check 등 클라우드 인프라 구성
+- Docker Compose: VM 내부의 FastAPI + PostgreSQL 애플리케이션 실행
+
+OCI에서 AWS로 이전할 때 OCI Terraform 코드를 그대로 재사용할 수 있다고 가정하지 않는다.
+Provider와 리소스 구조가 다르므로 AWS용 Terraform 코드는 별도로 작성하되,
+OCI IaC에 기록된 인프라 요구사항과 구성 원칙을 이전의 기준으로 사용한다.
+
+Repository의 기본 구조:
+
+```text
+infra/
+└─ terraform/
+   └─ oci/
+```
+
+향후 AWS 이전 시:
+
+```text
+infra/
+└─ terraform/
+   ├─ oci/
+   └─ aws/
+```
+
+로 provider별 구성을 분리한다.
+
+Terraform state와 실제 환경별 secret 값은 Git에 저장하지 않는다.
+
+- `.terraform/`
+- `*.tfstate`
+- `*.tfstate.*`
+- 실제 `terraform.tfvars`
+
+Git에는 필요한 경우 `terraform.tfvars.example`만 제공한다.
+
 ### 개발 환경 및 기술 구성
 
 - Backend: FastAPI
@@ -1042,6 +1132,7 @@ OCI Monitoring은 인프라 상태를, OCI Health Checks는 외부 서비스 가
 - Client-Server Communication: Fetch API
 - MCP Server: 1차 개인 프로젝트 범위에서 사용하지 않음
 - Deployment: Oracle Cloud Infrastructure(OCI) A1 Compute
+- Infrastructure as Code: Terraform (OCI 최초 배포·운영 검증 후 재현 단계)
 - Monitoring: OCI Monitoring / OCI Alarms & Notifications / OCI Health Checks
 
 개발 환경:

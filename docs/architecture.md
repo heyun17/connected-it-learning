@@ -183,6 +183,12 @@ Excel master
   │
   │ stable term_id
   ▼
+학습 콘텐츠 의존성 검증
+  ├─ 후행 glossary 용어 의존 후보
+  ├─ 용어집 밖 전문어·제품·서비스명 후보
+  ├─ common_usage / usage_example의 미학습 지식 의존
+  └─ 의미 단위 최종 판정
+  ▼
 content_sync.py
   │
   ├─ dry-run: NEW / CHANGED / SAME / MISSING
@@ -194,6 +200,7 @@ PostgreSQL
 중요 원칙:
 
 - Excel이 canonical source
+- 신규 카드가 미학습 전문어를 전제로 하지 않도록 콘텐츠 의존성 검증 후 DB 동기화
 - `term_id` 재사용 금지
 - MISSING 자동 DELETE 금지
 - 기존 `term_id`를 유지해 사용자 학습 상태와 관계 참조 보존
@@ -299,6 +306,42 @@ PostgreSQL 데이터 기본 경로:
 
 실제 OCI에서는 PostgreSQL 데이터 경로를 별도 Block Volume에 배치하는 구성을 사용한다.
 
+### 배포와 IaC 단계
+
+첫 운영 환경은 OCI Console에서 직접 생성하고 정상 동작을 검증한다.
+
+```text
+OCI Console
+  ↓
+VCN / Subnet / Routing / Security
+  ↓
+A1 Compute + Block Volume + Object Storage
+  ↓
+Docker Compose
+  ↓
+FastAPI + PostgreSQL
+  ↓
+Monitoring / Alarm / Health Check 검증
+```
+
+첫 운영 배포가 검증된 뒤 동일한 인프라 요구사항을 Terraform으로 코드화한다.
+
+```text
+infra/terraform/oci
+  ↓
+terraform plan
+  ↓
+terraform apply
+  ↓
+OCI 인프라 재현
+```
+
+Terraform은 OCI 리소스의 재현성과 변경 관리를 담당하고,
+VM 내부 애플리케이션 실행은 계속 Docker Compose가 담당한다.
+
+향후 AWS 등 다른 클라우드로 이전할 때는 클라우드별 Terraform 구성을 별도 디렉터리로 두고,
+OCI 코드를 그대로 재사용하기보다 동일한 인프라 요구사항을 각 provider 리소스로 다시 표현한다.
+
 ## 11. 모니터링 구조
 
 ```text
@@ -352,4 +395,6 @@ Docker backend healthcheck도 이 endpoint를 사용한다.
 - 서비스: 오늘 신규 큐와 화면 노출 순서
 - PostgreSQL: 영속 데이터
 - Excel master: 실제 glossary canonical source
+- 학습 콘텐츠 의존성 검증: 후행 용어·미수록 전문어가 현재 카드의 이해 전제가 되지 않도록 검증
+- Terraform: 검증된 클라우드 인프라의 재현과 변경 관리
 - OCI Monitoring / Health Checks: 인프라 운영 관측과 외부 서비스 가용성 확인

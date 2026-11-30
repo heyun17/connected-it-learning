@@ -110,7 +110,10 @@
 - [x] Domain Tag 실제 화면 가독성·구분도 검증 (desktop/mobile 렌더링 확인 + 대비 자동 테스트)
 - [x] 최종 학습 범위 정책을 필수 / 전체 2단계로 확정
 - [x] 현재 실제 학습 데이터 기준본 v157 확인
-- [ ] 실제 학습 데이터 최종 정비 및 전체 구성 확정
+- [ ] 학습 콘텐츠 선행지식 의존성 전면 검증: 후행 `learning_order` 용어가 현재 설명의 전제가 되는 카드 수정
+- [ ] 용어집에 없는 전문어·약어·제품·서비스명이 설명의 전제가 되는 카드 수정
+- [ ] `자주 사용하는 곳` · `사용 예시`에서 미학습 기술명 나열을 제거하고 초보자가 이해 가능한 일반적 사용 맥락으로 수정
+- [ ] 위 의존성 검증을 통과한 뒤 실제 학습 데이터 최종 정비 및 전체 구성 확정
 - [x] 기존 필수 / 권장 / 전체 UI·API를 필수 / 전체 구조로 수정
 - [x] Excel master data의 `term_id`를 영구 PK로 사용하는 식별 정책 확정
 - [x] Excel / CSV → PostgreSQL dry-run 기본 동기화 CLI 구현
@@ -133,9 +136,13 @@
 - [ ] 실제 데이터 전환 후 `demo_seed.json` 및 애플리케이션 시작 시 자동 seed 로더 제거
 - [ ] 전체 로컬 학습 흐름 및 자동 회귀 테스트 최종 검증
 - [x] Cloud 환경 최종 확정 및 환경변수·PostgreSQL 영속성·백업 구성
+- [ ] OCI Console에서 VCN · Subnet · Routing · Security · A1 Compute · Block Volume 등 1차 운영 인프라 직접 구성
 - [ ] 실제 서비스 배포 및 배포 환경 핵심 학습 흐름 검증
 - [x] Prometheus · Grafana 기반 운영 모니터링 1차 구성 및 검증
 - [ ] 최종 운영 구조를 OCI Monitoring · Alarms/Notifications · OCI Health Checks로 전환
-- [ ] OCI 배포 환경에서 Monitoring metric · Alarm/Notification · 외부 Health Check 실제 동작 검증
+- [ ] OCI 배포 환경에서 DB 영속성 · 백업/복구 · Monitoring metric · Alarm/Notification · 외부 Health Check 실제 동작 검증
+- [ ] 검증 완료된 OCI 인프라를 `infra/terraform/oci` 기준 Terraform으로 IaC화
+- [ ] Terraform state/secret Git 제외 설정 및 `terraform.tfvars.example` 구성
+- [ ] `terraform plan` / `terraform apply` 기준 OCI 인프라 재현 가능성 검증
 - [x] 기능명세서 · Architecture · Troubleshooting · 운영/배포 방법 정리
 - [ ] Screenshot · README 보강 및 배포 후 오류 수정·최종 전체 기능 점검

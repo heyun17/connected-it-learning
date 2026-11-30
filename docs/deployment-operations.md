@@ -13,6 +13,9 @@ Ubuntu
 Docker Compose
 ```
 
+첫 운영 인프라는 OCI Console에서 직접 생성하고 서비스·스토리지·모니터링이 정상 동작하는지 검증한다.
+검증 후 동일한 OCI 인프라를 Terraform으로 코드화해 재현 가능한 상태를 만든다.
+
 운영 구성은 `docker-compose.prod.yml`을 기준으로 한다.
 
 ## 2. 환경별 Compose
@@ -212,7 +215,59 @@ OCI Health Checks는 VM 외부에서 실제 서비스 접근 가능 여부를 �
 
 Health Check가 실패하면 OCI network/security rule, 공개 서비스 port, FastAPI, PostgreSQL 순서로 원인을 분리한다.
 
-## 13. PostgreSQL 백업
+## 13. Terraform IaC 재현
+
+Terraform 작업은 첫 OCI 운영 배포와 운영 검증이 끝난 뒤 수행한다.
+
+기본 순서:
+
+```text
+1. OCI Console에서 실제 인프라 구성
+2. Docker Compose 서비스 배포
+3. DB 영속성 및 backup/restore 검증
+4. OCI Monitoring / Alarm / Health Checks 검증
+5. 검증된 구성을 Terraform으로 코드화
+6. terraform plan 확인
+7. 안전한 검증 환경에서 terraform apply 기준 재현 가능성 확인
+```
+
+기본 디렉터리:
+
+```text
+infra/
+└─ terraform/
+   └─ oci/
+```
+
+Terraform 대상은 실제 배포에서 사용한 OCI 리소스를 기준으로 한다.
+
+- VCN / Subnet
+- Internet Gateway / Route
+- Security List 또는 NSG
+- A1 Compute
+- Block Volume 및 attachment
+- Object Storage
+- OCI Monitoring / Alarm / Notification
+- OCI Health Checks
+
+애플리케이션 실행 자체는 Terraform으로 옮기지 않고,
+생성된 VM에서 기존 `docker-compose.prod.yml`을 사용한다.
+
+Terraform state와 실제 secret 값은 Git에 커밋하지 않는다.
+
+```text
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+```
+
+공유가 필요한 입력 예시는 `terraform.tfvars.example`로 관리한다.
+
+OCI에서 AWS 등으로 이전할 경우 OCI용 `.tf` 리소스를 그대로 재사용한다고 가정하지 않는다.
+`infra/terraform/aws`를 별도로 두고, OCI IaC에 기록된 네트워크·Compute·Storage·Monitoring 요구사항을 AWS 리소스로 대응시킨다.
+
+## 14. PostgreSQL 백업
 
 수동 실행:
 
@@ -241,7 +296,7 @@ Health Check가 실패하면 OCI network/security rule, 공개 서비스 port, F
 
 자동 주기 실행은 host의 cron/systemd timer 등 운영 환경에서 별도로 등록한다. 현재 repository에는 scheduler 자체는 포함하지 않는다.
 
-## 14. PostgreSQL 복구
+## 15. PostgreSQL 복구
 
 ```bash
 ./scripts/restore_postgres.sh /path/to/connected_it_learning_YYYYMMDDTHHMMSSZ.dump
@@ -261,7 +316,7 @@ Health Check가 실패하면 OCI network/security rule, 공개 서비스 port, F
 
 복구는 기존 운영 DB를 교체하므로 실행 전 대상 dump와 환경을 확인해야 한다.
 
-## 15. 애플리케이션 업데이트
+## 16. 애플리케이션 업데이트
 
 코드 갱신 후:
 
@@ -280,7 +335,7 @@ curl -fsS http://127.0.0.1:${APP_PORT:-8000}/health
 
 변경 전 DB 백업이 필요한 배포라면 먼저 `backup_postgres.sh`를 실행한다.
 
-## 16. 로그 확인
+## 17. 로그 확인
 
 전체:
 
@@ -300,7 +355,7 @@ Database:
 docker compose --env-file .env.production -f docker-compose.prod.yml logs -f database
 ```
 
-## 17. 실제 학습 데이터 적용
+## 18. 실제 학습 데이터 적용
 
 최종 Excel 데이터 준비 후 먼저 dry-run한다.
 
@@ -317,7 +372,7 @@ python -m server.db.content_sync /path/to/master.xlsx --apply
 
 실제 데이터 전환이 완료되면 개발용 `demo_seed.json`과 애플리케이션 시작 시 자동 seed 로더를 제거한다.
 
-## 18. 관계 데이터 작업
+## 19. 관계 데이터 작업
 
 후보 생성:
 
@@ -336,7 +391,7 @@ python scripts/validate_relation_results.py /path/to/relations.json \
 
 두 명령 모두 현재 설계상 DB 관계를 직접 쓰지 않는다.
 
-## 19. 종료
+## 20. 종료
 
 ```bash
 docker compose --env-file .env.production -f docker-compose.prod.yml down
