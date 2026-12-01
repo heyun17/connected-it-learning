@@ -1,11 +1,53 @@
+# Secrets
+*.env
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.pem
+*.pfx
+*.p12
+credentials.json
+secrets.json
+service-account.json
+
+# Python
 __pycache__/
 *.py[cod]
 .venv/
-.env
+venv/
 .pytest_cache/
+
+# Node.js
+node_modules/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+terraform.tfstate.d/
+*.tfplan
+tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.log
+
+# Connected IT Learning
 backend/server/static/fonts/*.woff2
 backend/data/generated/
-.env.production
 backups/
 *.dump
 *.dump.sha256
