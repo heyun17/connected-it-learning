@@ -12,7 +12,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from server.core.config import SESSION_SECRET
 from server.db.database import SessionLocal
 from server.db.init_db import create_schema
-from server.db.loader import load_seed_data, normalize_legacy_scope_values
+from server.db.loader import normalize_legacy_scope_values
 from server.monitoring import PrometheusMiddleware, metrics_response
 from server.routes.api import router as api_router
 from server.routes.pages import router as pages_router
@@ -25,7 +25,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     create_schema()
     with SessionLocal() as db:
         normalize_legacy_scope_values(db)
-        load_seed_data(db)
     yield
 
 
