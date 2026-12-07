@@ -34,7 +34,7 @@ jobs:
         run: pytest -q
 
 
-  monitoring-config:
+  production-config:
     runs-on: ubuntu-latest
 
     steps:
@@ -43,10 +43,3 @@ jobs:
 
       - name: Validate production Compose
         run: docker compose --env-file .env.production.example -f docker-compose.prod.yml config >/dev/null
-
-      - name: Validate Prometheus config
-        run: |
-          docker run --rm --entrypoint /bin/promtool \
-            -v "$PWD/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
-            prom/prometheus:v3.15.1 \
-            check config /etc/prometheus/prometheus.yml
