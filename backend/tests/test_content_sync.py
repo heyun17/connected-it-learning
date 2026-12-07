@@ -54,7 +54,7 @@ def test_xlsx_master_reader_uses_fixed_term_id_and_row_order(tmp_path: Path) -> 
         "term_id",
         "용어",
         "분류",
-        "상세분류",
+        "상세 분류",
         "사전적 의미",
         "용어 읽기 보정",
         "풀네임",
@@ -110,7 +110,7 @@ def test_xlsx_master_reader_uses_fixed_term_id_and_row_order(tmp_path: Path) -> 
     assert [item.term_id for item in terms] == [101, 205]
     assert [item.learning_order for item in terms] == [1, 2]
     assert terms[0].domain_tags == ("Cloud Native", "Software Development")
-    assert set(ignored) == {"상세분류", "용어 읽기 보정", "풀네임 읽기 보정"}
+    assert set(ignored) == {"상세 분류", "용어 읽기 보정", "풀네임 읽기 보정"}
 
 
 def test_sync_preserves_progress_review_log_and_fsrs_state(db: Session) -> None:
@@ -252,3 +252,44 @@ def test_missing_term_is_never_deleted(db: Session) -> None:
     report = apply_master_sync(db, [])
     assert [item.term_id for item in report.missing] == [77]
     assert db.get(Glossary, 77) is not None
+
+
+
+def test_case_distinct_term_names_are_allowed(db: Session) -> None:
+    source = [
+        _source_term(term_id=1, term="IP", learning_order=1),
+        _source_term(term_id=2, term="ip", learning_order=2),
+        _source_term(term_id=3, term="PATCH", learning_order=3),
+        _source_term(term_id=4, term="Patch", learning_order=4),
+        _source_term(term_id=5, term="lambda", learning_order=5),
+        _source_term(term_id=6, term="Lambda", learning_order=6),
+        _source_term(term_id=7, term="React", learning_order=7),
+        _source_term(term_id=8, term="ReAct", learning_order=8),
+    ]
+
+    report = build_sync_report(db, source)
+
+    assert [item.term for item in report.new] == [
+        "IP",
+        "ip",
+        "PATCH",
+        "Patch",
+        "lambda",
+        "Lambda",
+        "React",
+        "ReAct",
+    ]
+
+
+def test_exact_duplicate_term_name_is_still_rejected(db: Session) -> None:
+    source = [
+        _source_term(term_id=1, term="Docker", learning_order=1),
+        _source_term(term_id=2, term="Docker", learning_order=2),
+    ]
+
+    try:
+        build_sync_report(db, source)
+    except ValueError as exc:
+        assert "Duplicate term name in source" in str(exc)
+    else:
+        raise AssertionError("Expected duplicate term name error")

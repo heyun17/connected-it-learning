@@ -34,6 +34,7 @@ HEADER_ALIASES = {
 
 KNOWN_SOURCE_ONLY_HEADERS = {
     "상세분류",
+    "상세 분류",
     "용어 읽기 보정",
     "풀네임 읽기 보정",
 }
@@ -226,10 +227,9 @@ def _validate_source_terms(terms: list[SourceTerm]) -> None:
             raise ValueError(f"Duplicate term_id in source: {item.term_id}")
         term_ids.add(item.term_id)
 
-        normalized_term = item.term.casefold()
-        if normalized_term in term_names:
+        if item.term in term_names:
             raise ValueError(f"Duplicate term name in source: {item.term}")
-        term_names.add(normalized_term)
+        term_names.add(item.term)
 
         for tag_name in item.domain_tags:
             previous = tag_kinds.setdefault(tag_name, "domain")
@@ -387,14 +387,14 @@ def build_sync_report(
 
     existing = list(db.scalars(_glossary_query()).unique().all())
     by_id = {item.term_id: item for item in existing}
-    term_owner = {item.term.casefold(): item.term_id for item in existing}
+    term_owner = {item.term: item.term_id for item in existing}
 
     new: list[SyncItem] = []
     updated: list[SyncItem] = []
     unchanged: list[SyncItem] = []
 
     for item in source:
-        owner_id = term_owner.get(item.term.casefold())
+        owner_id = term_owner.get(item.term)
         if owner_id is not None and owner_id != item.term_id:
             raise ValueError(
                 f"Stable ID conflict: term '{item.term}' already belongs to "
@@ -414,7 +414,7 @@ def build_sync_report(
             if current_state[field_name] != desired_state[field_name]
         )
 
-        target_owner = term_owner.get(item.term.casefold())
+        target_owner = term_owner.get(item.term)
         if target_owner is not None and target_owner != current.term_id:
             raise ValueError(
                 f"Cannot rename term_id={item.term_id} to '{item.term}': "
