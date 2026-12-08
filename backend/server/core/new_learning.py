@@ -66,20 +66,20 @@ def relation_learning_order(db: Session, learning_scope: int) -> list[int]:
     if learning_scope not in (1, 2):
         return []
 
-    terms = list(
+    glossary_items = list(
         db.scalars(
             select(Glossary)
             .where(Glossary.priority_level <= learning_scope)
             .order_by(Glossary.learning_order, Glossary.term_id)
         ).all()
     )
-    if not terms:
+    if not glossary_items:
         return []
 
-    term_ids = {item.term_id for item in terms}
+    term_ids = {item.term_id for item in glossary_items}
     order_key = {
         item.term_id: (item.learning_order, item.term_id)
-        for item in terms
+        for item in glossary_items
     }
 
     regular_neighbors: dict[int, set[int]] = defaultdict(set)
@@ -136,7 +136,7 @@ def relation_learning_order(db: Session, learning_scope: int) -> list[int]:
 
         visiting.discard(term_id)
 
-    for item in terms:
+    for item in glossary_items:
         visit(item.term_id)
 
     return result

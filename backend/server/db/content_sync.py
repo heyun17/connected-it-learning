@@ -217,12 +217,12 @@ def _source_term_from_values(
     )
 
 
-def _validate_source_terms(terms: list[SourceTerm]) -> None:
+def _validate_source_glossary(glossary_items: list[SourceTerm]) -> None:
     term_ids: set[int] = set()
     term_names: set[str] = set()
     tag_kinds: dict[str, str] = {}
 
-    for item in terms:
+    for item in glossary_items:
         if item.term_id in term_ids:
             raise ValueError(f"Duplicate term_id in source: {item.term_id}")
         term_ids.add(item.term_id)
@@ -255,7 +255,7 @@ def _rows_from_xlsx(
             raise ValueError("The workbook is empty.")
 
         mapping, ignored = _canonical_headers(headers)
-        terms: list[SourceTerm] = []
+        glossary_items: list[SourceTerm] = []
         learning_order = 0
 
         for row_number, row in enumerate(rows, start=2):
@@ -267,7 +267,7 @@ def _rows_from_xlsx(
                 for index, canonical in mapping.items()
             }
             learning_order += 1
-            terms.append(
+            glossary_items.append(
                 _source_term_from_values(
                     values,
                     row_number=row_number,
@@ -277,8 +277,8 @@ def _rows_from_xlsx(
     finally:
         workbook.close()
 
-    _validate_source_terms(terms)
-    return terms, ignored
+    _validate_source_glossary(glossary_items)
+    return glossary_items, ignored
 
 
 def _rows_from_csv(path: Path) -> tuple[list[SourceTerm], tuple[str, ...]]:
@@ -289,7 +289,7 @@ def _rows_from_csv(path: Path) -> tuple[list[SourceTerm], tuple[str, ...]]:
             raise ValueError("The CSV file is empty.")
 
         mapping, ignored = _canonical_headers(headers)
-        terms: list[SourceTerm] = []
+        glossary_items: list[SourceTerm] = []
         learning_order = 0
 
         for row_number, row in enumerate(reader, start=2):
@@ -301,7 +301,7 @@ def _rows_from_csv(path: Path) -> tuple[list[SourceTerm], tuple[str, ...]]:
                 for index, canonical in mapping.items()
             }
             learning_order += 1
-            terms.append(
+            glossary_items.append(
                 _source_term_from_values(
                     values,
                     row_number=row_number,
@@ -309,8 +309,8 @@ def _rows_from_csv(path: Path) -> tuple[list[SourceTerm], tuple[str, ...]]:
                 )
             )
 
-    _validate_source_terms(terms)
-    return terms, ignored
+    _validate_source_glossary(glossary_items)
+    return glossary_items, ignored
 
 
 def read_master_data(
@@ -378,12 +378,12 @@ def _database_state(item: Glossary) -> dict[str, object]:
 
 def build_sync_report(
     db: Session,
-    source_terms: Iterable[SourceTerm],
+    source_glossary: Iterable[SourceTerm],
     *,
     ignored_source_columns: Iterable[str] = (),
 ) -> SyncReport:
-    source = list(source_terms)
-    _validate_source_terms(source)
+    source = list(source_glossary)
+    _validate_source_glossary(source)
 
     existing = list(db.scalars(_glossary_query()).unique().all())
     by_id = {item.term_id: item for item in existing}

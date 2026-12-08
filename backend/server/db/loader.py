@@ -54,7 +54,7 @@ class SeedRelation(BaseModel):
 class SeedPayload(BaseModel):
     categories: list[str]
     tags: list[SeedTag]
-    terms: list[SeedTerm]
+    glossary: list[SeedTerm]
     relation_types: list[SeedRelationType]
     relations: list[SeedRelation]
 
@@ -71,11 +71,11 @@ class SeedPayload(BaseModel):
         if len(set(relation_type_names)) != len(relation_type_names):
             raise ValueError("Duplicate relation type names are not allowed.")
 
-        term_names = [item.term for item in self.terms]
+        term_names = [item.term for item in self.glossary]
         if len(set(term_names)) != len(term_names):
             raise ValueError("Duplicate term names are not allowed.")
 
-        learning_orders = [item.learning_order for item in self.terms]
+        learning_orders = [item.learning_order for item in self.glossary]
         if len(set(learning_orders)) != len(learning_orders):
             raise ValueError("learning_order values must be unique.")
 
@@ -84,7 +84,7 @@ class SeedPayload(BaseModel):
         term_set = set(term_names)
         relation_type_set = set(relation_type_names)
 
-        for term in self.terms:
+        for term in self.glossary:
             if term.category not in category_set:
                 raise ValueError(f"Unknown category for term {term.term}: {term.category}")
             unknown_tags = set(term.tags) - tag_set
@@ -167,8 +167,8 @@ def load_seed_data(db: Session, path: str | Path | None = None) -> int:
         db.add_all(relation_types.values())
         db.flush()
 
-        terms: dict[str, Glossary] = {}
-        for item in sorted(payload.terms, key=lambda value: value.learning_order):
+        glossary_by_name: dict[str, Glossary] = {}
+        for item in sorted(payload.glossary, key=lambda value: value.learning_order):
             row = Glossary(
                 term=item.term,
                 category=categories[item.category],
@@ -185,14 +185,14 @@ def load_seed_data(db: Session, path: str | Path | None = None) -> int:
                 learning_order=item.learning_order,
                 tags=[tags[name] for name in item.tags],
             )
-            terms[item.term] = row
+            glossary_by_name[item.term] = row
             db.add(row)
         db.flush()
 
         seen_links: set[tuple[int, int, int]] = set()
         for item in payload.relations:
-            source = terms[item.source]
-            target = terms[item.target]
+            source = glossary_by_name[item.source]
+            target = glossary_by_name[item.target]
             relation_type = relation_types[item.relation_type]
 
             source_id = source.term_id
@@ -218,7 +218,7 @@ def load_seed_data(db: Session, path: str | Path | None = None) -> int:
             )
 
         db.commit()
-        return len(terms)
+        return len(glossary_by_name)
     except Exception:
         db.rollback()
         raise

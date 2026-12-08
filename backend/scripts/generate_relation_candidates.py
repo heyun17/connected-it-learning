@@ -210,7 +210,7 @@ def main() -> int:
     )
 
     print("Hybrid relation candidate generation")
-    print(f"terms:                 {len(documents)}")
+    print(f"glossary items:        {len(documents)}")
     print(f"embedding model:       {DEFAULT_MODEL}")
     print(f"embedding dimension:   {args.embedding_dimension}")
     print(f"embedding cache hits:  {embedding_result.cache_hits}")

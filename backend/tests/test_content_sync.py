@@ -105,11 +105,11 @@ def test_xlsx_master_reader_uses_fixed_term_id_and_row_order(tmp_path: Path) -> 
     path = tmp_path / "master.xlsx"
     workbook.save(path)
 
-    terms, ignored = read_master_data(path)
+    glossary_items, ignored = read_master_data(path)
 
-    assert [item.term_id for item in terms] == [101, 205]
-    assert [item.learning_order for item in terms] == [1, 2]
-    assert terms[0].domain_tags == ("Cloud Native", "Software Development")
+    assert [item.term_id for item in glossary_items] == [101, 205]
+    assert [item.learning_order for item in glossary_items] == [1, 2]
+    assert glossary_items[0].domain_tags == ("Cloud Native", "Software Development")
     assert set(ignored) == {"상세 분류", "용어 읽기 보정", "풀네임 읽기 보정"}
 
 

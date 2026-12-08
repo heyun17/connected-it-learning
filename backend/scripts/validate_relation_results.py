@@ -100,7 +100,7 @@ def main() -> int:
         )
 
     print("Relation judgment validation")
-    print(f"terms:       {report.term_count}")
+    print(f"glossary:    {report.term_count}")
     print(f"relations:   {report.relation_count}")
     print(f"errors:      {len(report.errors)}")
     print(f"warnings:    {len(report.warnings)}")

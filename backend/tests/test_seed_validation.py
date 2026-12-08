@@ -25,7 +25,7 @@ def base_seed() -> dict:
 
 def test_original_sample_is_valid_and_has_five_cards() -> None:
     payload = read_seed_file()
-    assert len(payload.terms) == 5
+    assert len(payload.glossary) == 5
     assert len(payload.relations) == 5
 
 
@@ -34,17 +34,17 @@ def test_original_sample_is_valid_and_has_five_cards() -> None:
     [
         (lambda doc: doc["categories"].append(doc["categories"][0]), "Duplicate category"),
         (lambda doc: doc["tags"].append(doc["tags"][0]), "Duplicate tag"),
-        (lambda doc: doc["terms"].append(doc["terms"][0]), "Duplicate term"),
-        (lambda doc: doc["terms"][1].update(learning_order=doc["terms"][0]["learning_order"]), "learning_order"),
-        (lambda doc: doc["terms"][0].update(category="MISSING_CATEGORY"), "Unknown category"),
-        (lambda doc: doc["terms"][0].update(tags=["MISSING_TAG"]), "Unknown tags"),
+        (lambda doc: doc["glossary"].append(doc["glossary"][0]), "Duplicate term"),
+        (lambda doc: doc["glossary"][1].update(learning_order=doc["glossary"][0]["learning_order"]), "learning_order"),
+        (lambda doc: doc["glossary"][0].update(category="MISSING_CATEGORY"), "Unknown category"),
+        (lambda doc: doc["glossary"][0].update(tags=["MISSING_TAG"]), "Unknown tags"),
         (lambda doc: doc["relations"][0].update(target=doc["relations"][0]["source"]), "Self relation"),
         (lambda doc: doc["relations"][0].update(source="MISSING_CARD"), "Unknown term"),
         (lambda doc: doc["relations"][0].update(relation_type="MISSING_RELATION"), "Unknown relation type"),
         (lambda doc: doc["relations"][0].update(strength="최강"), "Unknown relation strength"),
-        (lambda doc: doc["terms"][0].update(priority_level=0), "priority_level"),
-        (lambda doc: doc["terms"][0].update(priority_level=3), "priority_level"),
-        (lambda doc: doc["terms"][0].update(learning_order=0), "learning_order"),
+        (lambda doc: doc["glossary"][0].update(priority_level=0), "priority_level"),
+        (lambda doc: doc["glossary"][0].update(priority_level=3), "priority_level"),
+        (lambda doc: doc["glossary"][0].update(learning_order=0), "learning_order"),
     ],
 )
 def test_seed_rejects_invalid_content(change, message: str) -> None:
