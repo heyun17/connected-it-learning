@@ -1,0 +1,347 @@
+Source: Sol Medium captured shell output, 2026-12-09 02:18 UTC.
+Publication edits: workspace path, filesystem ID and boot fingerprint redacted.
+
+$ ls -la /absolute/path/to/embedding_audit
+total 11028
+drwxr-xr-x 4 agent agent   12288 Dec  9 02:13 .
+drwxr-xr-x 9 agent agent    4096 Dec  9 02:06 ..
+drwxr-xr-x 2 agent agent    4096 Dec  8 08:53 __pycache__
+-rw-r--r-- 1 agent agent    7060 Dec  8 06:51 benchmark_e5.py
+-rw-r--r-- 1 agent agent    5519 Dec  8 07:59 benchmark_gemini.py
+-rw-r--r-- 1 agent agent    5331 Dec  8 08:19 benchmark_openai.py
+-rw-r--r-- 1 agent agent    5788 Dec  8 05:29 build_evaluation.py
+-rw-r--r-- 1 agent agent    8221 Dec  8 08:33 build_pilot_result.py
+-rw-r--r-- 1 agent agent    4749 Dec  8 10:54 build_v239_review_progress.py
+-rw-r--r-- 1 agent agent    2386 Dec  8 08:22 generate_v239_candidates.py
+drwxr-xr-x 2 agent agent    4096 Dec  8 10:35 parallel
+-rw-r--r-- 1 agent agent       3 Dec  8 08:53 pilot_remaining_check.json
+-rw-r--r-- 1 agent agent   11366 Dec  8 08:33 pilot_repo_validation.py
+-rw-r--r-- 1 agent agent   17219 Dec  8 08:34 relation_pilot_30_judged.json
+-rw-r--r-- 1 agent agent   12321 Dec  8 05:29 retrieval.py
+-rw-r--r-- 1 agent agent    5239 Dec  8 08:53 review_v239_pairs.py
+-rw-r--r-- 1 agent agent   21935 Dec  8 09:02 v239_judge_002_161.tsv
+-rw-r--r-- 1 agent agent    9887 Dec  8 09:04 v239_judge_162_226.tsv
+-rw-r--r-- 1 agent agent   14795 Dec  8 09:23 v239_judge_227_326.tsv
+-rw-r--r-- 1 agent agent   10971 Dec  8 09:24 v239_judge_327_401.tsv
+-rw-r--r-- 1 agent agent   15900 Dec  8 10:38 v239_judge_parallel_1_1026-1130.tsv
+-rw-r--r-- 1 agent agent   15156 Dec  8 10:40 v239_judge_parallel_1_1131-1230.tsv
+-rw-r--r-- 1 agent agent   15615 Dec  8 10:41 v239_judge_parallel_1_1231-1330.tsv
+-rw-r--r-- 1 agent agent   14999 Dec  8 10:43 v239_judge_parallel_1_1331-1430.tsv
+-rw-r--r-- 1 agent agent   15281 Dec  8 10:44 v239_judge_parallel_1_1431-1530.tsv
+-rw-r--r-- 1 agent agent   15438 Dec  8 10:46 v239_judge_parallel_1_1531-1630.tsv
+-rw-r--r-- 1 agent agent   15466 Dec  8 10:47 v239_judge_parallel_1_1631-1730.tsv
+-rw-r--r-- 1 agent agent   15118 Dec  8 10:49 v239_judge_parallel_1_1731-1830.tsv
+-rw-r--r-- 1 agent agent   15377 Dec  8 10:50 v239_judge_parallel_1_1831-1930.tsv
+-rw-r--r-- 1 agent agent   14656 Dec  8 10:52 v239_judge_parallel_1_1931-2030.tsv
+-rw-r--r-- 1 agent agent   14901 Dec  8 10:55 v239_judge_parallel_1_2031-2130.tsv
+-rw-r--r-- 1 agent agent   15527 Dec  8 10:55 v239_judge_parallel_1_2131-2230.tsv
+-rw-r--r-- 1 agent agent   15802 Dec  8 10:56 v239_judge_parallel_1_2231-2330.tsv
+-rw-r--r-- 1 agent agent     297 Dec  8 10:56 v239_judge_parallel_1_2331-2332.tsv
+-rw-r--r-- 1 agent agent   11860 Dec  9 02:13 v239_judge_parallel_1_2333-2412.tsv
+-rw-r--r-- 1 agent agent   10655 Dec  8 09:44 v239_judge_parallel_1_402-476.tsv
+-rw-r--r-- 1 agent agent   12038 Dec  8 09:46 v239_judge_parallel_1_477-557.tsv
+-rw-r--r-- 1 agent agent   11829 Dec  8 09:47 v239_judge_parallel_1_558-639.tsv
+-rw-r--r-- 1 agent agent   11916 Dec  8 09:48 v239_judge_parallel_1_640-725.tsv
+-rw-r--r-- 1 agent agent   13377 Dec  8 09:49 v239_judge_parallel_1_726-815.tsv
+-rw-r--r-- 1 agent agent   15168 Dec  8 09:51 v239_judge_parallel_1_816-925.tsv
+-rw-r--r-- 1 agent agent   13841 Dec  8 10:41 v239_judge_parallel_1_926-1025.tsv
+-rw-r--r-- 1 agent agent   19477 Dec  8 09:45 v239_judge_parallel_2_2613-2762.tsv
+-rw-r--r-- 1 agent agent   17052 Dec  8 09:48 v239_judge_parallel_2_2763-2913.tsv
+-rw-r--r-- 1 agent agent   12283 Dec  8 09:49 v239_judge_parallel_2_2914-3014.tsv
+-rw-r--r-- 1 agent agent   12323 Dec  8 09:50 v239_judge_parallel_2_3015-3114.tsv
+-rw-r--r-- 1 agent agent   12365 Dec  8 09:51 v239_judge_parallel_2_3115-3214.tsv
+-rw-r--r-- 1 agent agent   11011 Dec  8 10:36 v239_judge_parallel_2_3215-3314.tsv
+-rw-r--r-- 1 agent agent   13617 Dec  8 10:38 v239_judge_parallel_2_3315-3434.tsv
+-rw-r--r-- 1 agent agent   13308 Dec  8 10:39 v239_judge_parallel_2_3435-3554.tsv
+-rw-r--r-- 1 agent agent   13643 Dec  8 10:40 v239_judge_parallel_2_3555-3674.tsv
+-rw-r--r-- 1 agent agent   13924 Dec  8 10:41 v239_judge_parallel_2_3675-3794.tsv
+-rw-r--r-- 1 agent agent   14334 Dec  8 10:43 v239_judge_parallel_2_3795-3914.tsv
+-rw-r--r-- 1 agent agent   14146 Dec  8 10:44 v239_judge_parallel_2_3915-4034.tsv
+-rw-r--r-- 1 agent agent   14210 Dec  8 10:45 v239_judge_parallel_2_4035-4154.tsv
+-rw-r--r-- 1 agent agent   14519 Dec  8 10:46 v239_judge_parallel_2_4155-4274.tsv
+-rw-r--r-- 1 agent agent   14598 Dec  8 10:48 v239_judge_parallel_2_4275-4394.tsv
+-rw-r--r-- 1 agent agent   14906 Dec  8 10:49 v239_judge_parallel_2_4395-4514.tsv
+-rw-r--r-- 1 agent agent   13371 Dec  8 10:50 v239_judge_parallel_2_4515-4623.tsv
+-rw-r--r-- 1 agent agent    6976 Dec  8 09:44 v239_judge_parallel_3_4825-4876.tsv
+-rw-r--r-- 1 agent agent   13208 Dec  8 09:46 v239_judge_parallel_3_4877-4976.tsv
+-rw-r--r-- 1 agent agent   13139 Dec  8 09:47 v239_judge_parallel_3_4977-5076.tsv
+-rw-r--r-- 1 agent agent   13386 Dec  8 09:48 v239_judge_parallel_3_5077-5176.tsv
+-rw-r--r-- 1 agent agent   12926 Dec  8 09:51 v239_judge_parallel_3_5177-5277.tsv
+-rw-r--r-- 1 agent agent   10836 Dec  8 10:55 v239_judge_parallel_3_5278-5377.tsv
+-rw-r--r-- 1 agent agent   11860 Dec  8 10:55 v239_judge_parallel_3_5378-5477.tsv
+-rw-r--r-- 1 agent agent   12919 Dec  8 10:55 v239_judge_parallel_3_5478-5577.tsv
+-rw-r--r-- 1 agent agent   12489 Dec  8 10:42 v239_judge_parallel_3_5578-5677.tsv
+-rw-r--r-- 1 agent agent   11765 Dec  8 10:43 v239_judge_parallel_3_5678-5777.tsv
+-rw-r--r-- 1 agent agent   12174 Dec  8 10:55 v239_judge_parallel_3_5778-5877.tsv
+-rw-r--r-- 1 agent agent   12128 Dec  8 10:55 v239_judge_parallel_3_5878-5977.tsv
+-rw-r--r-- 1 agent agent   12481 Dec  8 10:55 v239_judge_parallel_3_5978-6077.tsv
+-rw-r--r-- 1 agent agent   12787 Dec  8 10:55 v239_judge_parallel_3_6078-6177.tsv
+-rw-r--r-- 1 agent agent   12837 Dec  8 10:55 v239_judge_parallel_3_6178-6277.tsv
+-rw-r--r-- 1 agent agent   12998 Dec  8 10:51 v239_judge_parallel_3_6278-6377.tsv
+-rw-r--r-- 1 agent agent   12811 Dec  8 10:55 v239_judge_parallel_3_6378-6477.tsv
+-rw-r--r-- 1 agent agent   12523 Dec  8 10:55 v239_judge_parallel_3_6478-6577.tsv
+-rw-r--r-- 1 agent agent    7211 Dec  8 10:55 v239_judge_parallel_3_6578-6633.tsv
+-rw-r--r-- 1 agent agent    9131 Dec  8 09:45 v239_judge_parallel_4_7034-7109.tsv
+-rw-r--r-- 1 agent agent   12531 Dec  8 09:46 v239_judge_parallel_4_7110-7209.tsv
+-rw-r--r-- 1 agent agent   13097 Dec  8 09:47 v239_judge_parallel_4_7210-7309.tsv
+-rw-r--r-- 1 agent agent   13238 Dec  8 09:49 v239_judge_parallel_4_7310-7409.tsv
+-rw-r--r-- 1 agent agent   13221 Dec  8 09:50 v239_judge_parallel_4_7410-7509.tsv
+-rw-r--r-- 1 agent agent   12807 Dec  8 10:54 v239_judge_parallel_4_7510-7609.tsv
+-rw-r--r-- 1 agent agent   14017 Dec  8 10:38 v239_judge_parallel_4_7610-7709.tsv
+-rw-r--r-- 1 agent agent   14031 Dec  8 10:45 v239_judge_parallel_4_7710-7809.tsv
+-rw-r--r-- 1 agent agent   14758 Dec  8 10:54 v239_judge_parallel_4_7810-7909.tsv
+-rw-r--r-- 1 agent agent   13642 Dec  8 10:54 v239_judge_parallel_4_7910-8009.tsv
+-rw-r--r-- 1 agent agent   14098 Dec  8 10:54 v239_judge_parallel_4_8010-8109.tsv
+-rw-r--r-- 1 agent agent   13944 Dec  8 10:44 v239_judge_parallel_4_8110-8209.tsv
+-rw-r--r-- 1 agent agent   13778 Dec  8 10:54 v239_judge_parallel_4_8210-8309.tsv
+-rw-r--r-- 1 agent agent   13973 Dec  8 10:54 v239_judge_parallel_4_8310-8409.tsv
+-rw-r--r-- 1 agent agent   13835 Dec  8 10:47 v239_judge_parallel_4_8410-8509.tsv
+-rw-r--r-- 1 agent agent   13986 Dec  8 10:54 v239_judge_parallel_4_8510-8609.tsv
+-rw-r--r-- 1 agent agent   14179 Dec  8 10:54 v239_judge_parallel_4_8610-8709.tsv
+-rw-r--r-- 1 agent agent   14161 Dec  8 10:54 v239_judge_parallel_4_8710-8809.tsv
+-rw-r--r-- 1 agent agent   13945 Dec  8 10:54 v239_judge_parallel_4_8810-8909.tsv
+-rw-r--r-- 1 agent agent   11475 Dec  8 10:54 v239_judge_parallel_4_8910-8989.tsv
+-rw-r--r-- 1 agent agent    7651 Dec  8 10:54 v239_judge_parallel_4_8990-9040.tsv
+-rw-r--r-- 1 agent agent   15956 Dec  8 10:42 v239_judge_parallel_5_10056-10175.tsv
+-rw-r--r-- 1 agent agent   16773 Dec  8 10:43 v239_judge_parallel_5_10176-10295.tsv
+-rw-r--r-- 1 agent agent   16857 Dec  8 10:45 v239_judge_parallel_5_10296-10415.tsv
+-rw-r--r-- 1 agent agent   17348 Dec  8 10:47 v239_judge_parallel_5_10416-10535.tsv
+-rw-r--r-- 1 agent agent   17318 Dec  8 10:48 v239_judge_parallel_5_10536-10655.tsv
+-rw-r--r-- 1 agent agent   17501 Dec  8 10:50 v239_judge_parallel_5_10656-10775.tsv
+-rw-r--r-- 1 agent agent   17167 Dec  8 10:52 v239_judge_parallel_5_10776-10895.tsv
+-rw-r--r-- 1 agent agent   15212 Dec  8 10:53 v239_judge_parallel_5_10896-10995.tsv
+-rw-r--r-- 1 agent agent    8255 Dec  8 10:54 v239_judge_parallel_5_10996-11050.tsv
+-rw-r--r-- 1 agent agent    5558 Dec  8 09:45 v239_judge_parallel_5_9241-9290.tsv
+-rw-r--r-- 1 agent agent    8121 Dec  8 09:46 v239_judge_parallel_5_9291-9360.tsv
+-rw-r--r-- 1 agent agent    6600 Dec  8 09:46 v239_judge_parallel_5_9361-9415.tsv
+-rw-r--r-- 1 agent agent   11281 Dec  8 09:50 v239_judge_parallel_5_9416-9515.tsv
+-rw-r--r-- 1 agent agent   11911 Dec  8 09:50 v239_judge_parallel_5_9516-9615.tsv
+-rw-r--r-- 1 agent agent   12414 Dec  8 09:50 v239_judge_parallel_5_9616-9715.tsv
+-rw-r--r-- 1 agent agent   12096 Dec  8 10:37 v239_judge_parallel_5_9716-9815.tsv
+-rw-r--r-- 1 agent agent   15121 Dec  8 10:38 v239_judge_parallel_5_9816-9935.tsv
+-rw-r--r-- 1 agent agent   16183 Dec  8 10:50 v239_judge_parallel_5_9936-10055.tsv
+-rw-r--r-- 1 agent agent    6403 Dec  8 09:45 v239_judge_parallel_6_11453-11512.tsv
+-rw-r--r-- 1 agent agent    8041 Dec  8 09:46 v239_judge_parallel_6_11513-11582.tsv
+-rw-r--r-- 1 agent agent    9718 Dec  8 09:47 v239_judge_parallel_6_11583-11662.tsv
+-rw-r--r-- 1 agent agent   13814 Dec  8 09:48 v239_judge_parallel_6_11663-11784.tsv
+-rw-r--r-- 1 agent agent   17260 Dec  8 09:50 v239_judge_parallel_6_11785-11924.tsv
+-rw-r--r-- 1 agent agent   16560 Dec  8 09:51 v239_judge_parallel_6_11925-12064.tsv
+-rw-r--r-- 1 agent agent   11663 Dec  8 10:37 v239_judge_parallel_6_12065-12164.tsv
+-rw-r--r-- 1 agent agent   12425 Dec  8 10:38 v239_judge_parallel_6_12165-12264.tsv
+-rw-r--r-- 1 agent agent   12606 Dec  8 10:39 v239_judge_parallel_6_12265-12363.tsv
+-rw-r--r-- 1 agent agent   12767 Dec  8 10:40 v239_judge_parallel_6_12365-12464.tsv
+-rw-r--r-- 1 agent agent   12781 Dec  8 10:50 v239_judge_parallel_6_12465-12564.tsv
+-rw-r--r-- 1 agent agent   13105 Dec  8 10:42 v239_judge_parallel_6_12565-12664.tsv
+-rw-r--r-- 1 agent agent   13128 Dec  8 10:43 v239_judge_parallel_6_12665-12764.tsv
+-rw-r--r-- 1 agent agent   13718 Dec  8 10:44 v239_judge_parallel_6_12765-12864.tsv
+-rw-r--r-- 1 agent agent   13981 Dec  8 10:45 v239_judge_parallel_6_12865-12964.tsv
+-rw-r--r-- 1 agent agent   13822 Dec  8 10:46 v239_judge_parallel_6_12965-13064.tsv
+-rw-r--r-- 1 agent agent   13844 Dec  8 10:47 v239_judge_parallel_6_13065-13164.tsv
+-rw-r--r-- 1 agent agent   13743 Dec  8 10:50 v239_judge_parallel_6_13165-13264.tsv
+-rw-r--r-- 1 agent agent   14111 Dec  8 10:49 v239_judge_parallel_6_13265-13364.tsv
+-rw-r--r-- 1 agent agent   14004 Dec  8 10:50 v239_judge_parallel_6_13365-13462.tsv
+-rw-r--r-- 1 agent agent   13449 Dec  8 10:52 v239_judge_parallel_root_11051-11150.tsv
+-rw-r--r-- 1 agent agent   13544 Dec  8 10:53 v239_judge_parallel_root_11151-11250.tsv
+-rw-r--r-- 1 agent agent   12892 Dec  8 10:43 v239_judge_parallel_root_11251-11352.tsv
+-rw-r--r-- 1 agent agent   13311 Dec  8 10:44 v239_judge_parallel_root_11353-11452.tsv
+-rw-r--r-- 1 agent agent   12980 Dec  8 10:46 v239_judge_parallel_root_13463-13562.tsv
+-rw-r--r-- 1 agent agent   12875 Dec  8 10:47 v239_judge_parallel_root_13563-13662.tsv
+-rw-r--r-- 1 agent agent   13493 Dec  8 09:46 v239_judge_parallel_root_2413-2512.tsv
+-rw-r--r-- 1 agent agent   13105 Dec  8 09:49 v239_judge_parallel_root_2513-2612.tsv
+-rw-r--r-- 1 agent agent   13399 Dec  8 09:49 v239_judge_parallel_root_4624-4724.tsv
+-rw-r--r-- 1 agent agent   13175 Dec  8 09:51 v239_judge_parallel_root_4725-4824.tsv
+-rw-r--r-- 1 agent agent   12917 Dec  8 10:49 v239_judge_parallel_root_6634-6733.tsv
+-rw-r--r-- 1 agent agent   13542 Dec  8 10:50 v239_judge_parallel_root_6734-6833.tsv
+-rw-r--r-- 1 agent agent   12914 Dec  8 10:37 v239_judge_parallel_root_6834-6933.tsv
+-rw-r--r-- 1 agent agent   12810 Dec  8 10:38 v239_judge_parallel_root_6934-7033.tsv
+-rw-r--r-- 1 agent agent   13416 Dec  8 10:40 v239_judge_parallel_root_9041-9140.tsv
+-rw-r--r-- 1 agent agent   12701 Dec  8 10:42 v239_judge_parallel_root_9141-9240.tsv
+-rw-r--r-- 1 agent agent    5899 Dec  8 09:05 v239_judge_stratified_35.tsv
+-rw-r--r-- 1 agent agent   17121 Dec  8 06:41 v239_relation_eval_corrected.json
+-rw-r--r-- 1 agent agent   17118 Dec  8 05:30 v239_relation_eval_draft.json
+-rw-r--r-- 1 agent agent 8842837 Dec  9 02:13 v239_relation_review_progress.json
+-rw-r--r-- 1 agent agent  103877 Dec  8 09:23 v239_review_next.json
+
+$ find /absolute/path/to/embedding_audit -type f | sort
+/absolute/path/to/embedding_audit/__pycache__/benchmark_e5.cpython-312.pyc
+/absolute/path/to/embedding_audit/__pycache__/benchmark_gemini.cpython-312.pyc
+/absolute/path/to/embedding_audit/__pycache__/benchmark_openai.cpython-312.pyc
+/absolute/path/to/embedding_audit/__pycache__/generate_v239_candidates.cpython-312.pyc
+/absolute/path/to/embedding_audit/__pycache__/pilot_repo_validation.cpython-312.pyc
+/absolute/path/to/embedding_audit/__pycache__/retrieval.cpython-312.pyc
+/absolute/path/to/embedding_audit/__pycache__/review_v239_pairs.cpython-312.pyc
+/absolute/path/to/embedding_audit/benchmark_e5.py
+/absolute/path/to/embedding_audit/benchmark_gemini.py
+/absolute/path/to/embedding_audit/benchmark_openai.py
+/absolute/path/to/embedding_audit/build_evaluation.py
+/absolute/path/to/embedding_audit/build_pilot_result.py
+/absolute/path/to/embedding_audit/build_v239_review_progress.py
+/absolute/path/to/embedding_audit/generate_v239_candidates.py
+/absolute/path/to/embedding_audit/parallel/REVIEW_TASK.md
+/absolute/path/to/embedding_audit/parallel/glossary.json
+/absolute/path/to/embedding_audit/parallel/queue_1.tsv
+/absolute/path/to/embedding_audit/parallel/queue_2.tsv
+/absolute/path/to/embedding_audit/parallel/queue_3.tsv
+/absolute/path/to/embedding_audit/parallel/queue_4.tsv
+/absolute/path/to/embedding_audit/parallel/queue_5.tsv
+/absolute/path/to/embedding_audit/parallel/queue_6.tsv
+/absolute/path/to/embedding_audit/parallel/queue_root.tsv
+/absolute/path/to/embedding_audit/pilot_remaining_check.json
+/absolute/path/to/embedding_audit/pilot_repo_validation.py
+/absolute/path/to/embedding_audit/relation_pilot_30_judged.json
+/absolute/path/to/embedding_audit/retrieval.py
+/absolute/path/to/embedding_audit/review_v239_pairs.py
+/absolute/path/to/embedding_audit/v239_judge_002_161.tsv
+/absolute/path/to/embedding_audit/v239_judge_162_226.tsv
+/absolute/path/to/embedding_audit/v239_judge_227_326.tsv
+/absolute/path/to/embedding_audit/v239_judge_327_401.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1026-1130.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1131-1230.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1231-1330.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1331-1430.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1431-1530.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1531-1630.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1631-1730.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1731-1830.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1831-1930.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_1931-2030.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_2031-2130.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_2131-2230.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_2231-2330.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_2331-2332.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_2333-2412.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_402-476.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_477-557.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_558-639.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_640-725.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_726-815.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_816-925.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_926-1025.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_2613-2762.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_2763-2913.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_2914-3014.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3015-3114.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3115-3214.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3215-3314.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3315-3434.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3435-3554.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3555-3674.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3675-3794.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3795-3914.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_3915-4034.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_4035-4154.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_4155-4274.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_4275-4394.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_4395-4514.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_2_4515-4623.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_4825-4876.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_4877-4976.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_4977-5076.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5077-5176.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5177-5277.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5278-5377.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5378-5477.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5478-5577.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5578-5677.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5678-5777.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5778-5877.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5878-5977.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_5978-6077.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_6078-6177.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_6178-6277.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_6278-6377.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_6378-6477.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_6478-6577.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_3_6578-6633.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7034-7109.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7110-7209.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7210-7309.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7310-7409.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7410-7509.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7510-7609.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7610-7709.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7710-7809.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7810-7909.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_7910-8009.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8010-8109.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8110-8209.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8210-8309.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8310-8409.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8410-8509.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8510-8609.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8610-8709.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8710-8809.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8810-8909.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8910-8989.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_4_8990-9040.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10056-10175.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10176-10295.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10296-10415.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10416-10535.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10536-10655.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10656-10775.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10776-10895.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10896-10995.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_10996-11050.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9241-9290.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9291-9360.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9361-9415.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9416-9515.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9516-9615.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9616-9715.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9716-9815.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9816-9935.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_5_9936-10055.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_11453-11512.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_11513-11582.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_11583-11662.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_11663-11784.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_11785-11924.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_11925-12064.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12065-12164.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12165-12264.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12265-12363.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12365-12464.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12465-12564.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12565-12664.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12665-12764.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12765-12864.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12865-12964.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_12965-13064.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_13065-13164.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_13165-13264.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_13265-13364.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_6_13365-13462.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_11051-11150.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_11151-11250.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_11251-11352.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_11353-11452.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_13463-13562.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_13563-13662.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_2413-2512.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_2513-2612.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_4624-4724.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_4725-4824.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_6634-6733.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_6734-6833.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_6834-6933.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_6934-7033.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_9041-9140.tsv
+/absolute/path/to/embedding_audit/v239_judge_parallel_root_9141-9240.tsv
+/absolute/path/to/embedding_audit/v239_judge_stratified_35.tsv
+/absolute/path/to/embedding_audit/v239_relation_eval_corrected.json
+/absolute/path/to/embedding_audit/v239_relation_eval_draft.json
+/absolute/path/to/embedding_audit/v239_relation_review_progress.json
+/absolute/path/to/embedding_audit/v239_review_next.json
+
+--- comparison markers (UTC) ---
+captured_at=2026-12-09T02:18:04Z
+75d765fb6d66a7ee9e2cf4e6044f3ff5053370d1547fa70d443940a72408169e  -
+138
+directory_device=65040 directory_inode=393233
+filesystem_type=ext2/ext3 filesystem_id=[redacted]
+[redacted boot fingerprint]  -
+/absolute/path/to/embedding_audit/v239_relation_review_progress.json | 8842837 bytes | 2026-12-09 02:13:03.118727819 +0000
+/absolute/path/to/embedding_audit/v239_judge_parallel_1_2333-2412.tsv | 11860 bytes | 2026-12-09 02:13:01.531024624 +0000
+99cff9c515ac48db98f40f0456b95b9af3f77bfac4afb39fa1cf41644b3d22f1  /absolute/path/to/embedding_audit/v239_relation_review_progress.json
+74f58503c28810882c6e6967aa310e10ba65e2b2929df7a365f16737b6fe9cb5  /absolute/path/to/embedding_audit/v239_judge_parallel_1_2333-2412.tsv

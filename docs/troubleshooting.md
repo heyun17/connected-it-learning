@@ -326,3 +326,7 @@ GitHub Actions에서는 pytest와 운영 Compose 설정 검증을 각각 확인�
 - 같은 용어는 하루 최대 5회
 - 신규 카드 최초 노출 중에는 due 카드가 화면에 보이지 않을 수 있음
 - 20분 이내 Learning/Relearning은 Learn Ahead로 표시될 수 있음
+
+## 실제 장애 분석 사례
+
+- [동일한 절대 경로, 서로 다른 파일](troubleshooting/ai-workspace-persistence.md) — AI 모델 전환에 따른 작업 환경 불일치와 관계 판정 데이터 복구

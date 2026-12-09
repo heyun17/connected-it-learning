@@ -1,0 +1,32 @@
+Source: Instant tool stdout reproduced from the conversation, 2026-12-09 02:23 UTC.
+Publication edits: workspace path and filesystem ID redacted. Command labels added for readability.
+
+$ ls -la /absolute/path/to/embedding_audit
+total 408
+drwxr-xr-x 2 root root   4096 Dec  9 02:23 .
+drwxr-xr-x 4 root root   4096 Dec  9 02:23 ..
+-rw-r--r-- 1 root root   7060 Dec  9 02:23 benchmark_e5.py
+-rw-r--r-- 1 root root   5519 Dec  9 02:23 benchmark_gemini.py
+-rw-r--r-- 1 root root   5331 Dec  9 02:23 benchmark_openai.py
+-rw-r--r-- 1 root root   2386 Dec  9 02:23 generate_v239_candidates.py
+-rw-r--r-- 1 root root  17219 Dec  9 02:23 relation_pilot_30_judged.json
+-rw-r--r-- 1 root root  17118 Dec  9 02:23 v239_relation_eval_draft.json
+-rw-r--r-- 1 root root 339125 Dec  9 02:23 v239_relation_review_progress.json
+
+$ find /absolute/path/to/embedding_audit -type f | sort
+/absolute/path/to/embedding_audit/benchmark_e5.py
+/absolute/path/to/embedding_audit/benchmark_gemini.py
+/absolute/path/to/embedding_audit/benchmark_openai.py
+/absolute/path/to/embedding_audit/generate_v239_candidates.py
+/absolute/path/to/embedding_audit/relation_pilot_30_judged.json
+/absolute/path/to/embedding_audit/v239_relation_eval_draft.json
+/absolute/path/to/embedding_audit/v239_relation_review_progress.json
+
+$ stat -c 'directory_device=%d directory_inode=%i' /absolute/path/to/embedding_audit
+directory_device=27 directory_inode=262153
+
+$ stat -f -c 'filesystem_type=%T filesystem_id=%i' /absolute/path/to/embedding_audit
+filesystem_type=overlayfs filesystem_id=[redacted]
+
+$ sha256sum /absolute/path/to/embedding_audit/v239_relation_review_progress.json
+f06a5ba7d2839a521ff6c99842a3914983a2919657eeeb19ffa67fb941368827  /absolute/path/to/embedding_audit/v239_relation_review_progress.json

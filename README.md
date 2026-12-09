@@ -15,6 +15,7 @@ Connected IT Learning은 IT 용어를 개별적으로 암기하는 대신
 - **Design Decisions:** [docs/decisions.md](docs/decisions.md)
 - **Latest Decision Log:** [docs/decision-log-1006-1017.md](docs/decision-log-1006-1017.md)
 - **Data Model:** [docs/data-model.md](docs/data-model.md)
+- **Troubleshooting Case Study:** [AI 작업 환경 불일치 분석 및 데이터 복구](docs/troubleshooting/ai-workspace-persistence.md)
 
 
 ## 왜 만들게 되었나
