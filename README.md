@@ -40,7 +40,7 @@ IT 용어의 이름과 뜻부터 시작해 개념 간 관계를 따라 학습하
 | 용어 원장 | v239 작업본을 로컬 PostgreSQL에 적재하고 기본 동작을 확인한 기록이 있음 |
 | 관계 데이터 | 전체 1차 판정과 제외 건 재검토 완료. 35쌍 복원 반영, 적재 범위 확정, PostgreSQL 적재 및 실제 학습 경로 확인 예정 |
 | 서비스 검증 | 실제 오디오 재생, 최종 화면 및 실제 데이터 기준 전체 학습 흐름 검증이 남아 있음 |
-| 배포 | AWS 서울 리전에 배포하기로 결정. 배포 및 외부 접속 검증 예정 |
+| 배포 | AWS EC2 + Private RDS 및 Terraform 구축 방식 확정. 실제 배포 및 외부 접속 검증 예정 |
 | CI | GitHub Actions에서 회귀 테스트 실행. [확인한 실행 결과](https://github.com/heyun17/connected-it-learning/actions/runs/48233535716) |
 
 ## 로컬 실행
@@ -69,6 +69,19 @@ docker compose exec backend python -m server.db.content_sync /tmp/v239.xlsx --sh
 | 저장 및 복습 | PostgreSQL, FSRS (`py-fsrs`) |
 | 관계 후보 검색 | Gemini Embedding 2, 벡터 검색, BM25, RRF |
 | 로컬 실행 및 테스트 | Docker Compose, pytest, GitHub Actions |
+| 운영 DB | Amazon RDS for PostgreSQL |
+| 클라우드 | EC2, VPC, EBS, S3 |
+| 관리자 접근 | SSM, IAM, Security Group |
+| 모니터링 | CloudWatch, Prometheus, Grafana, Node Exporter, cAdvisor |
+| IaC | Terraform, S3 Remote Backend, Versioning, State Locking |
+
+## 운영 배포 아키텍처
+
+AWS 서울(ap-northeast-2), VPC 1개, 2 AZ, Public Subnet 2개 및 Private Subnet 2개. EC2 t3.medium (Ubuntu, EBS gp3 20GB) 1대와 Private RDS PostgreSQL db.t4g.micro (gp3 20GB, Single-AZ, Public Access Disabled)를 초기 동일 AZ에 배치한다. 두 Private Subnet은 DB Subnet Group에 포함한다. ALB, Auto Scaling, Multi-AZ, NAT Gateway는 도입하지 않는다. SSM Session Manager 및 IAM Role을 사용하고 SSH 22는 개방하지 않는다. RDS 5432는 EC2 Security Group에서만 허용한다. HTTPS 웹 포트만 외부 공개하고 Grafana는 SSM Port Forwarding으로 접근한다. CloudWatch와 Prometheus, Grafana, Node Exporter, cAdvisor를 병행한다. RDS 자동 백업 및 S3 논리 백업을 계획한다.
+
+Terraform은 최초 인프라 구축부터 적용한다. CLI 및 AWS Provider는 무료이며 HCP Terraform/Enterprise는 사용하지 않는다. State 전용 S3 버킷과 DB 백업 버킷을 분리한다. State 버킷은 Versioning, SSE-S3, Public Access Block, IAM 최소 권한, S3 네이티브 locking(use_lockfile=true, DynamoDB 미사용)을 적용한다. infra/terraform/bootstrap에서 로컬 state로 버킷을 생성한 뒤 bootstrap state도 별도 key로 원격 이전한다. 서비스 구성은 infra/terraform/aws에서 별도 key를 사용한다. State 저장소는 서비스 인프라와 생명주기를 분리한다. state, secret, tfvars, plan 파일은 Git에서 제외하고 .terraform.lock.hcl과 변수 예시는 보존한다. 두 작업 PC에서 동일 backend를 참조한다. AWS Console은 상태 확인 및 운영 점검에 사용한다.
+
+실제 구축 및 검증은 진행 예정이다. 선정 근거는 [설계 결정](docs/decisions.md)을 참조한다.
 
 ## 프로젝트 문서
 
@@ -77,5 +90,6 @@ docker compose exec backend python -m server.db.content_sync /tmp/v239.xlsx --sh
 - [시스템 구조](docs/architecture.md)
 - [설계 결정](docs/decisions.md)
 - [데이터 모델](docs/data-model.md)
+- [배포 및 운영](docs/deployment-operations.md)
 - [운영 점검 가이드](docs/troubleshooting.md)
 - [프로젝트 개발 블로그](https://heyunctl.tistory.com/pages/connected-it-learning-%EA%B0%80%EC%B9%AD)
