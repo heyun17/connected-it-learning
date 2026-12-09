@@ -1071,9 +1071,17 @@ RDS 자동 백업 및 스냅샷과 PostgreSQL 논리 백업 및 S3 외부 보관
 
 ### Infrastructure as Code — 확정
 
-AWS Console에서 최초 인프라를 구성하고 실제 배포와 운영을 검증한 뒤 infra/terraform/aws에서 Terraform으로 코드화한다. Terraform은 최초 배포의 선행 조건이 아니다. state와 실제 secret은 Git에 저장하지 않는다.
+수동 Console 구축 후 코드화는 중복 작업이므로 최초 구축부터 Terraform을 적용한다. 버전 관리, plan 검토, 의존 관계 관리, 재현성과 설정 불일치 감소를 목표로 한다.
 
-월 기본 예상 비용은 $64.40이며 데이터 전송량, 백업, CloudWatch, CPU 크레딧 및 세금에 따라 실제 비용은 달라질 수 있다.
+### Terraform State 관리 — 확정
+
+Terraform은 최초 인프라 구축부터 적용한다. CLI 및 AWS Provider는 무료이며 HCP Terraform/Enterprise는 사용하지 않는다. State 전용 S3 버킷과 DB 백업 버킷을 분리한다. State 버킷은 Versioning, SSE-S3, Public Access Block, IAM 최소 권한, S3 네이티브 locking(use_lockfile=true, DynamoDB 미사용)을 적용한다. infra/terraform/bootstrap에서 로컬 state로 버킷을 생성한 뒤 bootstrap state도 별도 key로 원격 이전한다. 서비스 구성은 infra/terraform/aws에서 별도 key를 사용한다. State 저장소는 서비스 인프라와 생명주기를 분리한다. state, secret, tfvars, plan 파일은 Git에서 제외하고 .terraform.lock.hcl과 변수 예시는 보존한다. 두 작업 PC에서 동일 backend를 참조한다. AWS Console은 상태 확인 및 운영 점검에 사용한다.
+
+로컬 state는 PC 간 파일 이전과 별도 백업이 필요하다. 원격 state는 동일 backend 참조, locking 및 버전 보존을 제공한다. 부트캠프와 집 PC를 번갈아 사용하고 기존 AI 작업 환경 불일치 경험을 고려해 원격 보존을 선택하였다.
+
+월 기본 운영비 추정 $64.40, S3 Remote Backend 추가 $0.10 미만, 합계 약 $64.50. 실제 청구액은 세금, 트래픽, 백업, 로그 및 CPU 크레딧 등에 따라 달라진다.
+
+구현 및 배포는 진행 예정이다.
 
 ### 개발 환경 및 기술 구성
 
@@ -1085,7 +1093,7 @@ AWS Console에서 최초 인프라를 구성하고 실제 배포와 운영을 �
 - Client-Server Communication: Fetch API
 - MCP Server: 1차 개인 프로젝트 범위에서 사용하지 않음
 - Deployment: AWS EC2 + Private RDS PostgreSQL
-- Infrastructure as Code: Terraform (AWS 최초 배포·운영 검증 후 재현 단계)
+- Infrastructure as Code: Terraform (최초 구축부터 적용, S3 Remote Backend)
 - Monitoring: CloudWatch / Prometheus / Grafana / Node Exporter / cAdvisor
 
 개발 환경:
