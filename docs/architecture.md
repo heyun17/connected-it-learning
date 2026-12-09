@@ -376,7 +376,21 @@ Docker backend healthcheck도 이 endpoint를 사용한다. 운영에서는 RDS 
 
 ## 13. Infrastructure as Code
 
-AWS Console에서 VPC, Subnet, Route Table, Internet Gateway, Security Group, IAM Role, EC2, EBS, RDS를 구성한다. SSM 접속 및 Docker Compose 배포, 데이터 적재, 학습 기능, 모니터링, 백업·복구 검증 후 infra/terraform/aws에 코드화하고 plan/apply로 재현성을 검증한다. Terraform은 최초 배포의 선행 조건이 아니며 state와 secret은 Git에 저장하지 않는다.
+Terraform은 최초 인프라 구축부터 적용한다. CLI 및 AWS Provider는 무료이며 HCP Terraform/Enterprise는 사용하지 않는다. State 전용 S3 버킷과 DB 백업 버킷을 분리한다. State 버킷은 Versioning, SSE-S3, Public Access Block, IAM 최소 권한, S3 네이티브 locking(use_lockfile=true, DynamoDB 미사용)을 적용한다. infra/terraform/bootstrap에서 로컬 state로 버킷을 생성한 뒤 bootstrap state도 별도 key로 원격 이전한다. 서비스 구성은 infra/terraform/aws에서 별도 key를 사용한다. State 저장소는 서비스 인프라와 생명주기를 분리한다. state, secret, tfvars, plan 파일은 Git에서 제외하고 .terraform.lock.hcl과 변수 예시는 보존한다. 두 작업 PC에서 동일 backend를 참조한다. AWS Console은 상태 확인 및 운영 점검에 사용한다.
+
+```text
+Development PC / Git / AWS Authentication
+  ├─ Bootstrap Terraform → S3 State Bucket (Versioning / Encryption / Locking)
+  └─ Terraform AWS Provider → VPC / Subnet / IAM / EC2 / RDS / S3 Backup
+                               ↓
+                           SSM Session Manager
+                               ↓
+                           Docker Compose
+                               ↓
+                           데이터 적재 및 운영 검증
+```
+
+Terraform은 인프라 생명주기, Docker Compose는 애플리케이션 및 모니터링 실행을 담당한다. 현재 목표 구조이며 구현 완료를 의미하지 않는다.
 
 ## 14. 주요 경계
 
