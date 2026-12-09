@@ -266,7 +266,18 @@ glossary
 
 후보 검색 점수는 관계 강도와 같은 의미가 아니다.
 
-현재 관계 후보 생성과 판정 결과 검증 코드는 구현되어 있으며, **최종 학습 데이터 기준 실제 관계 판정·적재는 아직 남아 있다.**
+### 실제 관계 데이터 생성 현황
+
+v239 기준 전체 13,663쌍의 의미 판정을 완료하였다.
+
+| 항목 | 1차 판정 | 복원 반영 기준 |
+| --- | ---: | ---: |
+| 전체 후보 | 13,663 | 13,663 |
+| 채택 | 11,077 | 11,112 |
+| 제외 | 2,586 | 2,551 |
+| 채택 중 약한 관계 | 723 | 735 |
+
+제외 후보 전체를 재검토하여 35쌍을 복원하기로 결정하였다. 제외는 용어 삭제가 아니라 관계 미생성을 의미한다. 복원 기준 그래프 오류 및 경고는 각각 0건이다. 최종 판정 파일 반영, 적재 범위 확정, PostgreSQL 적재 및 실제 학습 경로 검증은 남아 있다.
 
 ## 13. 실제 학습 데이터 동기화
 
@@ -297,7 +308,9 @@ python -m server.db.content_sync path/to/master.xlsx --apply
 - master에서 사라진 DB 용어: MISSING으로 보고하고 자동 삭제하지 않음
 - 같은 용어명의 다른 `term_id` 재사용: 충돌로 거부
 
-최종 Excel에 실제 `term_id`를 부여하고 전체 데이터를 PostgreSQL에 동기화하는 작업은 아직 남아 있다.
+v239 원장(전체 1,049개, 필수 605개, priority_level 2는 444개, Domain Tag 10종)의 영구 term_id 부여와 로컬 PostgreSQL 동기화 및 증분 변경 검증을 완료하였다. 애플리케이션 시작 시 개발용 데모 데이터를 자동 적재하지 않는다.
+
+로컬 개발은 Docker Compose PostgreSQL, 운영은 Amazon RDS for PostgreSQL을 사용한다. 학습 기능과 영구 식별자 정책은 동일하게 유지한다.
 
 ## 14. 주요 HTTP 경로
 
@@ -329,17 +342,29 @@ python -m server.db.content_sync path/to/master.xlsx --apply
 | GET | `/api/tags` | 태그 목록 |
 | GET | `/api/relation-types` | 관계 유형 |
 | GET | `/api/glossary/{term_id}/links` | 용어 관계 |
-| GET | `/health` | 애플리케이션 + DB readiness. Docker healthcheck 및 OCI Health Checks에서 사용 |
+| GET | `/health` | 애플리케이션 + DB readiness. Docker healthcheck 및 외부 서비스 상태 확인에 사용 |
 
-## 15. 현재 데이터 의존 미완료 항목
+## 15. 실제 데이터 적용 및 검증 상태
 
-다음은 코드 구조와 별개로 최종 학습 데이터가 확정되어야 완료할 수 있다.
+### 완료
 
-- 최종 학습 데이터 문자 커버리지 검증
-- 최종 Excel `term_id` 부여 및 실제 DB 동기화
-- 실제 데이터 기준 Hybrid Retrieval Recall@K 검증
-- 실제 관계 판정 및 PostgreSQL 적재
-- 실제 관계 기반 신규 학습 경로 검증
-- 실제 오디오 데이터 검증
-- `demo_seed.json` 및 시작 시 자동 seed 제거
-- 실제 데이터 기준 전체 학습 흐름 최종 검증
+- [x] v239 영구 term_id 부여, 로컬 PostgreSQL 동기화 및 분류·태그 적재
+- [x] 증분 동기화 검증
+- [x] 임베딩 모델 Recall@K 비교 및 Gemini Embedding 2 선정
+- [x] 관계 후보 13,663쌍 생성 및 의미 판정
+- [x] 제외 후보 전수 재검토 및 35쌍 복원 결정
+- [x] 애플리케이션 시작 시 자동 데모 시드 적재 제거
+
+### 남은 작업
+
+- [ ] 복원 결과의 최종 판정 파일 반영
+- [ ] 약한 관계 포함 여부 및 적재 범위 확정
+- [ ] 관계 데이터 PostgreSQL 적재
+- [ ] 실제 관계 기반 신규 학습 경로 검증
+- [ ] 내장 폰트 문자 커버리지 검증
+- [ ] 실제 오디오 및 단계별 재생 규칙 검증
+- [ ] 실제 데이터 기준 전체 학습 흐름 검증
+- [ ] demo_seed.json 파일 제거 여부 확인
+- [ ] AWS EC2 및 RDS 운영 환경에서 핵심 사용자 기능 검증
+
+운영 인프라 및 배포 절차는 architecture.md 및 deployment-operations.md에서 관리한다.
