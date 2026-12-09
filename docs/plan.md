@@ -9,7 +9,7 @@
 | 11월 ~ 12/7 | SQLD 시험 준비와 학습 데이터 정비를 병행 |
 | 12/8 | v239 원장 로컬 적재, 임베딩 모델 비교, 관계 후보 생성 및 의미 판정 진행 |
 | 12/9 | 기존 판정 13,584쌍 복구, 나머지 79쌍 판정 및 전체 그래프 검증 |
-| 12/9 | 제외 2,586쌍 재검토 후 35쌍 복원 결정, AWS 서울 EC2 배포 결정 |
+| 12/9 | 제외 2,586쌍 재검토 후 35쌍 복원 결정, AWS 서울 EC2 + Private RDS + 자체 모니터링 및 Terraform/S3 Remote Backend 결정 |
 
 ### 실제 학습 데이터
 
@@ -28,11 +28,19 @@
 - [x] 복원 포함 조합 11,112쌍의 그래프 검증. 오류·경고 각 0건
 - [ ] 확정한 35쌍을 판정 파일에 반영하고 실제 DB에 넣을 관계 강도 범위 결정. 복원 기준 약한 관계 735쌍 포함
 
+### 운영 인프라 설계
+
+- [x] AWS 서울(ap-northeast-2), VPC 1개, 2 AZ, Public Subnet 2개 및 Private Subnet 2개. EC2 t3.medium (Ubuntu, EBS gp3 20GB) 1대와 Private RDS PostgreSQL db.t4g.micro (gp3 20GB, Single-AZ, Public Access Disabled)를 초기 동일 AZ에 배치한다. 두 Private Subnet은 DB Subnet Group에 포함한다. ALB, Auto Scaling, Multi-AZ, NAT Gateway는 도입하지 않는다. SSM Session Manager 및 IAM Role을 사용하고 SSH 22는 개방하지 않는다. RDS 5432는 EC2 Security Group에서만 허용한다. HTTPS 웹 포트만 외부 공개하고 Grafana는 SSM Port Forwarding으로 접근한다. CloudWatch와 Prometheus, Grafana, Node Exporter, cAdvisor를 병행한다. RDS 자동 백업 및 S3 논리 백업을 계획한다.
+- [x] 최초 Terraform 구축 및 S3 Remote Backend 결정
+
 ## 12월 11일 오전까지 확인할 항목
 
 - [ ] 복원 결과를 반영한 관계 파일을 원장과 대조하고, 로컬 PostgreSQL에 적재한다. 필수 / 전체 범위에서 강한 관계를 따라 신규 카드가 선택되는지 확인한다.
 - [ ] 실제 데이터로 로그인 → 신규 학습 → 평가 저장 → FSRS 복습 흐름을 검증한다.
-- [ ] AWS 서울 리전(`ap-northeast-2`)에서 VPC, Subnet, Internet Gateway, Route Table, Security Group, EC2 및 EBS를 구성하고 Docker Compose로 배포한 뒤 운영 PostgreSQL에 용어 및 관계 데이터를 적용한다.
+- [ ] Bootstrap Terraform으로 State 전용 S3 버킷 생성, Versioning, SSE-S3, Public Access Block, IAM, use_lockfile 설정 및 bootstrap state 원격 이전.
+- [ ] infra/terraform/aws에서 VPC, Subnet 4개, Route Table, IGW, Security Group, IAM, EC2/EBS, RDS/DB Subnet Group, 백업 S3 정의. state/secret Git 제외 및 init/fmt/validate/plan/apply 검증.
+- [ ] SSM 접속 및 RDS 연결 검증. 운영 Compose에서 DB 컨테이너와 의존성 제거, RDS DATABASE_URL 및 환경변수 예시 갱신.
+- [ ] FastAPI 및 자체 모니터링 기동, 실제 용어·관계 RDS 적재, CloudWatch 및 Grafana SSM 포워딩 검증.
 - [ ] 외부에서 서비스 URL과 `/health`에 접속하고 실제 학습을 시연한다. 재접속 및 백엔드 컨테이너 재기동 후에도 학습 기록이 유지되는지 확인한다.
 - [ ] 회귀 테스트와 배포 구성을 확인하고 시연용 화면과 실행 방법을 정리한다.
 
@@ -41,8 +49,8 @@
 - [ ] 학습 콘텐츠의 선행지식 의존성과 원장 변경이 기존 관계 판정에 미치는 영향을 검토한다.
 - [ ] 실제 발음 MP3, 단계별 재생 규칙, 폰트 문자 커버리지, 폰트·화면 설정 해금 및 데스크톱·모바일 화면을 검증한다.
 - [ ] 개발용 `demo_seed.json` 제거 여부와 실제 데이터 기준 전체 학습 흐름을 최종 점검한다.
-- [ ] 운영 DB 백업의 S3 외부 보관 및 복구를 검증하고, CloudWatch 기반 모니터링·알림 구성을 검토한다.
-- [ ] AWS 운영 구성이 검증된 뒤 `infra/terraform/aws` 기준 Terraform 재현 범위와 일정을 정한다.
+- [ ] RDS 자동 백업·스냅샷, 논리 백업 스크립트의 RDS/S3 전환 및 복구를 검증하고 CloudWatch 알림을 검토한다.
+- [ ] 두 PC에서 동일 원격 State 접근, Locking 및 Versioning 복구 검증. Terraform plan/apply 변경 관리 및 안전한 재현성 검증.
 - [ ] 기능 명세, 아키텍처, 운영 점검·배포 문서와 포트폴리오를 갱신한다.
 
 ## 기존 9~10월 계획과 체크리스트
