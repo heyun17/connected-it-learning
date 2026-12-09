@@ -26,19 +26,13 @@ FastAPI
 PostgreSQL
 ```
 
-운영 환경:
+| 환경 | Application | Database |
+| --- | --- | --- |
+| 로컬 개발 | Docker Compose / FastAPI | Docker Compose / PostgreSQL |
+| 자동 테스트 | 격리 테스트 컨테이너 | SQLite |
+| 운영 목표 | AWS EC2 / Docker Compose | Private RDS PostgreSQL |
 
-```text
-OCI
-├─ OCI Monitoring
-│  └─ Alarms / Notifications
-├─ OCI Health Checks
-│  └─ external → /health
-└─ A1 VM
-   └─ Docker Compose
-      ├─ backend
-      └─ database (PostgreSQL)
-```
+DATABASE_URL 환경변수로 DB 연결을 분리한다.
 
 ## 3. Backend 구조
 
@@ -77,9 +71,9 @@ backend/server/
 - 정적 파일 mount
 - API/Page router 연결
 - `/health`
-- 현재 개발 단계의 schema 생성 및 demo seed 로딩
+- 데이터베이스 schema 초기화
 
-최종 실제 데이터 전환 후 demo seed 자동 로딩은 제거 대상이다.
+애플리케이션 시작 시 개발용 데모 데이터를 자동 적재하지 않는다. 실제 데이터는 content_sync.py로 동기화한다.
 
 ### routes/api.py
 
@@ -179,7 +173,7 @@ ReviewLog INSERT
 ## 6. 실제 학습 데이터 파이프라인
 
 ```text
-Excel master
+Excel master v239 (전체 1,049개 / 필수 605개)
   │
   │ stable term_id
   ▼
@@ -232,7 +226,7 @@ validation.py
 최종 glossary_links
 ```
 
-현재 후보 생성과 검증 단계는 구현되어 있다. 최종 실제 관계 판정과 DB 적재는 최종 데이터 작업 후 수행한다.
+v239 기준 후보 13,663쌍의 의미 판정 및 제외 전수 재검토를 완료하였다. 1차 채택 11,077쌍, 제외 2,586쌍이며 35쌍 복원 기준 채택 11,112쌍이다. Gemini Embedding 2는 Recall@K 비교로 선정하였으며 캐시를 재사용한다. 일반 학습 요청마다 임베딩이나 외부 LLM API를 호출하지 않는다. 최종 파일 반영, 적재 범위 확정, DB 적재 및 실제 학습 경로 검증은 남아 있다.
 
 ## 8. Frontend
 
@@ -283,89 +277,84 @@ GitHub Actions는:
 
 ## 10. 운영 배포 구조
 
-`docker-compose.prod.yml`의 주요 차이:
-
-- Backend bind mount 없음
-- Uvicorn reload 없음
-- PostgreSQL 5432 host 공개 없음
-- restart policy 적용
-- PostgreSQL host persistent path 사용
-- 운영 모니터링은 Docker Compose 내부 서비스가 아니라 OCI native monitoring을 사용
-
-PostgreSQL 데이터 기본 경로:
+### 10.1 AWS 인프라
 
 ```text
-/srv/connected-it-learning/postgres
+AWS Seoul (ap-northeast-2)
+├─ VPC / Internet Gateway / Route Tables
+│  ├─ AZ 1
+│  │  ├─ Public Subnet 1
+│  │  │  └─ EC2 / Ubuntu / EBS
+│  │  │     └─ Docker Compose
+│  │  │        ├─ FastAPI
+│  │  │        ├─ Prometheus
+│  │  │        ├─ Grafana
+│  │  │        ├─ Node Exporter
+│  │  │        └─ cAdvisor
+│  │  └─ Private Subnet 1 / RDS PostgreSQL
+│  └─ AZ 2
+│     ├─ Public Subnet 2 (확장용)
+│     └─ Private Subnet 2 (DB Subnet Group)
+├─ Systems Manager / IAM
+├─ CloudWatch
+└─ S3 (외부 백업 예정)
 ```
 
-백업 기본 경로:
+| 리소스 | 초기 구성 |
+| --- | --- |
+| EC2 | t3.medium / 2 vCPU / 4GB / Ubuntu |
+| EBS | gp3 20GB |
+| RDS | db.t4g.micro / 2 vCPU / 1GB |
+| RDS Storage | gp3 20GB |
+| RDS Deployment | Single-AZ |
+| RDS Public Access | Disabled |
 
-```text
-/srv/connected-it-learning/backups
-```
+EC2와 RDS는 초기 동일 AZ에 배치한다. 두 Private Subnet은 DB Subnet Group에 포함한다. ALB, Auto Scaling, RDS Multi-AZ는 보류하며 NAT Gateway는 사용하지 않는다. 현재 구성은 고가용성을 보장하지 않는다. 선정 및 비용 근거는 decisions.md를 참조한다.
 
-실제 OCI에서는 PostgreSQL 데이터 경로를 별도 Block Volume에 배치하는 구성을 사용한다.
+### 10.2 네트워크 및 접근 제어
 
-### 배포와 IaC 단계
+Internet → Internet Gateway → Public EC2 Security Group → Web Service → FastAPI → VPC 내부 통신 → RDS Security Group → Private RDS.
 
-첫 운영 환경은 OCI Console에서 직접 생성하고 정상 동작을 검증한다.
+HTTPS 및 인증서 적용은 배포 단계에서 검증한다. RDS 5432는 EC2 Security Group에서만 허용한다. 관리자 접속은 SSM Session Manager와 IAM Role을 사용하며 SSH 22번은 개방하지 않는다. Grafana는 SSM Port Forwarding으로 접근하며 Prometheus 및 Exporter 포트는 외부에 공개하지 않는다.
 
-```text
-OCI Console
-  ↓
-VCN / Subnet / Routing / Security
-  ↓
-A1 Compute + Block Volume + Object Storage
-  ↓
-Docker Compose
-  ↓
-FastAPI + PostgreSQL
-  ↓
-Monitoring / Alarm / Health Check 검증
-```
+### 10.3 운영 Docker Compose
 
-첫 운영 배포가 검증된 뒤 동일한 인프라 요구사항을 Terraform으로 코드화한다.
+목표 운영 서비스는 backend, prometheus, grafana, node-exporter, cadvisor이다. 운영 DB는 RDS로 분리하며 개발 Compose의 PostgreSQL은 유지한다. Backend bind mount 및 reload 미사용, restart policy, 내부 네트워크, RDS endpoint 기반 DATABASE_URL 및 secret Git 제외 원칙을 적용한다.
 
-```text
-infra/terraform/oci
-  ↓
-terraform plan
-  ↓
-terraform apply
-  ↓
-OCI 인프라 재현
-```
+현재 운영 Compose 및 백업·복구 스크립트에는 기존 컨테이너 PostgreSQL 구성이 남아 있다. RDS 전환과 실제 배포 검증은 후속 작업이다.
 
-Terraform은 OCI 리소스의 재현성과 변경 관리를 담당하고,
-VM 내부 애플리케이션 실행은 계속 Docker Compose가 담당한다.
+### 10.4 데이터 영속성 및 백업
 
-향후 AWS 등 다른 클라우드로 이전할 때는 클라우드별 Terraform 구성을 별도 디렉터리로 두고,
-OCI 코드를 그대로 재사용하기보다 동일한 인프라 요구사항을 각 provider 리소스로 다시 표현한다.
+| 데이터 | 저장 위치 |
+| --- | --- |
+| 용어, 관계, 사용자 학습 상태, Review Log, FSRS | RDS PostgreSQL |
+| 애플리케이션 및 정적 파일 | EC2 EBS |
+| Prometheus 및 Grafana 상태 | EBS 기반 Docker Volume |
+| DB 논리 백업 | S3 외부 보관 예정 |
+
+RDS 자동 백업 및 스냅샷과 PostgreSQL custom-format dump 및 SHA-256 checksum 기반 논리 백업을 적용할 예정이다. S3는 비공개로 유지하고 IAM Role로 최소 권한을 부여한다. 기존 스크립트는 RDS 연결에 맞게 수정하며 실제 복구 및 학습 상태 무결성을 검증한다.
 
 ## 11. 모니터링 구조
 
 ```text
-OCI Compute
-    ↓
-OCI Monitoring
-    ↓
-Alarms / Notifications
-
-External OCI Health Check
-    ↓
-GET /health
-    ↓
-FastAPI + PostgreSQL readiness
+EC2 / RDS → CloudWatch
+FastAPI /metrics ─┐
+Node Exporter ────┼→ Prometheus → Grafana
+cAdvisor ─────────┘                  ↑
+                              SSM Port Forwarding
 ```
 
-역할을 다음과 같이 분리한다.
+| 구성 | 역할 |
+| --- | --- |
+| CloudWatch | EC2 및 RDS 인프라 상태 |
+| Prometheus | 메트릭 수집 및 시계열 저장 |
+| Grafana | 시각화 및 대시보드 |
+| Node Exporter | 호스트 CPU, 메모리, 파일시스템 |
+| cAdvisor | 컨테이너 자원 상태 |
+| Docker healthcheck | 컨테이너 상태 |
+| FastAPI /health | 애플리케이션 및 DB readiness |
 
-- **OCI Monitoring**: VM의 CPU, Memory, Network 등 인프라 자원 상태와 사용 추이를 확인
-- **OCI Alarms / Notifications**: 필요한 임계치와 상태 변화에 대한 알림
-- **OCI Health Checks**: 외부 위치에서 공개 서비스의 `/health` 응답과 가용성을 확인
-- **Docker healthcheck**: VM 내부에서 Backend readiness를 확인
-
-Prometheus, Grafana, Node Exporter, cAdvisor는 최종 운영 구성에 포함하지 않는다.
+FastAPI 요청량, 응답 시간 및 오류 메트릭은 기존 계측 구성을 검증한 뒤 수집한다. 실제 AWS 환경의 메트릭 및 대시보드 검증, CloudWatch 알림과 외부 가용성 자동 점검의 세부 구성은 후속 단계다.
 
 ## 12. Health Check
 
@@ -383,9 +372,13 @@ DB 연결 실패:
 - `status=degraded`
 - `database=unavailable`
 
-Docker backend healthcheck도 이 endpoint를 사용한다.
+Docker backend healthcheck도 이 endpoint를 사용한다. 운영에서는 RDS 연결을 확인하며 외부 가용성 검증은 별도 계층이다.
 
-## 13. 주요 경계
+## 13. Infrastructure as Code
+
+AWS Console에서 VPC, Subnet, Route Table, Internet Gateway, Security Group, IAM Role, EC2, EBS, RDS를 구성한다. SSM 접속 및 Docker Compose 배포, 데이터 적재, 학습 기능, 모니터링, 백업·복구 검증 후 infra/terraform/aws에 코드화하고 plan/apply로 재현성을 검증한다. Terraform은 최초 배포의 선행 조건이 아니며 state와 secret은 Git에 저장하지 않는다.
+
+## 14. 주요 경계
 
 각 구성요소의 책임을 분리한다.
 
@@ -397,4 +390,9 @@ Docker backend healthcheck도 이 endpoint를 사용한다.
 - Excel master: 실제 glossary canonical source
 - 학습 콘텐츠 의존성 검증: 후행 용어·미수록 전문어가 현재 카드의 이해 전제가 되지 않도록 검증
 - Terraform: 검증된 클라우드 인프라의 재현과 변경 관리
-- OCI Monitoring / Health Checks: 인프라 운영 관측과 외부 서비스 가용성 확인
+- SSM / IAM: 관리자 접근 및 권한 관리
+- CloudWatch: AWS 인프라 관측
+- Prometheus / Grafana: 애플리케이션 및 시스템 모니터링
+- S3: 외부 백업 보관 예정
+
+현재 AWS 운영 구조는 확정된 목표이며 실제 배포 완료를 의미하지 않는다.
