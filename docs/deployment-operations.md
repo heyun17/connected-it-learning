@@ -1,402 +1,126 @@
 # Deployment and Operations
 
-## 1. 대상 환경
+## 1. 첫 AWS 배포 범위
 
-1차 운영 배포 대상:
+첫 시연 환경은 **AWS 서울 리전(`ap-northeast-2`)의 EC2**에 배포한다. 단일 Ubuntu EC2 인스턴스에서 기존 Docker Compose로 FastAPI와 PostgreSQL을 실행한다. 인스턴스 유형과 사양은 배포 시 확정한다.
 
-```text
-Oracle Cloud Infrastructure
-South Korea Central (Seoul)
-A1 Compute
-1 OCPU / 4 GB RAM
-Ubuntu
-Docker Compose
-```
+부트캠프 계정의 배포 권한을 확인한 뒤 VM을 만든다. 기본 배포 범위는 애플리케이션과 DB이며, 도메인과 HTTPS, 외부 백업, 운영 알림은 아래 항목별로 검증 상태를 기록한다.
 
-첫 운영 인프라는 OCI Console에서 직접 생성하고 서비스·스토리지·모니터링이 정상 동작하는지 검증한다.
-검증 후 동일한 OCI 인프라를 Terraform으로 코드화해 재현 가능한 상태를 만든다.
+## 2. 로컬 실행과 회귀 테스트
 
-운영 구성은 `docker-compose.prod.yml`을 기준으로 한다.
-
-## 2. 환경별 Compose
-
-| 용도 | 파일 |
-| --- | --- |
-| 로컬 개발 | `docker-compose.yml` |
-| 자동/격리 테스트 | `docker-compose.test.yml` |
-| 운영 | `docker-compose.prod.yml` |
-
-## 3. 로컬 개발 실행
-
-`.env.example`을 기준으로 로컬 `.env`를 준비한다.
+저장소 루트에서 실행한다. 새 개발 환경이면 `.env.example`을 `.env`로 복사하고 DB 접속 정보와 세션 시크릿을 설정한다.
 
 ```bash
-cp .env.example .env
-docker compose up --build
-```
+docker compose up --build -d
+curl -fsS http://127.0.0.1:8000/health
 
-기본 접근:
-
-- FastAPI: `http://localhost:8000`
-- PostgreSQL: host `5432`
-
-개발 Backend는 bind mount와 Uvicorn reload를 사용한다.
-
-종료:
-
-```bash
-docker compose down
-```
-
-개발 DB volume을 삭제하려는 경우에만 명시적으로 `-v`를 사용한다.
-
-## 4. 테스트
-
-```bash
 docker compose -f docker-compose.test.yml run --build --rm tests
 ```
 
-테스트 stack은 애플리케이션 PostgreSQL volume을 사용하지 않는다.
+## 3. AWS 호스트 준비
 
-GitHub Actions는 push/PR 시:
+1. AWS 서울 리전에 VPC와 Subnet을 구성하고 Internet Gateway를 연결한다. 공개 Subnet의 Route Table에 인터넷 기본 경로를 설정한다. Ubuntu EC2 인스턴스와 EBS를 준비하고 퍼블릭 IPv4를 할당한다. 주소 유지가 필요하면 Elastic IP 사용을 검토한다.
+2. Security Group에서 SSH는 배포 담당자의 IP로 제한한다. HTTPS 프록시를 사용할 때는 80·443번 포트를 열고 PostgreSQL 5432와 Grafana 3000은 외부에 공개하지 않는다.
+3. Ubuntu에 Docker Engine과 Compose 플러그인을 설치하고, 배포 계정에서 `docker version`과 `docker compose version`이 동작하는지 확인한다.
+4. VM에 프로젝트 저장소를 내려받고 배포할 커밋으로 이동한다. 이후 명령은 저장소 루트에서 같은 셸 세션으로 실행한다.
 
-1. pytest
-2. production Compose config 검증
+설치·구성 참조 [EC2 사용자 가이드](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html), [VPC 사용자 가이드](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html), [Ubuntu Docker 설치](https://docs.docker.com/engine/install/ubuntu/)
 
-을 실행한다.
+## 4. 환경변수와 데이터 디렉터리
 
-## 5. 운영 환경변수
-
-예시 파일:
-
-```text
-.env.production.example
-```
-
-실제 파일:
-
-```text
-.env.production
-```
-
-실제 `.env.production`은 Git에 커밋하지 않는다.
-
-필수/주요 변수:
-
-- `POSTGRES_DB`
-- `POSTGRES_USER`
-- `POSTGRES_PASSWORD`
-- `DATABASE_URL`
-- `SESSION_SECRET`
-- `POSTGRES_DATA_DIR`
-- `POSTGRES_BACKUP_DIR`
-- `POSTGRES_BACKUP_RETENTION_DAYS`
-- `APP_PORT`
-
-선택:
-
-- `OCI_BACKUP_BUCKET`
-
-## 6. 운영 host 디렉터리
-
-기본 경로:
+새 배포에서만 `.env.production.example`을 복사한다. 파일을 저장소에 올리지 않는다.
 
 ```bash
-sudo mkdir -p /srv/connected-it-learning/postgres
-sudo mkdir -p /srv/connected-it-learning/backups
+(umask 077; cp -n .env.production.example .env.production)
+chmod 600 .env.production
+sudo install -d /srv/connected-it-learning/postgres
+sudo install -d -m 750 -o "$(id -u)" -g "$(id -g)" /srv/connected-it-learning/backups
 ```
 
-PostgreSQL 데이터:
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`를 정하고, `DATABASE_URL`에도 같은 DB명과 접속 정보를 지정한다. 컨테이너 내부 DB 호스트는 `database`다. URL에 들어가는 비밀번호의 특수문자는 URL 인코딩한다.
+- `SESSION_SECRET`은 충분히 긴 랜덤 값으로 설정한다. `APP_PORT`는 아래 예시에서 기본값 8000을 사용한다.
+- `POSTGRES_DATA_DIR`은 EBS의 영속 디스크 경로로 설정한다. 기본값은 `/srv/connected-it-learning/postgres`이며 DB 컨테이너의 데이터 디렉터리에 마운트된다.
+- `POSTGRES_BACKUP_DIR`은 배포 계정이 쓸 수 있는 경로로 설정한다. 별도 EBS를 사용한다면 파일시스템 마운트 및 재부팅 후 마운트 유지 여부를 먼저 확인한다. 아래 백업 명령은 기본 경로 `/srv/connected-it-learning/backups`를 기준으로 한다.
+- AWS 배포에서는 `OCI_BACKUP_BUCKET`을 빈 값으로 둔다. 현행 스크립트의 외부 업로드는 OCI 전용이다.
 
-```text
-/srv/connected-it-learning/postgres
-→ database:/var/lib/postgresql/data
-```
-
-실제 OCI에서는 `POSTGRES_DATA_DIR`을 별도 Block Volume에 위치시키는 구성을 사용한다.
-
-## 7. 운영 Compose 검증
-
-배포 전:
+## 5. 애플리케이션 기동과 접속
 
 ```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml config >/dev/null
+prod() { docker compose --env-file .env.production -f docker-compose.prod.yml "$@"; }
+
+prod config >/dev/null
+prod up -d --build database backend
+prod ps
+curl -fsS http://127.0.0.1:8000/health
+git rev-parse HEAD
 ```
 
-운영 Compose 설정 검증을 통과한 뒤 기동한다.
+`/health`에서 HTTP 200과 DB 정상 응답을 확인한다. 운영 Compose에 정의된 Prometheus, Grafana와 수집기는 필요한 경우 별도로 기동한다.
 
-## 8. 운영 기동
+HTTPS로 공개할 때는 도메인을 서버 주소에 연결하고 80·443번 포트에서 요청을 받는 리버스 프록시를 앞에 둔다. 예를 들어 호스트에서 Caddy를 사용하면 사이트 주소 아래에 `reverse_proxy 127.0.0.1:8000`을 지정한다. 이 경우 EC2 Security Group에서 8000번 포트는 막고, 외부 네트워크에서 공개 도메인의 `/health`와 화면을 확인한다. 도메인이 준비되기 전에는 아래 SSH 포워딩으로 원격 VM의 화면을 점검할 수 있다. 이 점검과 공개 HTTPS 시연 검증은 각각 기록한다. [Caddy 리버스 프록시 설정](https://caddyserver.com/docs/quick-starts/reverse-proxy)
 
 ```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+# 배포 담당자의 로컬 컴퓨터에서 실행한다.
+ssh -N -L 18000:127.0.0.1:8000 ubuntu@SERVER_IP
+# 브라우저에서 http://127.0.0.1:18000/ 접속
 ```
 
-상태 확인:
+## 6. 용어와 관계 데이터 적용
+
+VM에 v239 원장과 검증할 관계 판정 파일을 준비한다. 아래의 `./v239.xlsx`와 `./relations.json`은 각 파일이 놓인 실제 경로로 바꾼다.
 
 ```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml ps
+prod cp ./v239.xlsx backend:/tmp/v239.xlsx
+prod exec backend python -m server.db.content_sync /tmp/v239.xlsx --sheet Cards
 ```
 
-Backend readiness:
+dry-run에서 신규·변경·동일·누락 개수와 `term_id`를 확인한다. 예상과 일치하면 같은 명령에 `--apply`를 붙여 반영한다. 신규 DB라면 원장 기준 용어 1,049개가 대응하는지 확인한다.
+
+관계 판정 파일에 35쌍 복원 결과를 반영한 뒤, 실제 배포 DB의 용어와 대조한다. 채택 후보 전체는 11,112쌍이며 약한 관계 735쌍이 포함된다. 실제 적재 범위를 결정한 뒤 해당 범위로 검증한다.
 
 ```bash
-curl -fsS http://127.0.0.1:${APP_PORT:-8000}/health
+prod cp ./relations.json backend:/tmp/relations.json
+prod exec backend python scripts/validate_relation_results.py /tmp/relations.json \
+  --normalized-output /tmp/relations.normalized.json \
+  --report-output /tmp/relation_validation_report.json
 ```
 
-## 9. 운영 서비스
+현재 검증 스크립트의 출력은 정규화 결과와 검증 보고서다. `glossary_links` 적재 절차를 별도로 확정하고, 적용 뒤 DB 행 수와 실제 카드의 관련 개념 이동을 확인한다.
 
-운영 Compose:
+## 7. 시연 전 체크리스트
 
-- `database`
-- `backend`
+- [ ] 외부 네트워크에서 서비스 URL과 `/health`에 접속할 수 있다.
+- [ ] 시연 계정으로 로그인하고 필수 / 전체 범위를 선택할 수 있다.
+- [ ] 실제 v239 카드에서 관련 개념으로 이동할 수 있다.
+- [ ] 신규 학습과 평가 후 복습 상태가 저장되며, 로그아웃·재접속과 백엔드 재기동 후에도 학습 상태를 확인할 수 있다.
+- [ ] 배포 커밋, 접속 주소, DB 데이터 확인 결과, 백업 파일을 기록했다.
 
-외부 host port:
-
-- Backend: `APP_PORT`
-
-PostgreSQL은 운영 환경에서 host port를 공개하지 않는다.
-Prometheus, Grafana, Node Exporter, cAdvisor는 최종 운영 Compose에 포함하지 않는다.
-
-## 10. OCI Monitoring 및 Alarm
-
-OCI Compute instance의 자원 상태는 OCI Monitoring에서 확인한다.
-
-주요 확인 대상:
-
-- CPU utilization
-- Memory utilization
-- Network traffic
-- Compute instance의 최근 자원 사용 추이
-
-운영 배포 후 Oracle Cloud Agent의 Compute Instance Monitoring plugin이 활성 상태인지 확인하고,
-OCI Console에서 실제 metric이 수집되는지 검증한다.
-
-필요한 자원 임계치와 상태 변화에는 OCI Alarms를 설정하고 Notifications를 연결한다.
-이 모니터링은 OCI가 수집하는 Compute metric을 기준으로 인프라 상태와 idle/reclamation 위험을 확인하는 용도로 사용한다.
-
-## 11. Health Check
+## 8. 운영 점검과 업데이트
 
 ```bash
-curl -i http://127.0.0.1:${APP_PORT:-8000}/health
+prod ps
+prod logs --tail=200 backend database
+
+# 변경을 적용하기 전에 배포 커밋과 환경변수를 확인하고 DB를 백업한다.
+prod config >/dev/null
+prod up -d --build database backend
+curl -fsS http://127.0.0.1:8000/health
 ```
 
-정상:
+애플리케이션 로그, 외부 HTTPS 응답, 인스턴스 상태를 각각 확인한다. EC2 기본 CloudWatch 지표를 확인하고 메모리·디스크 지표를 위한 CloudWatch Agent 및 알림, 외부 가용성 점검 방식은 후속 검토한다. 종료할 때는 `prod down`을 사용한다. DB 데이터는 호스트의 `POSTGRES_DATA_DIR`에서 관리한다.
 
-- HTTP 200
-- application status ok
-- database status ok
-
-DB 연결 실패:
-
-- HTTP 503
-- degraded
-
-Docker의 Backend healthcheck도 같은 endpoint를 사용한다.
-
-## 12. OCI Health Checks
-
-외부 서비스 가용성 확인에는 OCI Health Checks를 사용한다.
-
-대상 endpoint:
-
-```text
-https://<service-host>/health
-```
-
-정상 조건:
-
-- 외부 네트워크에서 endpoint 접근 가능
-- HTTP 200
-- application status ok
-- database status ok
-
-Docker healthcheck는 VM 내부 readiness를 확인하고,
-OCI Health Checks는 VM 외부에서 실제 서비스 접근 가능 여부를 확인한다.
-
-Health Check가 실패하면 OCI network/security rule, 공개 서비스 port, FastAPI, PostgreSQL 순서로 원인을 분리한다.
-
-## 13. Terraform IaC 재현
-
-Terraform 작업은 첫 OCI 운영 배포와 운영 검증이 끝난 뒤 수행한다.
-
-기본 순서:
-
-```text
-1. OCI Console에서 실제 인프라 구성
-2. Docker Compose 서비스 배포
-3. DB 영속성 및 backup/restore 검증
-4. OCI Monitoring / Alarm / Health Checks 검증
-5. 검증된 구성을 Terraform으로 코드화
-6. terraform plan 확인
-7. 안전한 검증 환경에서 terraform apply 기준 재현 가능성 확인
-```
-
-기본 디렉터리:
-
-```text
-infra/
-└─ terraform/
-   └─ oci/
-```
-
-Terraform 대상은 실제 배포에서 사용한 OCI 리소스를 기준으로 한다.
-
-- VCN / Subnet
-- Internet Gateway / Route
-- Security List 또는 NSG
-- A1 Compute
-- Block Volume 및 attachment
-- Object Storage
-- OCI Monitoring / Alarm / Notification
-- OCI Health Checks
-
-애플리케이션 실행 자체는 Terraform으로 옮기지 않고,
-생성된 VM에서 기존 `docker-compose.prod.yml`을 사용한다.
-
-Terraform state와 실제 secret 값은 Git에 커밋하지 않는다.
-
-```text
-.terraform/
-*.tfstate
-*.tfstate.*
-terraform.tfvars
-```
-
-공유가 필요한 입력 예시는 `terraform.tfvars.example`로 관리한다.
-
-OCI에서 AWS 등으로 이전할 경우 OCI용 `.tf` 리소스를 그대로 재사용한다고 가정하지 않는다.
-`infra/terraform/aws`를 별도로 두고, OCI IaC에 기록된 네트워크·Compute·Storage·Monitoring 요구사항을 AWS 리소스로 대응시킨다.
-
-## 14. PostgreSQL 백업
-
-수동 실행:
+## 9. PostgreSQL 백업과 복구
 
 ```bash
-./scripts/backup_postgres.sh
+bash scripts/backup_postgres.sh
 ```
 
-백업 내용:
+스크립트는 PostgreSQL 커스텀 형식 덤프와 SHA-256 검증 파일을 생성한다. 기본 로컬 보관 경로의 보관 기간은 14일이다. VM 밖에 백업할 때는 덤프와 검증 파일을 함께 복사한다. AWS S3 자동 업로드와 백업 스케줄은 별도의 후속 작업이다.
 
-- PostgreSQL custom-format dump
-- SHA-256 checksum
-- retention 적용
-- `OCI_BACKUP_BUCKET` 설정 시 OCI Object Storage 업로드
-
-기본 로컬 경로:
-
-```text
-/srv/connected-it-learning/backups
-```
-
-기본 보관 기간:
-
-```text
-14일
-```
-
-자동 주기 실행은 host의 cron/systemd timer 등 운영 환경에서 별도로 등록한다. 현재 repository에는 scheduler 자체는 포함하지 않는다.
-
-## 15. PostgreSQL 복구
+복구는 먼저 테스트 DB에서 검증한다. 현재 복구 스크립트는 대상 DB를 삭제한 뒤 다시 생성하므로, 운영에서 실행할 때는 대상 DB명과 별도 백업을 확인하고 점검 시간에 실행한다.
 
 ```bash
-./scripts/restore_postgres.sh /path/to/connected_it_learning_YYYYMMDDTHHMMSSZ.dump
+bash scripts/restore_postgres.sh /path/to/connected_it_learning_YYYYMMDDTHHMMSSZ.dump
 ```
 
-복구 순서:
-
-1. env 및 dump 확인
-2. checksum이 있으면 검증
-3. database 기동
-4. dump archive 검증
-5. backend 중지
-6. 기존 DB drop
-7. DB recreate
-8. restore
-9. backend 재기동
-
-복구는 기존 운영 DB를 교체하므로 실행 전 대상 dump와 환경을 확인해야 한다.
-
-## 16. 애플리케이션 업데이트
-
-코드 갱신 후:
-
-```bash
-git pull --ff-only
-docker compose --env-file .env.production -f docker-compose.prod.yml config >/dev/null
-docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
-```
-
-확인:
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml ps
-curl -fsS http://127.0.0.1:${APP_PORT:-8000}/health
-```
-
-변경 전 DB 백업이 필요한 배포라면 먼저 `backup_postgres.sh`를 실행한다.
-
-## 17. 로그 확인
-
-전체:
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml logs --tail=200
-```
-
-Backend:
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml logs -f backend
-```
-
-Database:
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml logs -f database
-```
-
-## 18. 실제 학습 데이터 적용
-
-최종 Excel 데이터 준비 후 먼저 dry-run한다.
-
-```bash
-cd backend
-python -m server.db.content_sync /path/to/master.xlsx
-```
-
-결과를 확인한 뒤:
-
-```bash
-python -m server.db.content_sync /path/to/master.xlsx --apply
-```
-
-실제 데이터 전환이 완료되면 개발용 `demo_seed.json`과 애플리케이션 시작 시 자동 seed 로더를 제거한다.
-
-## 19. 관계 데이터 작업
-
-후보 생성:
-
-```bash
-cd backend
-python scripts/generate_relation_candidates.py
-```
-
-판정 결과 검증:
-
-```bash
-python scripts/validate_relation_results.py /path/to/relations.json \
-  --normalized-output data/generated/relations.normalized.json \
-  --report-output data/generated/relation_validation_report.json
-```
-
-두 명령 모두 현재 설계상 DB 관계를 직접 쓰지 않는다.
-
-## 20. 종료
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml down
-```
-
-운영 DB 데이터는 host persistent path에 있으므로 일반 `down`만으로 삭제되지 않는다.
-
-운영 PostgreSQL 경로나 Block Volume을 직접 삭제하는 명령은 배포 절차에 포함하지 않는다.
+복구 후 `/health`, 용어·관계 행 수, 학습 기록 조회를 확인한다. Terraform 재현은 첫 AWS 배포 구성이 검증된 뒤 `infra/terraform/aws`에서 진행한다. VPC, Subnet, Internet Gateway, Route Table, Security Group, EC2, EBS 및 실제 채택한 운영 리소스를 대상으로 한다. state와 secret은 Git에 저장하지 않는다.
