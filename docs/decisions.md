@@ -59,7 +59,7 @@
 
 ### 실제 학습 데이터 운영
 
-현재 JSON seed loader는 개발용 데모 데이터를 적재하기 위한 구조로 사용한다.
+애플리케이션 시작 시 개발용 데모 데이터를 자동 적재하지 않는다.
 
 실제 학습 데이터의 **canonical source는 Excel 원본 파일**로 관리한다.
 필요하면 같은 원본을 CSV 또는 Anki로 변환할 수 있지만,
@@ -73,15 +73,15 @@
 - CSV 또는 Anki로 변환하더라도 `term_id` 필드를 보존
 - PostgreSQL `glossary.term_id`에도 같은 값을 Primary Key로 사용
 
-현재 최신 실제 학습 데이터 작업본은 `Beginner_IT_Linux_Network_FullDeck_v157.xlsx`이다.
+현재 최신 실제 학습 데이터 작업본은 `Beginner_IT_Linux_Network_FullDeck_v239_term_id.xlsx`이다.
 
-- 카드 수: 1,006
-- `priority_level = 1`: 527개
-- `priority_level = 2`: 479개
+- 카드 수: 1,049
+- `priority_level = 1`: 605개
+- `priority_level = 2`: 444개
 - 현재 `priority_level = 3` 데이터 없음
 - Domain Tag: 10종
 
-v157은 현재 데이터 통합 작업의 기준 버전이며, 최종 PostgreSQL 적재 전 학습 데이터 자체는 추가 수정될 수 있다.
+v239는 현재 기준 원장이며 영구 term_id 부여 및 로컬 PostgreSQL 동기화를 완료하였다.
 
 동기화 CLI는 Excel 또는 CSV master data를 읽어 `term_id` 기준으로 비교한다.
 
@@ -276,10 +276,10 @@ v157은 현재 데이터 통합 작업의 기준 버전이며, 최종 PostgreSQL
 - **필수**: `priority_level = 1`
 - **전체**: `priority_level <= 2`
 
-현재 최신 학습 데이터 작업본 v157 기준:
+현재 최신 학습 데이터 작업본 v239 기준:
 
-- 필수: 527개
-- 전체: 1,006개
+- 필수: 605개
+- 전체: 1,049개
 
 기존 `권장` 선택지는 최종 사용자 화면에서 제거한다.
 
@@ -345,7 +345,7 @@ glossary_links
 - `Gemini Embedding 2`
   - Google AI Studio / Gemini API를 사용
 - `OpenAI text-embedding-3-large`
-  - OpenRouter API를 사용
+  - OpenAI API를 직접 사용
 - `multilingual-e5-large`
   - 로컬 환경에서 직접 실행
 
@@ -379,6 +379,18 @@ Hybrid Retrieval의 전체 구조인
 `Embedding Vector Search + BM25 + RRF → Top-N 후보 → 의미 판정 → 그래프 검증`
 은 유지한다.
 
+
+### 임베딩 비교 결과 및 관계 판정 현황
+
+| 모델 | 차원 | Recall@5 | Recall@10 | Recall@20 |
+| --- | ---: | ---: | ---: | ---: |
+| multilingual-e5-large | 1024 | 54% | 76% | 87% |
+| Gemini Embedding 2 | 768 | 58% | 79% | 88% |
+| OpenAI text-embedding-3-large | 3072 | 61% | 78% | 88% |
+
+Gemini Embedding 2를 Recall@20 공동 최고, Recall@10 최고 및 기존 파이프라인 호환성을 근거로 선정하였다. 임베딩 캐시를 재사용한다.
+
+후보 13,663쌍의 1차 판정 결과 채택 11,077쌍, 제외 2,586쌍이다. 제외 전수 재검토 후 35쌍 복원을 결정하였다. 복원 기준 채택 11,112쌍, 제외 2,551쌍, 약한 관계 735쌍이다. 제외는 용어 삭제가 아니라 관계 미생성을 의미한다. 최종 파일 반영, 약한 관계 적재 범위 결정 및 DB 적재는 남아 있다.
 
 ### 관계를 반영한 신규 학습 순서
 
@@ -890,7 +902,7 @@ React 등 별도의 SPA Frontend Framework는
 완전한 무채색 UI가 아니라
 Domain Tag를 구분하기 위한 제한된 강조 색상을 사용한다.
 
-현재 최신 학습 데이터 작업본 v157의 Domain Tag는 다음 10종이다.
+현재 최신 학습 데이터 작업본 v239의 Domain Tag는 다음 10종이다.
 
 - Computer Fundamentals
 - Linux
@@ -981,146 +993,87 @@ Domain Tag를 구분하기 위한 제한된 강조 색상을 사용한다.
 - 위 조기 500개 달성은 일반 해금과 구분되는 **특별 업적**으로 처리하고 일반 해금보다 특별한 메시지를 표시
 
 
-### Cloud 배포 환경 — 확정
+### Cloud 배포 환경 — 확정 (2026-12-09)
 
-1차 배포 환경은 **Oracle Cloud Infrastructure(OCI) A1 Compute**로 확정한다.
+기존 OCI 배포 계획을 AWS 서울 리전으로 변경한다. 교육 과정 담당 강사의 의견, AWS 인프라 구축 경험 및 AWS SAA 학습과의 연계성을 고려하였다. OCI와 AWS의 실제 서비스 성능 우열은 실측하지 않았다.
 
-기본 구성:
+#### 배포 아키텍처 비교
 
-```text
-OCI South Korea Central (Seoul)
-A1 VM
-1 OCPU
-4GB RAM
-Ubuntu
-└─ Docker Compose
-   ├─ FastAPI
-   └─ PostgreSQL
-```
+| 구성 | 월 예상 비용 |
+| --- | ---: |
+| 단일 EC2 + 컨테이너 PostgreSQL | $44.49 |
+| Public EC2 + Private EC2 PostgreSQL + NAT Gateway | $110.19 |
+| Public EC2 + Private RDS PostgreSQL | $64.40 |
 
-운영 환경은 로컬 개발 환경과 분리한다.
+월 730시간 온디맨드, 자체 모니터링 포함 추정치다. **EC2 + Private RDS + 자체 모니터링**을 선택한다. 단일 EC2 대비 월 $19.91 증가로 앱과 DB의 실행 환경을 분리하고 관리형 DB, 자동 백업 및 복구, Private Subnet 접근 제어를 활용할 수 있다. Private EC2의 NAT Gateway 비용을 회피하며 AWS 주요 서비스의 구축 경험도 확보한다.
 
-- 로컬 개발: `docker-compose.yml`
-- 운영 배포: `docker-compose.prod.yml`
-- 운영 Backend는 소스 bind mount와 `--reload`를 사용하지 않음
-- PostgreSQL `5432` 포트는 운영 환경에서 host에 공개하지 않음
-- FastAPI와 PostgreSQL은 Docker Compose 내부 network로 통신
-- 두 서비스 모두 `restart: unless-stopped` 적용
+#### 고가용성 구성 검토
 
-실제 운영 환경변수는 Git에 저장하지 않는다.
+| 구성 | 월 예상 비용 |
+| --- | ---: |
+| EC2 1대 + RDS Single-AZ | $64.40 |
+| RDS만 Multi-AZ | $86.00 |
+| EC2 이중화 + ALB | $137.50 |
+| EC2 이중화 + ALB + RDS Multi-AZ | $159.10 |
 
-- 실제 파일: `.env.production`
-- 예시 파일: `.env.production.example`
-- DB 계정, 비밀번호, `DATABASE_URL`, `SESSION_SECRET`, 서비스 포트, 데이터·백업 경로를 환경변수로 관리
+전체 이중화는 월 $94.70 추가, 약 2.47배 비용이 필요하므로 현재 규모와 예산에서는 보류한다. 위 수치는 앞서 검토한 설계 추정치이며 실제 청구액은 아니다.
 
-PostgreSQL 데이터는 컨테이너 내부가 아니라 host의 영속 경로를 bind mount한다.
+Public Subnet 2개와 Private Subnet 2개를 서로 다른 두 AZ에 구성하되 EC2와 RDS는 각각 한 대만 운영한다. 추가 서브넷 자체에는 비용이 발생하지 않는다. ALB, Auto Scaling, RDS Multi-AZ는 보류한다. 현재 구성은 고가용성을 보장하지 않으며 백업·복구, 컨테이너 자동 재시작, 모니터링 및 인프라 재현성에 집중한다.
 
-```text
-/srv/connected-it-learning/postgres
-→ /var/lib/postgresql/data
-```
+#### 최종 인프라 구성
 
-실제 OCI 배포에서는 이 경로를 별도 Block Volume에 배치해
-컨테이너 재생성·업데이트와 DB 데이터를 분리한다.
+| 영역 | 구성 |
+| --- | --- |
+| Region | Seoul (ap-northeast-2) |
+| VPC / AZ | 1개 / 2개 |
+| Public / Private Subnet | 각각 2개 |
+| Network | Internet Gateway, Route Table, Security Group |
+| Compute | EC2 t3.medium, 2 vCPU / 4GB RAM, Ubuntu |
+| EC2 Storage | EBS gp3 20GB |
+| Database | RDS PostgreSQL db.t4g.micro, gp3 20GB, Single-AZ |
+| DB Public Access | 비활성화 |
+| 관리자 접속 | SSM Session Manager |
+| 접근 제어 | IAM Role / Security Group |
+| Container | Docker / Docker Compose |
+| 외부 백업 | S3 |
+| NAT Gateway | 사용하지 않음 |
+| IaC | Terraform |
 
-백업은 DB 영속성과 별도로 관리한다.
+EC2와 RDS는 초기 동일 AZ에 배치하며 실제 자원 사용량과 성능에 따라 사양을 조정한다. 개발 환경은 기존 PostgreSQL 컨테이너를 유지하고 운영 환경에서만 RDS를 사용한다. 운영 환경변수는 Git에 저장하지 않는다.
 
-- `scripts/backup_postgres.sh`
-  - PostgreSQL custom-format dump 생성
-  - SHA-256 checksum 생성
-  - 로컬 백업 보관 기간 적용
-  - `OCI_BACKUP_BUCKET`이 설정된 경우 OCI Object Storage에 dump와 checksum 업로드
-- `scripts/restore_postgres.sh`
-  - checksum 검증
-  - Backend 중지
-  - DB 복원
-  - Backend 재기동
+#### 관리자 접속 및 보안
 
-기본 백업 경로:
+SSH 대신 SSM Session Manager를 사용한다. SSH 포트 및 키 관리 부담을 줄이고 IAM 기반 접근 제어, CloudTrail API 활동 추적, Port Forwarding을 활용한다. EC2에 SSM Agent 및 필요한 IAM Role을 구성한다.
 
-```text
-/srv/connected-it-learning/backups
-```
-
-VM 자체 장애나 재생성에 대비해 운영 단계에서는 OCI Object Storage를 VM 외부 백업 위치로 사용한다.
+- SSH 22번 포트 미개방
+- 웹서비스에 필요한 포트만 외부 허용
+- RDS 5432는 애플리케이션 EC2 Security Group에서만 허용
+- Grafana는 SSM Port Forwarding으로 접근
+- Prometheus 및 Exporter 포트 외부 미공개
 
 ### 운영 모니터링 — 확정
 
-운영 모니터링은 기존 Prometheus + Grafana 자체 운영 구조에서 **OCI Monitoring + OCI Health Checks** 기반으로 변경한다.
+| 구성 요소 | 역할 |
+| --- | --- |
+| CloudWatch | EC2 및 RDS 인프라 상태 관측 |
+| Prometheus | 애플리케이션 및 시스템 메트릭 수집 |
+| Grafana | 메트릭 시각화 |
+| Node Exporter | EC2 호스트 자원 상태 수집 |
+| cAdvisor | Docker 컨테이너 자원 상태 수집 |
+| Docker healthcheck | 컨테이너 상태 확인 |
+| FastAPI /health | 애플리케이션 및 DB readiness |
 
-단일 OCI VM 규모에서는 Prometheus, Grafana, Node Exporter, cAdvisor를 별도 컨테이너로 운영하는 것보다 OCI가 제공하는 인프라 모니터링을 사용하는 편이 운영 복잡도가 낮고, OCI Compute의 실제 자원 사용 상태를 직접 확인하는 목적에도 더 적합하다고 판단한다.
+CloudWatch만 사용하는 대안도 검토했으나 기존 자체 모니터링 구현을 활용하고 애플리케이션·컨테이너 수준 운영 경험을 확보하기 위해 병행한다. 자체 모니터링 메모리 사용량을 고려해 EC2 초기 사양을 2GB에서 4GB로 상향한다.
 
-- **OCI Monitoring**: Compute VM의 CPU, Memory, Network 등 인프라 자원 상태와 사용 추이를 확인
-- **OCI Alarms / Notifications**: 필요한 자원 임계치와 상태 변화에 대한 알림
-- **OCI Health Checks**: 외부에서 서비스 `/health` endpoint의 가용성을 확인
-- **Docker healthcheck**: VM 내부에서 Backend와 PostgreSQL readiness를 확인
-- Prometheus, Grafana, Node Exporter, cAdvisor는 최종 운영 구성에서 제거
+### 데이터 영속성 및 백업
 
-OCI Monitoring은 인프라 상태를, OCI Health Checks는 외부 서비스 가용성을 담당하도록 책임을 분리한다.
+RDS 자동 백업 및 스냅샷과 PostgreSQL 논리 백업 및 S3 외부 보관을 적용할 예정이다. S3는 비공개로 유지하고 IAM Role에 필요한 권한만 부여한다. 기존 백업·복구 스크립트는 RDS 연결 방식에 맞게 수정한다.
 
 ### Infrastructure as Code — 확정
 
-OCI의 첫 운영 배포는 **OCI Console에서 직접 인프라를 구성하고 실제 서비스가 정상 동작하는지 검증한 뒤**, 동일한 인프라를 **Terraform으로 재현 가능한 형태로 코드화**한다.
+AWS Console에서 최초 인프라를 구성하고 실제 배포와 운영을 검증한 뒤 infra/terraform/aws에서 Terraform으로 코드화한다. Terraform은 최초 배포의 선행 조건이 아니다. state와 실제 secret은 Git에 저장하지 않는다.
 
-순서는 다음과 같이 고정한다.
-
-```text
-OCI Console에서 최초 인프라 구성
-→ Docker Compose로 실제 서비스 배포
-→ DB 영속성·백업·Monitoring·Alarm·Health Check 운영 검증
-→ 동일 OCI 인프라를 Terraform으로 IaC화
-→ terraform plan / apply 기준 재현 가능성 검증
-```
-
-Terraform을 첫 배포의 선행 조건으로 두지 않는다.
-
-- VCN, Subnet, Internet Gateway, Route, Security, Compute, Block Volume 등 실제 OCI 리소스 구조를 먼저 직접 이해하고 검증
-- Terraform 작업 때문에 실제 서비스 배포 완료가 늦어지는 것을 방지
-- 이미 검증한 운영 구성을 코드로 옮겨 Terraform 리소스와 실제 인프라의 대응을 명확히 함
-
-Terraform 도입 목적:
-
-- OCI 인프라 구성을 코드로 남겨 재현 가능하게 관리
-- 인프라 변경 사항을 Git에서 추적
-- VM 재생성 또는 환경 재구축 시 수동 클릭 절차를 줄임
-- 향후 OCI에서 AWS 등 다른 클라우드로 이전할 때 현재 서비스의 인프라 요구사항을 명시적인 코드로 참조
-
-Terraform은 애플리케이션 실행을 대체하지 않는다.
-
-- Terraform: VCN / Subnet / Routing / Security / Compute / Block Volume / Object Storage / Monitoring / Alarm / Health Check 등 클라우드 인프라 구성
-- Docker Compose: VM 내부의 FastAPI + PostgreSQL 애플리케이션 실행
-
-OCI에서 AWS로 이전할 때 OCI Terraform 코드를 그대로 재사용할 수 있다고 가정하지 않는다.
-Provider와 리소스 구조가 다르므로 AWS용 Terraform 코드는 별도로 작성하되,
-OCI IaC에 기록된 인프라 요구사항과 구성 원칙을 이전의 기준으로 사용한다.
-
-Repository의 기본 구조:
-
-```text
-infra/
-└─ terraform/
-   └─ oci/
-```
-
-향후 AWS 이전 시:
-
-```text
-infra/
-└─ terraform/
-   ├─ oci/
-   └─ aws/
-```
-
-로 provider별 구성을 분리한다.
-
-Terraform state와 실제 환경별 secret 값은 Git에 저장하지 않는다.
-
-- `.terraform/`
-- `*.tfstate`
-- `*.tfstate.*`
-- 실제 `terraform.tfvars`
-
-Git에는 필요한 경우 `terraform.tfvars.example`만 제공한다.
+월 기본 예상 비용은 $64.40이며 데이터 전송량, 백업, CloudWatch, CPU 크레딧 및 세금에 따라 실제 비용은 달라질 수 있다.
 
 ### 개발 환경 및 기술 구성
 
@@ -1131,9 +1084,9 @@ Git에는 필요한 경우 `terraform.tfvars.example`만 제공한다.
 - Frontend: Jinja2 / HTML / CSS / Vanilla JavaScript
 - Client-Server Communication: Fetch API
 - MCP Server: 1차 개인 프로젝트 범위에서 사용하지 않음
-- Deployment: Oracle Cloud Infrastructure(OCI) A1 Compute
-- Infrastructure as Code: Terraform (OCI 최초 배포·운영 검증 후 재현 단계)
-- Monitoring: OCI Monitoring / OCI Alarms & Notifications / OCI Health Checks
+- Deployment: AWS EC2 + Private RDS PostgreSQL
+- Infrastructure as Code: Terraform (AWS 최초 배포·운영 검증 후 재현 단계)
+- Monitoring: CloudWatch / Prometheus / Grafana / Node Exporter / cAdvisor
 
 개발 환경:
 
