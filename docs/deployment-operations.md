@@ -1,10 +1,10 @@
 # Deployment and Operations
 
-## 1. 첫 AWS 배포 범위
+## 운영 목표
 
-첫 시연 환경은 **AWS 서울 리전(`ap-northeast-2`)의 EC2**에 배포한다. 단일 Ubuntu EC2 인스턴스에서 기존 Docker Compose로 FastAPI와 PostgreSQL을 실행한다. 인스턴스 유형과 사양은 배포 시 확정한다.
+AWS 서울(ap-northeast-2), VPC 1개, 2 AZ, Public Subnet 2개 및 Private Subnet 2개. EC2 t3.medium (Ubuntu, EBS gp3 20GB) 1대와 Private RDS PostgreSQL db.t4g.micro (gp3 20GB, Single-AZ, Public Access Disabled)를 초기 동일 AZ에 배치한다. 두 Private Subnet은 DB Subnet Group에 포함한다. ALB, Auto Scaling, Multi-AZ, NAT Gateway는 도입하지 않는다. SSM Session Manager 및 IAM Role을 사용하고 SSH 22는 개방하지 않는다. RDS 5432는 EC2 Security Group에서만 허용한다. HTTPS 웹 포트만 외부 공개하고 Grafana는 SSM Port Forwarding으로 접근한다. CloudWatch와 Prometheus, Grafana, Node Exporter, cAdvisor를 병행한다. RDS 자동 백업 및 S3 논리 백업을 계획한다.
 
-부트캠프 계정의 배포 권한을 확인한 뒤 VM을 만든다. 기본 배포 범위는 애플리케이션과 DB이며, 도메인과 HTTPS, 외부 백업, 운영 알림은 아래 항목별로 검증 상태를 기록한다.
+운영 Compose와 백업 스크립트는 아직 RDS 전환 전이다.
 
 ## 2. 로컬 실행과 회귀 테스트
 
@@ -17,52 +17,87 @@ curl -fsS http://127.0.0.1:8000/health
 docker compose -f docker-compose.test.yml run --build --rm tests
 ```
 
-## 3. AWS 호스트 준비
 
-1. AWS 서울 리전에 VPC와 Subnet을 구성하고 Internet Gateway를 연결한다. 공개 Subnet의 Route Table에 인터넷 기본 경로를 설정한다. Ubuntu EC2 인스턴스와 EBS를 준비하고 퍼블릭 IPv4를 할당한다. 주소 유지가 필요하면 Elastic IP 사용을 검토한다.
-2. Security Group에서 SSH는 배포 담당자의 IP로 제한한다. HTTPS 프록시를 사용할 때는 80·443번 포트를 열고 PostgreSQL 5432와 Grafana 3000은 외부에 공개하지 않는다.
-3. Ubuntu에 Docker Engine과 Compose 플러그인을 설치하고, 배포 계정에서 `docker version`과 `docker compose version`이 동작하는지 확인한다.
-4. VM에 프로젝트 저장소를 내려받고 배포할 커밋으로 이동한다. 이후 명령은 저장소 루트에서 같은 셸 세션으로 실행한다.
+## Terraform 기반 구축 및 State 관리
 
-설치·구성 참조 [EC2 사용자 가이드](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html), [VPC 사용자 가이드](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html), [Ubuntu Docker 설치](https://docs.docker.com/engine/install/ubuntu/)
+Terraform은 최초 인프라 구축부터 적용한다. CLI 및 AWS Provider는 무료이며 HCP Terraform/Enterprise는 사용하지 않는다. State 전용 S3 버킷과 DB 백업 버킷을 분리한다. State 버킷은 Versioning, SSE-S3, Public Access Block, IAM 최소 권한, S3 네이티브 locking(use_lockfile=true, DynamoDB 미사용)을 적용한다. infra/terraform/bootstrap에서 로컬 state로 버킷을 생성한 뒤 bootstrap state도 별도 key로 원격 이전한다. 서비스 구성은 infra/terraform/aws에서 별도 key를 사용한다. State 저장소는 서비스 인프라와 생명주기를 분리한다. state, secret, tfvars, plan 파일은 Git에서 제외하고 .terraform.lock.hcl과 변수 예시는 보존한다. 두 작업 PC에서 동일 backend를 참조한다. AWS Console은 상태 확인 및 운영 점검에 사용한다.
 
-## 4. 환경변수와 데이터 디렉터리
+초기 파일 구성안: bootstrap/{versions,providers,main,variables,outputs}.tf 및 aws/{versions,providers,backend,variables,network,security,iam,ec2,rds,s3,outputs}.tf, terraform.tfvars.example.
 
-새 배포에서만 `.env.production.example`을 복사한다. 파일을 저장소에 올리지 않는다.
+### Bootstrap
 
 ```bash
-(umask 077; cp -n .env.production.example .env.production)
-chmod 600 .env.production
-sudo install -d /srv/connected-it-learning/postgres
-sudo install -d -m 750 -o "$(id -u)" -g "$(id -g)" /srv/connected-it-learning/backups
+terraform version
+aws --version
+aws sts get-caller-identity
+cd infra/terraform/bootstrap
+terraform init
+terraform fmt -check -recursive
+terraform validate
+terraform plan -out=tfplan
+terraform apply tfplan
 ```
 
-- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`를 정하고, `DATABASE_URL`에도 같은 DB명과 접속 정보를 지정한다. 컨테이너 내부 DB 호스트는 `database`다. URL에 들어가는 비밀번호의 특수문자는 URL 인코딩한다.
-- `SESSION_SECRET`은 충분히 긴 랜덤 값으로 설정한다. `APP_PORT`는 아래 예시에서 기본값 8000을 사용한다.
-- `POSTGRES_DATA_DIR`은 EBS의 영속 디스크 경로로 설정한다. 기본값은 `/srv/connected-it-learning/postgres`이며 DB 컨테이너의 데이터 디렉터리에 마운트된다.
-- `POSTGRES_BACKUP_DIR`은 배포 계정이 쓸 수 있는 경로로 설정한다. 별도 EBS를 사용한다면 파일시스템 마운트 및 재부팅 후 마운트 유지 여부를 먼저 확인한다. 아래 백업 명령은 기본 경로 `/srv/connected-it-learning/backups`를 기준으로 한다.
-- AWS 배포에서는 `OCI_BACKUP_BUCKET`을 빈 값으로 둔다. 현행 스크립트의 외부 업로드는 OCI 전용이다.
+버킷 생성 후 bootstrap backend를 설정하고 terraform init -migrate-state로 별도 key에 이전한다. 운영 backend 예시:
 
-## 5. 애플리케이션 기동과 접속
+```hcl
+terraform {
+  backend "s3" {
+    bucket = "PROJECT_STATE_BUCKET"
+    key = "production/terraform.tfstate"
+    region = "ap-northeast-2"
+    encrypt = true
+    use_lockfile = true
+  }
+}
+```
+
+### 운영 인프라
+
+저장소 루트에서 실행한다.
+
+```bash
+cd infra/terraform/aws
+terraform init
+terraform fmt -check -recursive
+terraform validate
+terraform plan -out=tfplan
+# 계획 검토 후
+terraform apply tfplan
+terraform output
+```
+
+적용 전 리전, 서브넷, EC2/RDS 수량, RDS 비공개, SSM IAM, 포트 제한, 불필요한 NAT/ALB 미생성, 예상하지 않은 삭제/교체를 확인한다. plan은 비용 견적이 아니다. 다른 PC에서는 동일 계정과 backend 설정으로 terraform init, terraform state list, terraform plan을 실행한다. 활성 작업의 lock을 강제 해제하지 않는다. 운영 DB 및 State 버킷을 보호하고 destroy를 일반 종료 수단으로 사용하지 않는다.
+
+월 기본 운영비 추정 $64.40, S3 Remote Backend 추가 $0.10 미만, 합계 약 $64.50. 실제 청구액은 세금, 트래픽, 백업, 로그 및 CPU 크레딧 등에 따라 달라진다.
+
+현재 Terraform 코드는 구현 예정이며 아래 명령은 구현 이후 적용한다.
+
+## SSM 및 RDS 연결
+
+SSM Agent와 AmazonSSMManagedInstanceCore 정책을 구성하고 관리자 IAM 권한 및 아웃바운드 HTTPS를 확인한다. EC2는 Public IPv4 및 인터넷 경로를 사용한다. RDS는 비공개이며 DB Security Group은 EC2 SG의 5432만 허용한다.
+
+```bash
+aws ssm start-session --target i-INSTANCE_ID --region ap-northeast-2
+```
+
+EC2에서 실제 RDS endpoint를 지정하고 확인한다.
+
+```bash
+getent hosts "$RDS_ENDPOINT"
+nc -vz "$RDS_ENDPOINT" 5432
+```
+
+## 운영 환경 준비 및 Compose 전환
+
+Ubuntu에 Docker Engine과 Compose Plugin을 설치하고 저장소를 clone한다. .env.production.example을 복사하여 권한 600으로 제한한다. DATABASE_URL은 실제 RDS endpoint, DB명, 앱 계정 및 URL 인코딩한 비밀번호를 사용한다. RDS CA 인증서 및 sslmode=verify-full 설정을 검증한다. SESSION_SECRET 및 Grafana 관리자 비밀번호를 설정한다. Grafana는 localhost 바인딩을 유지한다. 운영 database 서비스와 backend 의존성, DB bind mount를 제거하고 backend 및 모니터링 서비스와 healthcheck를 유지한다. 개발 Compose는 유지한다. 아래는 전환 후 명령이다.
 
 ```bash
 prod() { docker compose --env-file .env.production -f docker-compose.prod.yml "$@"; }
-
 prod config >/dev/null
-prod up -d --build database backend
+prod up -d --build
 prod ps
 curl -fsS http://127.0.0.1:8000/health
-git rev-parse HEAD
-```
-
-`/health`에서 HTTP 200과 DB 정상 응답을 확인한다. 운영 Compose에 정의된 Prometheus, Grafana와 수집기는 필요한 경우 별도로 기동한다.
-
-HTTPS로 공개할 때는 도메인을 서버 주소에 연결하고 80·443번 포트에서 요청을 받는 리버스 프록시를 앞에 둔다. 예를 들어 호스트에서 Caddy를 사용하면 사이트 주소 아래에 `reverse_proxy 127.0.0.1:8000`을 지정한다. 이 경우 EC2 Security Group에서 8000번 포트는 막고, 외부 네트워크에서 공개 도메인의 `/health`와 화면을 확인한다. 도메인이 준비되기 전에는 아래 SSH 포워딩으로 원격 VM의 화면을 점검할 수 있다. 이 점검과 공개 HTTPS 시연 검증은 각각 기록한다. [Caddy 리버스 프록시 설정](https://caddyserver.com/docs/quick-starts/reverse-proxy)
-
-```bash
-# 배포 담당자의 로컬 컴퓨터에서 실행한다.
-ssh -N -L 18000:127.0.0.1:8000 ubuntu@SERVER_IP
-# 브라우저에서 http://127.0.0.1:18000/ 접속
 ```
 
 ## 6. 용어와 관계 데이터 적용
@@ -87,40 +122,31 @@ prod exec backend python scripts/validate_relation_results.py /tmp/relations.jso
 
 현재 검증 스크립트의 출력은 정규화 결과와 검증 보고서다. `glossary_links` 적재 절차를 별도로 확정하고, 적용 뒤 DB 행 수와 실제 카드의 관련 개념 이동을 확인한다.
 
-## 7. 시연 전 체크리스트
 
-- [ ] 외부 네트워크에서 서비스 URL과 `/health`에 접속할 수 있다.
-- [ ] 시연 계정으로 로그인하고 필수 / 전체 범위를 선택할 수 있다.
-- [ ] 실제 v239 카드에서 관련 개념으로 이동할 수 있다.
-- [ ] 신규 학습과 평가 후 복습 상태가 저장되며, 로그아웃·재접속과 백엔드 재기동 후에도 학습 상태를 확인할 수 있다.
-- [ ] 배포 커밋, 접속 주소, DB 데이터 확인 결과, 백업 파일을 기록했다.
+## 외부 접속 및 모니터링
 
-## 8. 운영 점검과 업데이트
+HTTPS 도메인, 인증서 및 리버스 프록시는 배포 단계에서 검증한다. 8000, 3000 및 exporter 포트는 인터넷에 공개하지 않는다. 내부 /health와 외부 HTTPS 응답을 별도로 확인한다. Grafana 접근 예시:
 
 ```bash
-prod ps
-prod logs --tail=200 backend database
-
-# 변경을 적용하기 전에 배포 커밋과 환경변수를 확인하고 DB를 백업한다.
-prod config >/dev/null
-prod up -d --build database backend
-curl -fsS http://127.0.0.1:8000/health
+aws ssm start-session --target i-INSTANCE_ID --document-name AWS-StartPortForwardingSession --parameters '{"portNumber":["3000"],"localPortNumber":["13000"]}' --region ap-northeast-2
 ```
 
-애플리케이션 로그, 외부 HTTPS 응답, 인스턴스 상태를 각각 확인한다. EC2 기본 CloudWatch 지표를 확인하고 메모리·디스크 지표를 위한 CloudWatch Agent 및 알림, 외부 가용성 점검 방식은 후속 검토한다. 종료할 때는 `prod down`을 사용한다. DB 데이터는 호스트의 `POSTGRES_DATA_DIR`에서 관리한다.
+브라우저 localhost:13000에서 Grafana 확인. 앱 임시 점검은 portNumber 8000, localPortNumber 18000을 사용한다. CloudWatch EC2/RDS 기본 지표, Prometheus targets, FastAPI 요청량/응답 시간/오류율, Node Exporter 및 cAdvisor 지표를 검증한다. 알림 세부 구성은 후속 결정한다.
 
-## 9. PostgreSQL 백업과 복구
+## 백업 및 복구
 
-```bash
-bash scripts/backup_postgres.sh
-```
+RDS 자동 백업, 스냅샷 및 시점 복구를 설정한다. 논리 백업은 custom-format dump와 SHA-256을 비공개 S3에 IAM 최소 권한으로 보관한다. 기존 backup_postgres.sh 및 restore_postgres.sh는 컨테이너 DB/OCI 전용이므로 RDS 전환 전 운영에 사용하지 않는다. 복구는 별도 테스트 DB에서 수행하고 endpoint, checksum, 용어·관계 행 수, 학습 기록 및 /health를 검증한다.
 
-스크립트는 PostgreSQL 커스텀 형식 덤프와 SHA-256 검증 파일을 생성한다. 기본 로컬 보관 경로의 보관 기간은 14일이다. VM 밖에 백업할 때는 덤프와 검증 파일을 함께 복사한다. AWS S3 자동 업로드와 백업 스케줄은 별도의 후속 작업이다.
+## 업데이트 및 시연
 
-복구는 먼저 테스트 DB에서 검증한다. 현재 복구 스크립트는 대상 DB를 삭제한 뒤 다시 생성하므로, 운영에서 실행할 때는 대상 DB명과 별도 백업을 확인하고 점검 시간에 실행한다.
+배포 커밋 확인, DB 백업, prod config, prod up -d --build, prod ps, prod logs --tail=200 backend, /health 및 실제 학습을 확인한다. prod down은 RDS를 삭제하지 않는다.
 
-```bash
-bash scripts/restore_postgres.sh /path/to/connected_it_learning_YYYYMMDDTHHMMSSZ.dump
-```
+- [ ] SSM 및 RDS 연결 정상
+- [ ] RDS 비공개 확인
+- [ ] 외부 HTTPS 및 /health 정상
+- [ ] 실제 데이터 적재 및 신규 학습/FSRS 검증
+- [ ] 재접속 및 컨테이너 재기동 후 학습 기록 유지
+- [ ] CloudWatch, Prometheus, Grafana 검증
+- [ ] 배포 커밋 및 검증 결과 기록
 
-복구 후 `/health`, 용어·관계 행 수, 학습 기록 조회를 확인한다. Terraform 재현은 첫 AWS 배포 구성이 검증된 뒤 `infra/terraform/aws`에서 진행한다. VPC, Subnet, Internet Gateway, Route Table, Security Group, EC2, EBS 및 실제 채택한 운영 리소스를 대상으로 한다. state와 secret은 Git에 저장하지 않는다.
+Billing/Cost Explorer에서 실제 비용을 확인한다. EC2 중지 후에도 EBS, RDS, 스냅샷 등 비용이 남을 수 있다. [운영 점검](troubleshooting.md)
