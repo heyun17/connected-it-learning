@@ -2,184 +2,58 @@
 
 ## 1. 확인 순서
 
-문제가 발생하면 먼저 어느 계층에서 실패했는지 분리한다.
+AWS EC2/RDS → SSM → Docker → /health → DB 연결 → 로그 → 브라우저 → CloudWatch → Prometheus/Grafana 순서로 실패 계층을 분리한다. AWS 절차는 RDS 운영 전환 이후 적용한다.
 
-```text
-1. Docker / container 상태
-2. /health
-3. PostgreSQL
-4. Backend log
-5. Browser / API
-6. OCI Monitoring metric
-7. OCI Health Check 상태
-```
+## 2. Terraform 및 Remote State 오류
 
-## 2. Docker Compose가 기동되지 않을 때
-
-운영 설정 자체를 먼저 검증한다.
+init: Terraform/Provider 버전, 다운로드, S3 bucket/key/region, IAM 및 backend 설정 확인. validate: HCL, 변수, 참조, provider 호환성 확인. plan/apply: AWS 인증, 권한, quota, AZ 및 DB Subnet Group 확인.
 
 ```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml config
+aws sts get-caller-identity
+terraform init
+terraform fmt -check -recursive
+terraform validate
+terraform state list
+terraform plan
 ```
 
-주요 확인 항목:
+다른 PC에서 전체 신규 생성이 표시되면 계정, backend 및 key 일치 여부를 확인하고 apply하지 않는다. 일부 생성 실패 시 state와 실제 리소스를 대조한다. 활성 lock은 강제 해제하지 않는다. State 손상은 현재 파일 보존 후 S3 Versioning에서 이전 버전을 검토하고 plan으로 확인한다. State 복구와 실제 리소스 복구는 별개다. 예상하지 않은 RDS/EBS/S3 삭제·교체 시 적용하지 않는다. destroy나 state 삭제로 문제를 해결하지 않는다.
 
-- `.env.production` 존재 여부
-- 필수 환경변수 누락
-- bind mount 대상 디렉터리 권한
-- Docker daemon 실행 상태
-- 사용 중인 host port 충돌
+## 3. SSM 접속 실패
 
-컨테이너 상태:
+EC2 상태, SSM Agent, Instance Profile, AmazonSSMManagedInstanceCore, 관리자 IAM, 리전, 인스턴스 ID, 아웃바운드 HTTPS, Public Route Table 및 IGW 확인. SSH 22를 개방하지 않는다.
+
+## 4. Docker 및 Backend 오류
 
 ```bash
+docker compose --env-file .env.production -f docker-compose.prod.yml config >/dev/null
 docker compose --env-file .env.production -f docker-compose.prod.yml ps
-```
-
-로그:
-
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml logs --tail=200
-```
-
-특정 서비스:
-
-```bash
 docker compose --env-file .env.production -f docker-compose.prod.yml logs --tail=200 backend
-docker compose --env-file .env.production -f docker-compose.prod.yml logs --tail=200 database
-```
-
-## 3. Backend가 unhealthy일 때
-
-먼저 health endpoint를 확인한다.
-
-```bash
 curl -i http://127.0.0.1:8000/health
 ```
 
-정상은 HTTP 200과 `database=ok`다.
+환경변수, daemon, 이미지 다운로드, bind mount 권한, 포트 충돌 확인. HTTP 503이면 DB 연결을 확인한다. 로컬 DB 컨테이너와 운영 RDS를 구분한다.
 
-HTTP 503이면 FastAPI 프로세스는 동작하지만 DB 확인이 실패한 상태다.
-
-확인:
+## 5. RDS 연결 및 인증 오류
 
 ```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml ps database
-docker compose --env-file .env.production -f docker-compose.prod.yml logs --tail=200 database
+getent hosts "$RDS_ENDPOINT"
+nc -vz "$RDS_ENDPOINT" 5432
 ```
 
-DB readiness:
+RDS Available, endpoint, VPC DNS, SG 5432 EC2 참조, outbound, NACL, DB명, 계정, URL 인코딩, TLS CA 검증 확인. TCP 연결과 인증은 별개다. Public Access를 활성화하거나 비밀번호를 노출하지 않는다.
 
-```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml exec database \
-  pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
-```
+## 6. 데이터 누락
 
-## 4. PostgreSQL 인증 오류
+로컬은 기존 Docker Volume 확인. 운영은 RDS endpoint/DB명, 복구 후 endpoint 변경, 테이블 및 행 수 확인. EC2 재생성은 RDS 삭제를 의미하지 않는다.
 
-증상 예:
+## 7. 백업 및 S3 오류
 
-- password authentication failed
-- backend `/health` 503
-- database container 자체는 healthy
+RDS 백업 보관 기간, 스냅샷, 이벤트 확인. 논리 백업은 pg_dump 결과, 파일 크기, checksum, 디스크 확인. S3는 bucket/region, IAM Role, Bucket Policy, CLI 및 네트워크 확인. aws sts get-caller-identity로 인증 확인. 기존 OCI 스크립트는 전환 후 사용한다.
 
-확인할 값:
+## 8. 복구 실패
 
-- `POSTGRES_USER`
-- `POSTGRES_PASSWORD`
-- `POSTGRES_DB`
-- `DATABASE_URL`
-
-`DATABASE_URL`의 사용자/비밀번호/DB명이 위 세 값과 일치해야 한다.
-
-비밀번호에 URL 특수문자가 있으면 `DATABASE_URL` 안에서는 URL encoding이 필요하다.
-
-## 5. PostgreSQL 데이터가 사라진 것처럼 보일 때
-
-운영 Compose는 다음 host 경로를 사용한다.
-
-```text
-POSTGRES_DATA_DIR
-기본값: /srv/connected-it-learning/postgres
-```
-
-확인:
-
-```bash
-grep POSTGRES_DATA_DIR .env.production
-ls -ld /srv/connected-it-learning/postgres
-```
-
-운영 DB 컨테이너를 새로 만들더라도 같은 host path를 mount하면 데이터가 유지되어야 한다.
-
-실제 OCI에서는 이 경로가 의도한 Block Volume mount point에 포함되는지도 확인한다.
-
-## 6. 백업 파일이 생성되지 않을 때
-
-실행:
-
-```bash
-./scripts/backup_postgres.sh
-```
-
-확인:
-
-- `.env.production` 존재
-- database container 실행
-- `POSTGRES_BACKUP_DIR` 쓰기 권한
-- host disk 여유 공간
-
-기본 백업 경로:
-
-```text
-/srv/connected-it-learning/backups
-```
-
-성공 시:
-
-- `*.dump`
-- `*.dump.sha256`
-
-두 파일이 생성된다.
-
-## 7. OCI Object Storage 업로드가 실패할 때
-
-`OCI_BACKUP_BUCKET`을 비워두면 외부 업로드는 수행하지 않는다.
-
-값을 설정했다면 다음을 확인한다.
-
-```bash
-command -v oci
-oci os bucket get --bucket-name "$OCI_BACKUP_BUCKET"
-```
-
-확인 항목:
-
-- OCI CLI 설치
-- OCI CLI 인증 설정
-- bucket 이름
-- Object Storage 권한
-
-로컬 dump 생성과 Object Storage 업로드는 별도 단계이므로, 업로드가 실패했을 때 로컬 dump 파일 존재 여부도 확인한다.
-
-## 8. 복구가 실패할 때
-
-복구 스크립트:
-
-```bash
-./scripts/restore_postgres.sh /path/to/backup.dump
-```
-
-스크립트는 checksum 파일이 있으면 먼저 검증한다.
-
-다음 조건을 확인한다.
-
-- dump 파일이 비어 있지 않음
-- 같은 경로에 `.sha256`이 있다면 checksum 일치
-- database container가 기동 가능
-- `POSTGRES_USER`가 DB drop/create/restore 가능한 계정
-
-복구 중 Backend는 중지되고 완료 후 다시 기동된다.
+스냅샷/시점 복구와 논리 복구를 구분한다. 별도 테스트 DB에서 endpoint, Available, SG, 인증, checksum, 버전 및 권한 확인. /health, 행 수, 학습 상태 및 Review Log 검증.
 
 ## 9. 실제 Excel 동기화 결과가 예상과 다를 때
 
@@ -255,41 +129,22 @@ warning:
 
 검증 명령은 `glossary_links`를 변경하지 않는다.
 
-## 12. OCI Monitoring metric이 수집되지 않을 때
+## 12. CloudWatch 및 자체 모니터링 오류
 
-OCI Console에서 Compute instance의 최근 metric이 보이지 않으면 다음을 확인한다.
+CloudWatch 리전, 리소스 ID, 시간 범위, namespace/dimension, 인스턴스 상태 및 알림 설정 확인. EC2 메모리/파일시스템은 Node Exporter로 확인한다. Prometheus 컨테이너, prometheus.yml, 서비스명/포트, 내부 네트워크, /metrics, exporter 상태 및 Targets UP/DOWN 확인. Grafana는 SSM 접속, CLI/plugin, 로컬 포트 충돌, localhost bind, datasource, 시간 범위, PromQL 및 provisioning 확인. 관리 포트를 인터넷에 공개하지 않는다.
 
-- Compute instance가 실행 중인지
-- Oracle Cloud Agent가 정상 동작하는지
-- Compute Instance Monitoring plugin이 활성 상태인지
-- OCI Monitoring에서 올바른 compartment와 instance를 조회하고 있는지
-- 최근 시간 범위에 CPU, Memory, Network metric이 존재하는지
+## 13. 외부 접속 및 자원 부족
 
-VM 내부 애플리케이션 로그와 OCI Monitoring metric은 서로 다른 계층이므로,
-애플리케이션이 정상이어도 monitoring plugin 문제로 metric이 누락될 수 있다.
-
-## 13. OCI Health Check가 실패할 때
-
-먼저 VM 내부에서 health endpoint를 확인한다.
+내부 /health 정상 여부부터 확인하고 DNS, Public IPv4, IGW/route, SG, 방화벽, 프록시 및 인증서를 확인한다. 내부 실패는 backend/RDS로 분리한다.
 
 ```bash
-curl -i http://127.0.0.1:8000/health
+free -h
+df -h
+docker stats --no-stream
+docker system df
 ```
 
-내부 요청이 정상인데 OCI Health Check가 실패하면 외부 접근 경로를 확인한다.
-
-확인 순서:
-
-1. OCI Health Check 대상 host / port / path
-2. VCN security rule 또는 Network Security Group
-3. VM firewall
-4. 공개 서비스 port
-5. FastAPI `/health`
-6. PostgreSQL readiness
-
-내부 `/health`도 실패하면 Backend 또는 PostgreSQL 문제로 분리해 확인한다.
-
-OCI Alarm이 발생했는데 Notification이 오지 않으면 Alarm 상태뿐 아니라 연결된 Notification topic과 subscription 상태를 함께 확인한다.
+Prometheus 시계열, 이미지, 로그, EBS 및 컨테이너 메모리 확인. 데이터 삭제 전 백업과 Volume 역할을 확인한다.
 
 ## 14. pytest가 실패할 때
 
