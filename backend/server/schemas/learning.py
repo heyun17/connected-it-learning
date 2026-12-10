@@ -106,6 +106,16 @@ class RatingIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     rating: int = Field(strict=True)
+    term_id: int | None = Field(default=None, gt=0, strict=True)
+    expected_review_id: int | None = Field(default=None, gt=0, strict=True)
+    expected_rating_revision: int | None = Field(default=None, ge=0, strict=True)
+
+
+class RatingReplacementIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rating: int = Field(strict=True)
+    revision: int = Field(ge=0, strict=True)
 
 
 class LearningCardOut(BaseModel):
@@ -119,3 +129,7 @@ class LearningCardOut(BaseModel):
     again_count: int = 0
     display_settings_unlocked: bool = False
     message: str | None = None
+    latest_review_id: int | None = None
+    rating_revision: int | None = None
+    previous_review_id: int | None = None
+    previous_rating: int | None = None

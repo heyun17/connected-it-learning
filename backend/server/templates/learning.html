@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>학습 카드 · Connected IT Learning</title>
-    <link rel="stylesheet" href="/static/css/learning.css?v=12">
+    <link rel="stylesheet" href="/static/css/learning.css?v=13">
 </head>
 <body>
     <main class="page-shell">
@@ -26,6 +26,9 @@
 
         <div class="learning-heading">
             <h1>학습 카드</h1>
+            <button type="button" id="previous-card-button" class="secondary-button compact-button" hidden>
+                이전 카드
+            </button>
             <button type="button" id="display-settings-button" class="secondary-button compact-button" hidden>
                 화면 설정
             </button>
@@ -63,7 +66,6 @@
                     </div>
                 </div>
 
-                <p class="status-message" id="status-message" role="status"></p>
             </article>
 
             <section class="completion-card" id="completion-card" hidden>
@@ -75,6 +77,7 @@
                 </div>
                 <a href="/home" class="primary-button button-link">기본 화면으로</a>
             </section>
+            <p class="status-message" id="status-message" role="status"></p>
         </section>
     </main>
 
@@ -133,6 +136,6 @@
         </section>
     </div>
 
-    <script src="/static/js/learning.js?v=12" defer></script>
+    <script src="/static/js/learning.js?v=13" defer></script>
 </body>
 </html>

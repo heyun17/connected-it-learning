@@ -17,6 +17,7 @@ const elements = {
     fullNameFront: document.querySelector("#full-name-front"),
     fullNameAudioControls: document.querySelector("#full-name-audio-controls"),
     revealButton: document.querySelector("#reveal-button"),
+    previousCardButton: document.querySelector("#previous-card-button"),
     answerArea: document.querySelector("#answer-area"),
     stageContent: document.querySelector("#stage-content"),
     ratingButtons: [...document.querySelectorAll(".rating-button")],
@@ -270,10 +271,15 @@ function renderCard(data) {
     state.audioGeneration += 1;
     const audioGeneration = state.audioGeneration;
     state.current = data;
-    state.revealed = false;
+    const editing = data.previous_rating != null;
+    state.revealed = editing;
+    elements.previousCardButton.hidden = !data.previous_review_id;
+    elements.previousCardButton.textContent = editing ? "수정 취소" : "이전 카드";
+    elements.status.textContent = data.message && !data.complete ? data.message : "";
 
     const unlockedNow = Boolean(data.display_settings_unlocked);
     elements.displaySettingsButton.hidden = !unlockedNow;
+    if (!unlockedNow) state.displaySettings = null;
     if (unlockedNow && !state.displaySettings?.unlocked) {
         loadDisplaySettings();
     }
@@ -313,9 +319,15 @@ function renderCard(data) {
 
     renderAudioControls(term, stage);
     renderCardDisplayPreferences(data);
-    elements.answerArea.hidden = true;
-    elements.revealButton.hidden = false;
-    elements.status.textContent = data.message || "";
+    elements.answerArea.hidden = !editing;
+    elements.revealButton.hidden = editing;
+
+    if (editing) {
+        const label = {1: "다시", 3: "보통", 4: "쉬움"}[data.previous_rating];
+        elements.phaseLabel.textContent = "직전 평가 수정";
+        elements.progressLabel.textContent = `기존 평가 · ${label}`;
+        return;
+    }
 
     if (data.phase === "new") {
         elements.phaseLabel.textContent = "신규 학습";
@@ -338,7 +350,9 @@ async function fetchJson(url, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(data.detail || `요청 실패: ${response.status}`);
+        const error = new Error(data.detail || `요청 실패: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     return data;
@@ -437,30 +451,70 @@ async function loadCurrentCard() {
     }
 }
 
+function setRatingBusy(busy) {
+    state.busy = busy;
+    elements.previousCardButton.disabled = busy;
+    elements.ratingButtons.forEach((button) => {
+        button.disabled = busy;
+    });
+}
+
+async function handleRatingError(error) {
+    if (error.status === 409) await loadCurrentCard();
+    elements.status.textContent = error.message;
+}
+
+async function showPreviousCard() {
+    if (state.busy || !state.current?.previous_review_id) return;
+
+    setRatingBusy(true);
+    state.audioGeneration += 1;
+    try {
+        if (state.current.previous_rating != null) {
+            await loadCurrentCard();
+        } else {
+            const data = await fetchJson(`/api/learning/rating/${state.current.previous_review_id}`);
+            renderCard(data);
+        }
+    } catch (error) {
+        await handleRatingError(error);
+    } finally {
+        setRatingBusy(false);
+        if (state.current?.previous_rating != null) elements.ratingButtons[0].focus();
+    }
+}
+
 async function rateCard(rating) {
     if (state.busy || !state.current || state.current.complete) return;
 
-    state.busy = true;
+    setRatingBusy(true);
     state.audioGeneration += 1;
-    elements.ratingButtons.forEach((button) => {
-        button.disabled = true;
-    });
     elements.status.textContent = "저장 중...";
 
+    const card = state.current;
+    const editing = card.previous_rating != null;
+    const endpoint = editing ? `/api/learning/rating/${card.previous_review_id}` : "/api/learning/rate";
+    const body = editing
+        ? {rating, revision: card.rating_revision}
+        : {
+            rating,
+            term_id: card.term.term_id,
+            expected_review_id: card.latest_review_id,
+            expected_rating_revision: card.rating_revision,
+        };
     try {
-        const data = await fetchJson("/api/learning/rate", {
-            method: "POST",
+        const data = await fetchJson(endpoint, {
+            method: editing ? "PUT" : "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({rating}),
+            body: JSON.stringify(body),
         });
+        if (editing) state.displaySettings = null;
         renderCard(data);
+        if (editing) elements.status.textContent = "직전 평가를 수정했습니다.";
     } catch (error) {
-        elements.status.textContent = error.message;
+        await handleRatingError(error);
     } finally {
-        state.busy = false;
-        elements.ratingButtons.forEach((button) => {
-            button.disabled = false;
-        });
+        setRatingBusy(false);
     }
 }
 
@@ -485,6 +539,8 @@ async function logout() {
         elements.logoutConfirm.disabled = false;
     }
 }
+
+elements.previousCardButton.addEventListener("click", showPreviousCard);
 
 elements.revealButton.addEventListener("click", () => {
     state.revealed = true;
@@ -532,5 +588,4 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-loadDisplaySettings();
 loadCurrentCard();

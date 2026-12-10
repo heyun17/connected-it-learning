@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>통계 · Connected IT Learning</title>
+    <link rel="stylesheet" href="/static/css/learning.css?v=13">
+</head>
+<body>
+    <main class="page-shell dashboard-shell">
+        <header class="app-header">
+            <a href="/home" class="brand-link" aria-label="기본 화면으로">
+                <span>Connected IT Learning</span>
+            </a>
+
+            <nav class="top-nav" aria-label="주요 메뉴">
+                <a href="/stats" class="active" aria-current="page">통계</a>
+                <a href="/settings">설정</a>
+            </nav>
+
+            <div class="user-menu">
+                <span class="current-user">{{ username }}</span>
+                <button type="button" id="logout-button" class="secondary-button compact-button">로그아웃</button>
+            </div>
+        </header>
+
+        <section class="placeholder-card">
+            <h1>학습 통계</h1>
+            <dl class="study-statistics" aria-label="누적 학습 통계">
+                <div><dt>학습한 용어</dt><dd id="stats-learned">{{ counts.learned }}</dd></div>
+                <div><dt>전체 평가</dt><dd id="stats-total">{{ counts.total }}</dd></div>
+                <div><dt>다시</dt><dd id="stats-again">{{ counts.again }}</dd></div>
+                <div><dt>보통</dt><dd id="stats-good">{{ counts.good }}</dd></div>
+                <div><dt>쉬움</dt><dd id="stats-easy">{{ counts.easy }}</dd></div>
+            </dl>
+            <h2>최근 학습 내역</h2>
+            {% if history %}
+                <div class="study-history">
+                    <table aria-label="최근 학습 내역 30건">
+                        <thead>
+                            <tr><th scope="col">용어</th><th scope="col">단계</th><th scope="col">평가</th><th scope="col">학습 시각</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for event in history %}
+                                <tr><td>{{ event.term }}</td><td>{{ event.stage }}</td><td>{{ event.rating }}</td><td>{{ event.date }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>아직 저장된 학습 내역이 없어요.</p>
+            {% endif %}
+            <a href="/home" class="secondary-button button-link">기본 화면으로</a>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="logout-modal" hidden>
+        <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+            <h2 id="logout-title">로그아웃</h2>
+            <p>학습을 종료하고 현재 학습까지 저장합니다.</p>
+            <div class="modal-actions">
+                <button type="button" id="logout-cancel" class="secondary-button">취소</button>
+                <button type="button" id="logout-confirm" class="primary-button modal-confirm">확인</button>
+            </div>
+        </section>
+    </div>
+
+    <p class="status-message shell-status" id="shell-status" role="status"></p>
+    <script src="/static/js/shell.js?v=7" defer></script>
+</body>
+</html>

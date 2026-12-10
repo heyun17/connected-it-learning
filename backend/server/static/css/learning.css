@@ -901,6 +901,7 @@ button.scope-option:hover,
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 16px;
 }
 
@@ -1113,3 +1114,39 @@ button.scope-option:hover,
 .learning-card[data-font-key="line-seed-kr"] { font-family: "LINE Seed KR", sans-serif; }
 .learning-card[data-font-key="gangwon-education-modu"] { font-family: "GangwonEduAll", sans-serif; }
 .learning-card[data-font-key="gg-century-batang"] { font-family: "GyeonggiBatang", serif; }
+
+.study-statistics {
+    display: flex;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    margin: 18px 0 26px;
+}
+
+.study-statistics dt {
+    color: #606978;
+}
+
+.study-statistics dd {
+    margin: 4px 0 0;
+    font-weight: 700;
+}
+
+.study-history {
+    margin: 12px 0 24px;
+    overflow-x: auto;
+}
+
+.study-history table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.study-history :is(th, td) {
+    padding: 10px;
+    border-bottom: 1px solid #e2e5ea;
+}
+
+.study-history td:last-child {
+    white-space: nowrap;
+}

@@ -294,3 +294,18 @@ class ReviewLog(Base):
     next_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     progress: Mapped[UserTermProgress] = relationship(back_populates="review_logs")
+
+
+class LastRating(Base):
+    """State needed to replace a user's most recent review in place."""
+
+    __tablename__ = "last_ratings"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"), primary_key=True
+    )
+    review_id: Mapped[int] = mapped_column(
+        ForeignKey("review_logs.review_id", ondelete="CASCADE"), nullable=False
+    )
+    revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    snapshot: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)

@@ -4,10 +4,16 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, true
 from sqlalchemy.orm import Session
 
-from server.core.learning_day import LEARN_AHEAD_LIMIT, MAX_DAILY_EXPOSURES, learning_day_bounds
+from server.core.fsrs_scheduler import as_utc
+from server.core.learning_day import (
+    LEARN_AHEAD_LIMIT,
+    LEARNING_TIMEZONE,
+    MAX_DAILY_EXPOSURES,
+    learning_day_bounds,
+)
 from server.core.new_learning import (
     build_new_queue,
     eligible_unseen_count,
@@ -15,7 +21,7 @@ from server.core.new_learning import (
     scope_counts,
 )
 from server.db.database import SessionLocal
-from server.models import ReviewLog, User, UserTermProgress
+from server.models import Glossary, ReviewLog, User, UserTermProgress
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -33,6 +39,7 @@ def invalidate_learning_session(request: Request) -> None:
         "new_queue",
         "new_total",
         "current_review_progress_id",
+        "editable_review_id",
     ):
         request.session.pop(key, None)
 
@@ -283,15 +290,51 @@ def stats_page(request: Request) -> Response:
     if not _user_scope_ready(user_id):
         return RedirectResponse(url="/scope", status_code=303)
 
+    reviews = (
+        select(
+            ReviewLog.review_id,
+            ReviewLog.reviewed_at,
+            ReviewLog.rating,
+            ReviewLog.learning_stage,
+            UserTermProgress.term_id,
+            Glossary.term,
+        )
+        .join(UserTermProgress, ReviewLog.progress_id == UserTermProgress.progress_id)
+        .join(Glossary, Glossary.term_id == UserTermProgress.term_id)
+        .where(UserTermProgress.user_id == user_id)
+        .cte("user_reviews")
+    )
+    counts = select(
+        func.count(func.distinct(reviews.c.term_id)).label("learned"),
+        func.count().label("total"),
+        func.count().filter(reviews.c.rating == 1).label("again"),
+        func.count().filter(reviews.c.rating == 3).label("good"),
+        func.count().filter(reviews.c.rating == 4).label("easy"),
+    ).subquery()
+    recent = (
+        select(reviews).order_by(reviews.c.reviewed_at.desc(), reviews.c.review_id.desc()).limit(30)
+    ).subquery()
+    with SessionLocal() as db:
+        rows = db.execute(
+            select(counts, recent)
+            .select_from(counts.outerjoin(recent, true()))
+            .order_by(recent.c.reviewed_at.desc(), recent.c.review_id.desc())
+        ).mappings().all()
+
+    history = [
+        {
+            "date": as_utc(row["reviewed_at"]).astimezone(LEARNING_TIMEZONE).strftime("%Y-%m-%d %H:%M"),
+            "term": row["term"],
+            "stage": row["learning_stage"],
+            "rating": {1: "다시", 3: "보통", 4: "쉬움"}[row["rating"]],
+        }
+        for row in rows
+        if row["review_id"] is not None
+    ]
     return templates.TemplateResponse(
         request=request,
-        name="placeholder.html",
-        context={
-            "username": username,
-            "page_title": "통계",
-            "page_description": "누적 학습량과 단계별 현황은 다음 구현 단계에서 연결합니다.",
-            "active_nav": "stats",
-        },
+        name="stats.html",
+        context={"username": username, "counts": rows[0], "history": history},
     )
 
 

@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request
 from collections.abc import Sequence
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -15,11 +15,13 @@ from server.core.learning_day import (
     STAGE2_UNLOCK_COUNT,
     learning_day_bounds,
 )
+from server.core.rating_revision import ProgressSnapshot, RatingSnapshot
 from server.db.database import get_db
 from server.models import (
     Category,
     Glossary,
     GlossaryLink,
+    LastRating,
     RelationType,
     ReviewLog,
     Tag,
@@ -37,6 +39,7 @@ from server.schemas.learning import (
     GlossarySummaryOut,
     LearningCardOut,
     RatingIn,
+    RatingReplacementIn,
     RelationOut,
     SessionUserOut,
     StudySettingsIn,
@@ -310,7 +313,9 @@ def _display_settings_unlocked(db: Session, user_id: int) -> bool:
     return len(_stage1_completed_progress_ids(db, user_id)) >= STAGE2_UNLOCK_COUNT
 
 
-def _promote_stage1_completions_if_unlocked(db: Session, user_id: int) -> bool:
+def _promote_stage1_completions_if_unlocked(
+    db: Session, user_id: int
+) -> list[tuple[int, datetime]]:
     """Unlock stage 2 after 100 distinct terms complete stage 1.
 
     Until the threshold is reached, a term that received Good/Easy in stage 1
@@ -319,7 +324,7 @@ def _promote_stage1_completions_if_unlocked(db: Session, user_id: int) -> bool:
     """
     completed_ids = _stage1_completed_progress_ids(db, user_id)
     if len(completed_ids) < STAGE2_UNLOCK_COUNT:
-        return False
+        return []
 
     rows = db.scalars(
         select(UserTermProgress).where(
@@ -328,9 +333,11 @@ def _promote_stage1_completions_if_unlocked(db: Session, user_id: int) -> bool:
             UserTermProgress.progress_id.in_(completed_ids),
         )
     ).all()
+    promoted = [(row.progress_id, row.updated_at) for row in rows]
     for row in rows:
         row.learning_stage = 2
-    return True
+    return promoted
+
 
 def _learning_due_overrides(request: Request) -> dict[int, datetime]:
     """Return transient intraday queue due overrides stored in the session.
@@ -537,10 +544,10 @@ def _learning_card_response(
     request: Request,
     db: Session,
     *,
-    message: str | None = None,
+    now: datetime,
 ) -> LearningCardOut:
     user_id = _require_user_id(request)
-    completed_count, again_count = _daily_learning_summary(db, user_id)
+    completed_count, again_count = _daily_learning_summary(db, user_id, now)
     display_settings_unlocked = _display_settings_unlocked(db, user_id)
     new_queue = [int(value) for value in request.session.get("new_queue", [])]
     new_total = int(request.session.get("new_total", len(new_queue)))
@@ -557,7 +564,6 @@ def _learning_card_response(
             )
         )
     else:
-        now = datetime.now(timezone.utc)
         progress = _next_review_progress(request, db, user_id, now)
         if progress is None:
             request.session.pop("current_review_progress_id", None)
@@ -569,7 +575,6 @@ def _learning_card_response(
                     db, user_id, now=now
                 )
                 if unlock_message:
-                    db.commit()
                     done_message = f"{done_message} {unlock_message}"
 
             return LearningCardOut(
@@ -578,7 +583,7 @@ def _learning_card_response(
                 again_count=again_count,
                 new_total=new_total,
                 display_settings_unlocked=display_settings_unlocked,
-                message=message or done_message,
+                message=done_message,
             )
 
         request.session["current_review_progress_id"] = progress.progress_id
@@ -602,7 +607,6 @@ def _learning_card_response(
         completed_count=completed_count,
         again_count=again_count,
         display_settings_unlocked=display_settings_unlocked,
-        message=message,
     )
 
 
@@ -669,10 +673,7 @@ def update_study_settings(
     db: Session = Depends(get_db),
 ) -> StudySettingsOut:
     user_id = _require_user_id(request)
-    user = db.get(User, user_id)
-    if not user:
-        request.session.clear()
-        raise HTTPException(status_code=401, detail="사용자 정보를 찾을 수 없습니다.")
+    user = _lock_learning_user(db, user_id)
 
     user.learning_scope = payload.learning_scope
     user.daily_new_limit = payload.daily_new_limit
@@ -699,6 +700,7 @@ def get_display_settings(
     unlocked = _display_settings_unlocked(db, user_id)
     settings = db.get(UserDisplaySettings, user_id)
 
+    available_fonts = _available_font_keys(db, user_id)
     return DisplaySettingsOut(
         unlocked=unlocked,
         customized=settings is not None,
@@ -710,8 +712,8 @@ def get_display_settings(
             if settings
             else DEFAULT_DISPLAY_FIELD_VISIBILITY
         ),
-        font_key=settings.font_key if settings else "default",
-        available_fonts=_available_font_keys(db, user_id),
+        font_key=settings.font_key if settings and settings.font_key in available_fonts else "default",
+        available_fonts=available_fonts,
         font_scale_percent=settings.font_scale_percent if settings else 100,
     )
 
@@ -723,6 +725,7 @@ def update_display_settings(
     db: Session = Depends(get_db),
 ) -> DisplaySettingsOut:
     user_id = _require_user_id(request)
+    _lock_learning_user(db, user_id)
     if not _display_settings_unlocked(db, user_id):
         raise HTTPException(
             status_code=403,
@@ -764,14 +767,107 @@ def update_display_settings(
     )
 
 
+def _lock_learning_user(db: Session, user_id: int) -> User:
+    # Ratings and completion rewards share user-wide counters and unlocks.
+    user = db.scalar(select(User).where(User.user_id == user_id).with_for_update())
+    if user is None:
+        raise HTTPException(status_code=401, detail="사용자 정보를 찾을 수 없습니다.")
+    return user
+
+
+def _sync_learning_queue(
+    request: Request, db: Session, user_id: int, last: LastRating | None
+) -> None:
+    review_id = last.review_id if last else None
+    if request.session.get("learning_queue_review_id") != review_id:
+        invalidate_learning_session(request)
+    _ensure_learning_session(request, db, user_id)
+    request.session["learning_queue_review_id"] = review_id
+
+
+def _editable_log(
+    request: Request, db: Session, last: LastRating | None, now: datetime
+) -> ReviewLog | None:
+    if last is None or request.session.get("editable_review_id") != last.review_id:
+        return None
+    log = db.get(ReviewLog, last.review_id)
+    start, end = learning_day_bounds(now)
+    if log is None or not start <= as_utc(log.reviewed_at) < end:
+        return None
+    return log
+
+
+def _current_response(
+    request: Request, db: Session, last: LastRating | None, now: datetime
+) -> LearningCardOut:
+    response = _learning_card_response(request, db, now=now)
+    if last is not None:
+        response.latest_review_id = last.review_id
+        response.rating_revision = last.revision
+        if _editable_log(request, db, last, now) is not None:
+            response.previous_review_id = last.review_id
+    return response
+
+
+def _validate_rating(rating: int) -> None:
+    if rating not in (1, 3, 4):
+        raise HTTPException(status_code=400, detail="평가는 다시(1), 보통(3), 쉬움(4)만 사용할 수 있습니다.")
+
+
+def _apply_rating(
+    db: Session, progress: UserTermProgress, log: ReviewLog, rating: int
+) -> list[tuple[int, datetime]]:
+    log.rating = rating
+    log.next_due_at = review_progress(progress, rating, as_utc(log.reviewed_at))
+    db.flush()
+
+    promoted = []
+    if rating in (3, 4):
+        if log.learning_stage == 1:
+            promoted = _promote_stage1_completions_if_unlocked(db, progress.user_id)
+        elif log.learning_stage == 2:
+            progress.learning_stage = 3
+
+    db.flush()
+    return promoted
+
+
+def _finish_rating(
+    request: Request,
+    db: Session,
+    progress: UserTermProgress,
+    last: LastRating,
+    snapshot: RatingSnapshot,
+    now: datetime,
+) -> LearningCardOut:
+    user_id = progress.user_id
+    request.session["editable_review_id"] = last.review_id
+    request.session["learning_queue_review_id"] = last.review_id
+    request.session.pop("current_review_progress_id", None)
+    if snapshot.phase == "review":
+        _requeue_intraday_learning(request, db, user_id, progress, now)
+
+    unlocks_before_completion = _user_unlock_keys(db, user_id)
+    response = _current_response(request, db, last, now)
+    snapshot.unlock_keys = sorted(_user_unlock_keys(db, user_id) - unlocks_before_completion)
+    last.snapshot = snapshot.model_dump(mode="json")
+    db.add(last)
+    db.commit()
+    return response
+
+
 @router.get("/learning/current", response_model=LearningCardOut)
 def current_learning_card(
     request: Request,
     db: Session = Depends(get_db),
 ) -> LearningCardOut:
     user_id = _require_user_id(request)
-    _ensure_learning_session(request, db, user_id)
-    return _learning_card_response(request, db)
+    _lock_learning_user(db, user_id)
+    last = db.get(LastRating, user_id)
+    _sync_learning_queue(request, db, user_id, last)
+    response = _current_response(request, db, last, datetime.now(timezone.utc))
+    db.commit()
+    return response
 
 
 @router.post("/learning/rate", response_model=LearningCardOut)
@@ -780,13 +876,19 @@ def rate_learning_card(
     request: Request,
     db: Session = Depends(get_db),
 ) -> LearningCardOut:
+    _validate_rating(payload.rating)
     user_id = _require_user_id(request)
-    _ensure_learning_session(request, db, user_id)
-
-    if payload.rating not in (1, 3, 4):
-        raise HTTPException(status_code=400, detail="평가는 다시(1), 보통(3), 쉬움(4)만 사용할 수 있습니다.")
+    _lock_learning_user(db, user_id)
+    last = db.get(LastRating, user_id)
+    if payload.term_id is not None and (
+        payload.expected_review_id != (last.review_id if last else None)
+        or payload.expected_rating_revision != (last.revision if last else None)
+    ):
+        raise HTTPException(status_code=409, detail="학습 평가가 변경됐어요. 현재 카드를 다시 불러옵니다.")
+    _sync_learning_queue(request, db, user_id, last)
 
     new_queue = [int(value) for value in request.session.get("new_queue", [])]
+    new_total = int(request.session.get("new_total", len(new_queue)))
     now = datetime.now(timezone.utc)
 
     if new_queue:
@@ -810,65 +912,140 @@ def rate_learning_card(
             )
         else:
             progress = _next_review_progress(request, db, user_id, now)
+        term_id = progress.term_id if progress else None
 
-        if progress is None:
-            request.session.pop("current_review_progress_id", None)
-            return _learning_card_response(request, db)
-        term_id = progress.term_id
+    if payload.term_id is not None and payload.term_id != term_id:
+        raise HTTPException(status_code=409, detail="학습 카드가 변경됐어요. 현재 카드를 다시 불러옵니다.")
+
+    if term_id is None:
+        response = _current_response(request, db, last, now)
+        db.commit()
+        return response
 
     if progress is None:
-        progress = UserTermProgress(
-            user_id=user_id,
-            term_id=term_id,
-            learning_stage=1,
-        )
+        progress = UserTermProgress(user_id=user_id, term_id=term_id, learning_stage=1)
         db.add(progress)
         db.flush()
 
-    # A card may be rated at most five times in one learning day.
-    # Keep the fifth rating, then exclude the card from today's display.
-    # This guard also protects against stale/multiple browser submissions.
     if _daily_review_count(db, progress.progress_id, now) >= MAX_DAILY_EXPOSURES:
         if phase == "new":
             request.session["new_queue"] = new_queue[1:]
         else:
             request.session.pop("current_review_progress_id", None)
-        return _learning_card_response(request, db)
+        response = _current_response(request, db, last, now)
+        db.commit()
+        return response
 
-    evaluated_stage = progress.learning_stage
-    next_due_at = review_progress(progress, payload.rating, now)
-
-    db.add(
-        ReviewLog(
-            progress=progress,
-            rating=payload.rating,
-            learning_stage=evaluated_stage,
-            reviewed_at=now,
-            next_due_at=next_due_at,
-        )
+    snapshot = RatingSnapshot(
+        progress=ProgressSnapshot.capture(progress),
+        phase=phase,
+        new_position=(new_total - len(new_queue) + 1) if new_queue else new_total,
+        new_total=new_total,
+        due_override=_learning_due_overrides(request).get(progress.progress_id),
     )
-    db.flush()
-
-    if payload.rating in (3, 4):
-        if evaluated_stage == 1:
-            # Stage 1 completion is recorded immediately, but stage 2 does not
-            # become visible until 100 distinct terms have completed stage 1.
-            _promote_stage1_completions_if_unlocked(db, user_id)
-        elif evaluated_stage == 2:
-            progress.learning_stage = 3
-
-    if phase == "new":
-        request.session["new_queue"] = new_queue[1:]
+    log = ReviewLog(
+        progress=progress,
+        rating=payload.rating,
+        learning_stage=progress.learning_stage,
+        reviewed_at=now,
+    )
+    db.add(log)
+    snapshot.promoted = _apply_rating(db, progress, log, payload.rating)
+    if last is None:
+        last = LastRating(user_id=user_id, review_id=log.review_id, revision=0)
     else:
-        request.session.pop("current_review_progress_id", None)
+        last.review_id = log.review_id
+        last.revision = 0
+    if new_queue:
+        request.session["new_queue"] = new_queue[1:]
+    return _finish_rating(request, db, progress, last, snapshot, now)
 
-    db.commit()
-    db.refresh(progress)
 
-    if phase == "review":
-        _requeue_intraday_learning(request, db, user_id, progress, now)
+def _require_editable_log(
+    request: Request, db: Session, user_id: int, review_id: int, now: datetime
+) -> tuple[LastRating, ReviewLog]:
+    last = db.get(LastRating, user_id)
+    log = _editable_log(request, db, last, now)
+    if last is None or log is None or log.review_id != review_id:
+        raise HTTPException(status_code=409, detail="현재 학습일의 직전 평가만 바꿀 수 있어요.")
+    return last, log
 
-    return _learning_card_response(request, db)
+
+@router.get("/learning/rating/{review_id}", response_model=LearningCardOut)
+def previous_learning_card(
+    review_id: int, request: Request, db: Session = Depends(get_db)
+) -> LearningCardOut:
+    user_id = _require_user_id(request)
+    _lock_learning_user(db, user_id)
+    now = datetime.now(timezone.utc)
+    last, log = _require_editable_log(request, db, user_id, review_id, now)
+    snapshot = RatingSnapshot.model_validate(last.snapshot)
+    item = db.scalar(_glossary_query().where(Glossary.term_id == log.progress.term_id))
+    if item is None:
+        raise HTTPException(status_code=404, detail="이전 학습 용어를 찾을 수 없습니다.")
+    completed_count, again_count = _daily_learning_summary(db, user_id, now)
+    return LearningCardOut(
+        complete=False,
+        term=_detail(item),
+        phase=snapshot.phase,
+        learning_stage=log.learning_stage,
+        new_position=snapshot.new_position,
+        new_total=snapshot.new_total,
+        completed_count=completed_count,
+        again_count=again_count,
+        display_settings_unlocked=_display_settings_unlocked(db, user_id),
+        previous_review_id=last.review_id,
+        rating_revision=last.revision,
+        previous_rating=log.rating,
+    )
+
+
+@router.put("/learning/rating/{review_id}", response_model=LearningCardOut)
+def replace_learning_rating(
+    review_id: int,
+    payload: RatingReplacementIn,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> LearningCardOut:
+    _validate_rating(payload.rating)
+    user_id = _require_user_id(request)
+    _lock_learning_user(db, user_id)
+    now = datetime.now(timezone.utc)
+    last, log = _require_editable_log(request, db, user_id, review_id, now)
+    if payload.revision != last.revision:
+        raise HTTPException(status_code=409, detail="평가가 이미 수정됐어요. 현재 카드를 다시 불러옵니다.")
+
+    if log.rating == payload.rating:
+        response = _current_response(request, db, last, now)
+        db.commit()
+        return response
+
+    snapshot = RatingSnapshot.model_validate(last.snapshot)
+    progress = log.progress
+    promoted_at = dict(snapshot.promoted)
+    if promoted_at:
+        for row in db.scalars(
+            select(UserTermProgress).where(
+                UserTermProgress.user_id == user_id,
+                UserTermProgress.progress_id.in_(promoted_at),
+            )
+        ):
+            row.learning_stage = 1
+            row.updated_at = promoted_at[row.progress_id]
+    snapshot.progress.restore(progress)
+
+    if snapshot.unlock_keys:
+        db.execute(
+            delete(UserUnlock).where(
+                UserUnlock.user_id == user_id,
+                UserUnlock.unlock_key.in_(snapshot.unlock_keys),
+            )
+        )
+    _set_learning_due_override(request, progress.progress_id, snapshot.due_override)
+    snapshot.promoted = _apply_rating(db, progress, log, payload.rating)
+    last.revision += 1
+    return _finish_rating(request, db, progress, last, snapshot, now)
+
 
 @router.get("/glossary", response_model=list[GlossarySummaryOut])
 def list_glossary(db: Session = Depends(get_db)) -> list[GlossarySummaryOut]:
