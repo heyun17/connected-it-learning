@@ -1,0 +1,4 @@
+backend.hcl
+crash.log
+crash.*.log
+backend.tf
