@@ -7,8 +7,10 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from server.core.christmas_event import EVENT_END, EVENT_START
 from server.core.learning_day import (
     LEARN_AHEAD_LIMIT,
+    LEARNING_TIMEZONE,
     MAX_DAILY_EXPOSURES,
     learning_day_bounds,
 )
@@ -247,12 +249,14 @@ def design_page(request: Request) -> Response:
                 initialize_learning_session(request, db, user_id)
             request.session["learning_started"] = True
 
+    today = datetime.now(LEARNING_TIMEZONE).date().isoformat()
     return templates.TemplateResponse(
         request=request,
         name="design_v4.html",
         context={
             "username": username,
             "view": request.url.path.lstrip("/"),
+            "event_active": EVENT_START <= today <= EVENT_END,
             "study_started": bool(request.session.get("learning_started")),
         },
         headers={"Cache-Control": "no-store"},

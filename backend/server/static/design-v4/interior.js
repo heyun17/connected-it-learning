@@ -1,8 +1,7 @@
 
 const icons = {menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',book:'<path d="M12 6c-3-3-6-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2v15"/>',chart:'<path d="M5 20v-7m7 7V4m7 16V9"/>',shot:'<path d="M11.5 19.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2l1.5-2h5l1.5 2H19a2 2 0 0 1 2 2v3"/><circle cx="11" cy="12.5" r="2.75"/><path d="m14.5 17 2.6 2.6 4.9-5"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-3 3 2 2-1 4 3 2 3-1 2 4 3-1 1-3 4-1 1-3-3-2 1-4-3-2-3 1z"/>',logout:'<path d="M10 3H4v18h6m4-15 6 6-6 6m-6-6h12"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',pause:'<path d="M9 5v14M15 5v14"/>'};
-icons.event = '<path d="M12 3l4 5h-2l4 5h-3l5 6H4l5-6H6l4-5H8zm0 16v2"/>';
 const navItems = [
-  ['event','이벤트','event'], ['home','홈','home'], ['book','학습','learn'],
+  ['home','홈','home'], ['book','학습','learn'],
   ['chart','학습 통계','stats'], ['shot','인증샷','shot'], ['settings','설정','settings']
 ];
 const rail = document.querySelector('#rail');
@@ -10,7 +9,7 @@ const navButton = (icon, label, action) => `
   <button type="button" data-nav="${action}" aria-label="${label}" title="${label}">
     <svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg>
   </button>`;
-rail.querySelector('.rail-main').innerHTML = navItems.map(item => navButton(...item)).join('');
+rail.querySelector('.rail-main').insertAdjacentHTML('beforeend', navItems.map(item => navButton(...item)).join(''));
 rail.querySelector('.rail-study').innerHTML = navButton('undo','이전 카드','undo') + navButton('pause','학습 중단','pause');
 rail.querySelector('.rail-footer').insertAdjacentHTML('beforeend', navButton('logout','로그아웃','logout') + navButton('menu','메뉴','menu'));
 
@@ -66,7 +65,7 @@ function renderPage() {
   const hashPage = location.hash.slice(1);
   activePage = Object.hasOwn(pagePaths, hashPage) ? hashPage : pathPage ?? 'home';
   document.querySelectorAll('.view').forEach(view => { view.hidden = view.id !== activePage; });
-  navItems.forEach(([, , id]) => {
+  Object.keys(pagePaths).forEach(id => {
     const button = rail.querySelector(`[data-nav="${id}"]`);
     if (id === activePage) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -79,6 +78,7 @@ function renderPage() {
   if (activePage === 'home' || learning) updateLearningEntry();
   if (activePage === 'stats') refreshStatistics();
   if (learning) document.querySelector('#position').hidden = sessionComplete;
+  updateEventDisplay();
   if (activePage !== previous) scrollPageToTop();
 }
 function navigate(id) {
@@ -309,6 +309,8 @@ async function initializeDesign() {
     if (activePage === 'learn') await loadCurrentCard();
   } catch (error) {
     byId('app-status').textContent = error.message;
+    byId('event-daily').textContent = '이벤트 기록을 불러오지 못했어요.';
+    decorationOpen.disabled = true;
   }
 }
 
@@ -1083,19 +1085,8 @@ function makeEventTrees() {
       x: 50-width/2+index*width/(count-1),
       y: y+((index+row)%3-1)*1.2
     })));
-  const drawing = `<svg class="tree-art" viewBox="0 0 300 375" aria-hidden="true" focusable="false">
-  <ellipse cx="150" cy="355" rx="107" ry="12" fill="#8a6551" opacity=".12"/>
-  <path d="M120 316h60v23q-1 9-9 11h-42q-8-2-9-11z" fill="#a76655"/>
-  <path d="M125 319h49" stroke="#edb39a" stroke-width="2" stroke-linecap="round"/>
-  <path d="M150 42c12 21 27 39 47 56 6 5 1 13-7 12l-9-1c15 23 31 40 51 56 8 6 4 16-6 16l-16-1c17 25 37 46 58 61 7 6 5 16-6 17l-20-2c18 23 34 40 47 51 6 5 4 14-5 16-39 9-86 11-134 11s-95-2-134-11c-9-2-11-11-5-16 13-11 29-28 47-51l-20 2c-11-1-13-11-6-17 21-15 41-36 58-61l-16 1c-10 0-14-10-6-16 20-16 36-33 51-56l-9 1c-8 1-13-7-7-12 20-17 35-35 47-56z" fill="#234b40"/>
-  <path d="M150 42c12 21 27 39 47 56 6 5 1 13-7 12l-9-1c15 23 31 40 51 56 8 6 4 16-6 16-62 11-90 9-152 0-10 0-14-10-6-16 20-16 36-33 51-56l-9 1c-8 1-13-7-7-12 20-17 35-35 47-56z" fill="#3d6654"/>
-  <path d="M150 42c12 21 27 39 47 56 6 5 1 13-7 12-24 6-56 6-80 0-8 1-13-7-7-12 20-17 35-35 47-56z" fill="#62826a"/>
-  <path d="M93 156c35 10 79 8 111-6M59 226c49 17 115 14 179-8M40 293c55 14 132 15 219-4" fill="none" stroke="#d8bc7d" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7" opacity=".7"/>
-  <path d="m150 4 7.4 14.4 16.1 2.3-11.6 11.3 2.7 16-14.6-7.5-14.6 7.5 2.7-16-11.6-11.3 16.1-2.3z" fill="#edbd73" stroke="#f6daa0" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M67 82v16m-8-8h16m154 30v14m-7-7h14M29 180v15m-7.5-7.5h15m241 19v13m-6.5-6.5h13" stroke="#cc9279" stroke-width="2" stroke-linecap="round"/>
-</svg>`;
+
   eventTreeHosts.forEach(host => {
-    host.innerHTML = drawing;
     for (let index=0; index<eventSeason.total; index+=1) {
       const {x,y} = positions[(index*17)%eventSeason.total];
       const ornament = document.createElement('span');
@@ -1271,7 +1262,6 @@ function initializeDecorationEditor() {
 makeEventTrees();
 initializeDecorationEditor();
 updateEventDisplay();
-eventFloat.addEventListener('click', () => navigate('event'));
 document.querySelector('#completion-event-link').addEventListener('click', () => navigate('event'));
 window.addEventListener('hashchange',updateEventDisplay);
 document.addEventListener('visibilitychange', () => {

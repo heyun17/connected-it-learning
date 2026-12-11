@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Date, func, or_, select, type_coerce
 from sqlalchemy.orm import Session
 
+from server.core.christmas_event import EVENT_END, EVENT_START
 from server.core.fsrs_scheduler import as_utc
 from server.core.learning_day import LEARNING_TIMEZONE
 from server.core.new_learning import scope_counts
@@ -17,8 +18,6 @@ from server.routes.api import _available_font_keys, _require_user_id, get_displa
 from server.routes.pages import home_learning_summary
 
 router = APIRouter(prefix="/api/design-v4")
-EVENT_START = "2026-12-10"
-EVENT_END = "2026-12-31"
 EVENT_TOTAL = 40
 DECORATION_PREFIX = "christmas2026:ornament:"
 

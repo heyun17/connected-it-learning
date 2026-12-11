@@ -56,21 +56,21 @@ button:disabled { cursor: default; }
 .rail-footer { grid-row: 3; align-self: end; gap: 10px; }
 .rail-study { width: 100%; gap: 5px; }
 .rail hr { width: 26px; border: 0; border-top: 1px solid #c4bdb2; margin: 0; }
-.rail button {
+.rail :is(button, a) {
   background: transparent; border: 0; width: 44px; min-height: 44px; padding: 0;
-  color: #514b45; display: grid; place-items: center;
+  color: #514b45; text-decoration: none; display: grid; place-items: center;
 }
-.rail button:hover { background: #eae7df; }
-.rail button[aria-current="page"] { color: var(--red); background: #f8ecee; }
-.rail button[data-nav="event"] svg { color: var(--green); }
+.rail :is(button, a):hover { background: #eae7df; }
+.rail :is(button, a)[aria-current="page"] { color: var(--red); background: #f8ecee; }
+.rail :is(button, a)[data-nav="event"] svg { color: var(--green); }
 .rail-main [data-nav="event"] { margin-bottom: 14px; }
 @media (max-width: 560px) {
   .rail .rail-main [data-nav="event"] { margin-bottom: 0; margin-right: 7px; width: calc(100% - 7px); }
 }
-.rail button:disabled { opacity: .45; }
+.rail :is(button, a):disabled { opacity: .45; }
 .rail svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.rail.expanded button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0 10px; }
-.rail.expanded button::after { content: attr(aria-label); font: 400 16px/1.4 var(--label); white-space: nowrap; }
+.rail.expanded :is(button, a) { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0 10px; }
+.rail.expanded :is(button, a)::after { content: attr(aria-label); font: 400 16px/1.4 var(--label); white-space: nowrap; }
 .workspace { min-width: 0; flex: 1; max-width: 1100px; margin: 0 auto; padding: 32px clamp(24px, 4vw, 64px) 42px; }
 .masthead { border-bottom: 1px solid #aaa89f; padding: 0 0 13px; font: 400 13px/1.4 var(--label); letter-spacing: .07em; }
 .view { padding-top: 46px; }
@@ -428,8 +428,8 @@ button:disabled { cursor: default; }
 }
 @media (max-width: 600px) {
   .rail.expanded { width: 120px; }
-  .rail.expanded button { padding-inline: 4px; gap: 5px; }
-  .rail.expanded button::after { font-size: 14px; }
+  .rail.expanded :is(button, a) { padding-inline: 4px; gap: 5px; }
+  .rail.expanded :is(button, a)::after { font-size: 14px; }
 }
 @media (max-width: 560px) {
   .shell { flex-direction: column; }
@@ -440,7 +440,7 @@ button:disabled { cursor: default; }
   }
   .rail.expanded { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .rail-main, .rail-footer { display: contents; }
-  .rail button { width: 100%; min-width: 0; }
+  .rail :is(button, a) { width: 100%; min-width: 0; }
   .rail hr { display: none; }
   .rail-study {
     grid-column: 1/-1; order: 1; display: flex;
@@ -522,7 +522,7 @@ button:disabled { cursor: default; }
   position: fixed; z-index: 3; right: max(12px,env(safe-area-inset-right));
   bottom: calc(10px + env(safe-area-inset-bottom)); width: 207px;
   display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 4px 5px; padding: 7px 8px 9px;
-  border: 0; color: #314a35; background: transparent;
+  border: 0; color: #314a35; background: transparent; text-decoration: none;
   font: 600 13px/1.25 var(--sans);
 }
 .event-float .tree-picture { width: 184.5px; grid-column: 1 / -1; }
@@ -622,7 +622,7 @@ button:disabled { cursor: default; }
   .ornament-stage .tree-picture { width: min(100%,230px); }
 }
 
-body[data-loading] .workspace .view { visibility: hidden; }
+body[data-loading] .workspace .view:not(#event) { visibility: hidden; }
 #app-status:empty { display: none; }
 </style>
 <style>
@@ -640,10 +640,14 @@ body[data-loading] .workspace .view { visibility: hidden; }
 #study-unlock .action { min-height: 40px; }
 </style>
 </head>
-<body data-loading>
+<body data-loading{% endraw %}{% if event_active %} class="event-visible"{% endif %}{% raw %}>
 <div class="shell">
   <nav class="rail" aria-label="메뉴" id="rail">
-    <div class="rail-main"></div>
+    <div class="rail-main">
+      <a href="/event" data-nav="event" aria-label="이벤트" title="이벤트"{% endraw %}{% if view == "event" %} aria-current="page"{% endif %}{% raw %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 5h-2l4 5h-3l5 6H4l5-6H6l4-5H8zm0 16v2"/></svg>
+      </a>
+    </div>
     <div class="rail-footer">
       <div class="rail-study" hidden></div>
       <hr>
@@ -734,7 +738,7 @@ body[data-loading] .workspace .view { visibility: hidden; }
         <button type="button" class="action" id="study-open-fonts">학습 폰트 설정 →</button>
       </section>
       <section class="completion-event" id="completion-event" aria-labelledby="completion-event-title" hidden>
-        <div class="tree-picture" data-event-tree aria-hidden="true"></div>
+        <div class="tree-picture" data-event-tree aria-hidden="true">{% endraw %}{% include "design_v4_tree.html" %}{% raw %}</div>
         <div>
           <h2 id="completion-event-title">크리스마스 트리</h2>
           <p id="completion-event-today"></p>
@@ -875,15 +879,15 @@ body[data-loading] .workspace .view { visibility: hidden; }
       </div>
       <div class="event-grid">
         <div class="event-forest">
-          <div class="tree-picture" data-event-tree aria-hidden="true"></div>
+          <div class="tree-picture" data-event-tree aria-hidden="true">{% endraw %}{% include "design_v4_tree.html" %}{% raw %}</div>
           <p class="event-tree-count">모은 오너먼트 <span data-event-total>0 / 40</span></p>
         </div>
         <div class="event-details">
           <h2>하루의 학습을 마치고 오너먼트를 하나씩 모아 나만의 트리를 꾸며보세요.</h2>
           <p class="event-date">이벤트 기간: 12월 10일–31일</p>
           <div class="event-progress-head">
-            <p class="event-status" id="event-daily" aria-live="polite"></p>
-            <button id="event-choose-ornament" class="event-choose" type="button">오너먼트 선택</button>
+            <p class="event-status" id="event-daily" aria-live="polite">이벤트 기록을 불러오는 중이에요.</p>
+            <button id="event-choose-ornament" class="event-choose" type="button" disabled>오너먼트 선택</button>
           </div>
           <dl class="event-goals">
             <div><dt>서로 다른 용어 10개 학습</dt><dd id="event-ten">0 / 10개</dd></div>
@@ -905,10 +909,10 @@ body[data-loading] .workspace .view { visibility: hidden; }
     </section>
   </main>
 </div>
-<button type="button" class="event-float" id="event-float" aria-label="크리스마스 이벤트" hidden>
-  <span class="tree-picture" data-event-tree aria-hidden="true"></span>
+<a href="/event" class="event-float" id="event-float" aria-label="크리스마스 이벤트"{% endraw %}{% if not event_active %} hidden{% endif %}{% raw %}>
+  <span class="tree-picture" data-event-tree aria-hidden="true">{% endraw %}{% include "design_v4_tree.html" %}{% raw %}</span>
   <span class="event-float-label">12월 31일까지 <span class="event-float-count" data-event-total data-event-compact>0/40</span></span>
-</button>
+</a>
 <dialog id="ornament-dialog" class="ornament-dialog" aria-labelledby="ornament-dialog-title">
   <div class="ornament-dialog-head">
     <div>
@@ -920,7 +924,7 @@ body[data-loading] .workspace .view { visibility: hidden; }
   <div class="ornament-editor">
     <div class="ornament-catalog" id="ornament-catalog" role="group" aria-label="오너먼트 디자인"></div>
     <div class="ornament-stage">
-      <div class="tree-picture" id="ornament-editor-tree" data-event-tree aria-label="오너먼트를 달 자리"></div>
+      <div class="tree-picture" id="ornament-editor-tree" data-event-tree aria-label="오너먼트를 달 자리">{% endraw %}{% include "design_v4_tree.html" %}{% raw %}</div>
     </div>
   </div>
   <div class="ornament-dialog-footer">
@@ -929,7 +933,7 @@ body[data-loading] .workspace .view { visibility: hidden; }
   </div>
 </dialog>
 
-<script src="/static/design-v4/interior.js" defer></script>
+<script src="/static/design-v4/interior.js?v=2" defer></script>
 <!-- Google Inc.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

@@ -239,6 +239,10 @@ def test_event_ornament_requires_an_earned_slot_and_stays_with_user(
     client = learning_client
     user_id = start(client, "event-learner", 1)
     ornament = {"slot": 0, "design": 2}
+    assert 'href="/event" data-nav="event"' in client.get("/home").text
+    event = client.get("/event")
+    assert 'id="event" aria-labelledby="event-title">' in event.text
+    assert event.text.count('<svg class="tree-art"') == 4
     assert client.post("/api/design-v4/ornaments", json=ornament).status_code == 409
     with db_factory() as db:
         db.add(UserUnlock(user_id=user_id, unlock_key="daily_complete:2026-12-11"))
