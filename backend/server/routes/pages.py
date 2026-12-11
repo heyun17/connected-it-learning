@@ -4,13 +4,11 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, or_, select, true
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from server.core.fsrs_scheduler import as_utc
 from server.core.learning_day import (
     LEARN_AHEAD_LIMIT,
-    LEARNING_TIMEZONE,
     MAX_DAILY_EXPOSURES,
     learning_day_bounds,
 )
@@ -21,7 +19,7 @@ from server.core.new_learning import (
     scope_counts,
 )
 from server.db.database import SessionLocal
-from server.models import Glossary, ReviewLog, User, UserTermProgress
+from server.models import ReviewLog, User, UserTermProgress
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -78,6 +76,8 @@ def home_learning_summary(db: Session, user_id: int) -> dict[str, object]:
         return {
             "total_count": 0,
             "remaining_count": 0,
+            "new_remaining": 0,
+            "review_remaining": 0,
             "today_learned_count": 0,
             "today_new_count": 0,
             "daily_new_limit": 20,
@@ -169,6 +169,8 @@ def home_learning_summary(db: Session, user_id: int) -> dict[str, object]:
     return {
         "total_count": total_count,
         "remaining_count": remaining_count,
+        "new_remaining": new_remaining,
+        "review_remaining": due_count or learn_ahead_count,
         "today_learned_count": today_learned_count,
         "today_new_count": today_new_count,
         "daily_new_limit": user.daily_new_limit,
@@ -183,12 +185,6 @@ def _require_page_user(request: Request) -> tuple[int, str] | None:
     if not user_id or not username:
         return None
     return int(user_id), str(username)
-
-
-def _user_scope_ready(user_id: int) -> bool:
-    with SessionLocal() as db:
-        user = db.get(User, user_id)
-        return bool(user and user.learning_scope in (1, 2))
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -218,151 +214,46 @@ def scope_page(request: Request) -> Response:
         if user.learning_scope in (1, 2):
             return RedirectResponse(url="/home", status_code=303)
         counts = scope_counts(db)
-
-    return templates.TemplateResponse(
-        request=request,
-        name="scope.html",
-        context={"username": username, "scope_counts": counts},
-    )
-
-
-@router.get("/home", response_class=HTMLResponse)
-def home_page(request: Request) -> Response:
-    current = _require_page_user(request)
-    if not current:
-        return RedirectResponse(url="/", status_code=303)
-
-    user_id, username = current
-    with SessionLocal() as db:
-        user = db.get(User, user_id)
-        if not user:
-            request.session.clear()
-            return RedirectResponse(url="/", status_code=303)
-        if user.learning_scope not in (1, 2):
-            return RedirectResponse(url="/scope", status_code=303)
-        summary = home_learning_summary(db, user_id)
-
-    has_session_progress = bool(request.session.get("learning_started")) and not summary["complete"]
-
-    return templates.TemplateResponse(
-        request=request,
-        name="home.html",
-        context={
-            "username": username,
-            "summary": summary,
-            "study_button_label": "이어하기" if has_session_progress else "학습 시작",
-        },
-    )
-
-
-@router.get("/learn", response_class=HTMLResponse)
-def learning_page(request: Request) -> Response:
-    current = _require_page_user(request)
-    if not current:
-        return RedirectResponse(url="/", status_code=303)
-
-    user_id, username = current
-    if not _user_scope_ready(user_id):
-        return RedirectResponse(url="/scope", status_code=303)
-
-    if "new_queue" not in request.session:
-        with SessionLocal() as db:
-            initialize_learning_session(request, db, user_id)
-
-    # "이어하기"는 실제로 학습 화면에 들어온 뒤에만 사용한다.
-    # 범위 선택/설정 저장 과정에서 큐를 준비한 것만으로는 학습 시작으로 보지 않는다.
-    request.session["learning_started"] = True
-
-    return templates.TemplateResponse(
-        request=request,
-        name="learning.html",
-        context={"username": username},
-    )
-
-
-@router.get("/stats", response_class=HTMLResponse)
-def stats_page(request: Request) -> Response:
-    current = _require_page_user(request)
-    if not current:
-        return RedirectResponse(url="/", status_code=303)
-
-    user_id, username = current
-    if not _user_scope_ready(user_id):
-        return RedirectResponse(url="/scope", status_code=303)
-
-    reviews = (
-        select(
-            ReviewLog.review_id,
-            ReviewLog.reviewed_at,
-            ReviewLog.rating,
-            ReviewLog.learning_stage,
-            UserTermProgress.term_id,
-            Glossary.term,
-        )
-        .join(UserTermProgress, ReviewLog.progress_id == UserTermProgress.progress_id)
-        .join(Glossary, Glossary.term_id == UserTermProgress.term_id)
-        .where(UserTermProgress.user_id == user_id)
-        .cte("user_reviews")
-    )
-    counts = select(
-        func.count(func.distinct(reviews.c.term_id)).label("learned"),
-        func.count().label("total"),
-        func.count().filter(reviews.c.rating == 1).label("again"),
-        func.count().filter(reviews.c.rating == 3).label("good"),
-        func.count().filter(reviews.c.rating == 4).label("easy"),
-    ).subquery()
-    recent = (
-        select(reviews).order_by(reviews.c.reviewed_at.desc(), reviews.c.review_id.desc()).limit(30)
-    ).subquery()
-    with SessionLocal() as db:
-        rows = db.execute(
-            select(counts, recent)
-            .select_from(counts.outerjoin(recent, true()))
-            .order_by(recent.c.reviewed_at.desc(), recent.c.review_id.desc())
-        ).mappings().all()
-
-    history = [
-        {
-            "date": as_utc(row["reviewed_at"]).astimezone(LEARNING_TIMEZONE).strftime("%Y-%m-%d %H:%M"),
-            "term": row["term"],
-            "stage": row["learning_stage"],
-            "rating": {1: "다시", 3: "보통", 4: "쉬움"}[row["rating"]],
-        }
-        for row in rows
-        if row["review_id"] is not None
-    ]
-    return templates.TemplateResponse(
-        request=request,
-        name="stats.html",
-        context={"username": username, "counts": rows[0], "history": history},
-    )
-
-
-@router.get("/settings", response_class=HTMLResponse)
-def settings_page(request: Request) -> Response:
-    current = _require_page_user(request)
-    if not current:
-        return RedirectResponse(url="/", status_code=303)
-
-    user_id, username = current
-    with SessionLocal() as db:
-        user = db.get(User, user_id)
-        if not user:
-            request.session.clear()
-            return RedirectResponse(url="/", status_code=303)
-        if user.learning_scope not in (1, 2):
-            return RedirectResponse(url="/scope", status_code=303)
-        counts = scope_counts(db)
-        learning_scope = user.learning_scope
         daily_new_limit = user.daily_new_limit
 
     return templates.TemplateResponse(
         request=request,
-        name="settings.html",
+        name="scope.html",
+        context={"username": username, "scope_counts": counts, "daily_new_limit": daily_new_limit},
+    )
+
+
+@router.get("/home", response_class=HTMLResponse)
+@router.get("/learn", response_class=HTMLResponse)
+@router.get("/stats", response_class=HTMLResponse)
+@router.get("/settings", response_class=HTMLResponse)
+@router.get("/shot", response_class=HTMLResponse)
+@router.get("/event", response_class=HTMLResponse)
+def design_page(request: Request) -> Response:
+    current = _require_page_user(request)
+    if not current:
+        return RedirectResponse(url="/", status_code=303)
+
+    user_id, username = current
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        if not user:
+            request.session.clear()
+            return RedirectResponse(url="/", status_code=303)
+        if user.learning_scope not in (1, 2):
+            return RedirectResponse(url="/scope", status_code=303)
+        if request.url.path == "/learn":
+            if "new_queue" not in request.session:
+                initialize_learning_session(request, db, user_id)
+            request.session["learning_started"] = True
+
+    return templates.TemplateResponse(
+        request=request,
+        name="design_v4.html",
         context={
             "username": username,
-            "scope_counts": counts,
-            "learning_scope": learning_scope,
-            "daily_new_limit": daily_new_limit,
+            "view": request.url.path.lstrip("/"),
+            "study_started": bool(request.session.get("learning_started")),
         },
+        headers={"Cache-Control": "no-store"},
     )

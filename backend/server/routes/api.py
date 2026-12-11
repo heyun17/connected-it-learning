@@ -703,7 +703,7 @@ def get_display_settings(
     available_fonts = _available_font_keys(db, user_id)
     return DisplaySettingsOut(
         unlocked=unlocked,
-        customized=settings is not None,
+        customized=bool(settings and settings.field_visibility),
         field_visibility=(
             {
                 **DEFAULT_DISPLAY_FIELD_VISIBILITY,

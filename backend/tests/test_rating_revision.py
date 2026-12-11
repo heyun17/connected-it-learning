@@ -8,7 +8,7 @@ from server.core.fsrs_scheduler import as_utc, review_progress, scheduler
 from server.db.database import get_db
 from server.main import api
 from server.models import Glossary, ReviewLog, UserTermProgress, UserUnlock
-from server.routes import api as api_routes, pages
+from server.routes import api as api_routes, design_v4, pages
 
 
 @pytest.fixture
@@ -53,8 +53,9 @@ def replace(client, review_id, rating, revision=0):
 def test_replaces_rating_and_stats_without_changing_new_queue(learning_client, db_factory):
     client = learning_client
     start(client, "new-queue", 2)
-    empty_stats = client.get("/stats")
-    assert 'id="stats-total">0<' in empty_stats.text
+    empty_stats = client.get("/api/design-v4/dashboard").json()
+    assert empty_stats["learned"] == 0
+    assert empty_stats["activity"] == {}
     first = client.get("/api/learning/current").json()
     next_card = submit(client, first, 4).json()
     review_id = next_card["previous_review_id"]
@@ -90,10 +91,11 @@ def test_replaces_rating_and_stats_without_changing_new_queue(learning_client, d
         assert as_utc(log.next_due_at) != original_due
         assert log.progress.fsrs_state == expected.fsrs_state
 
-    stats = client.get("/stats")
-    for field, count in {"learned": 1, "total": 1, "again": 0, "good": 1, "easy": 0}.items():
-        assert f'id="stats-{field}">{count}<' in stats.text
-    assert '<td>보통</td>' in stats.text and '<td>쉬움</td>' not in stats.text
+    stats = client.get("/api/design-v4/dashboard").json()
+    assert stats["learned"] == 1
+    assert stats["activity"][stats["date"]] == {
+        "total": 1, "fresh": 1, "review": 0, "ratings": [0, 1, 0],
+    }
     assert submit(client, response.json(), 4).status_code == 200
     assert replace(client, review_id, 1, revision=1).status_code == 409
 
@@ -223,3 +225,31 @@ def test_failed_replacement_rolls_back_history_and_progress(
         assert log.rating == 4
         assert log.next_due_at == log.progress.due_at == due
         assert "font_tier_1" in db.scalars(select(UserUnlock.unlock_key)).all()
+
+
+def test_event_ornament_requires_an_earned_slot_and_stays_with_user(
+    learning_client, db_factory, monkeypatch
+):
+    class EventDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 11, 12, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(design_v4, "datetime", EventDateTime)
+    client = learning_client
+    user_id = start(client, "event-learner", 1)
+    ornament = {"slot": 0, "design": 2}
+    assert client.post("/api/design-v4/ornaments", json=ornament).status_code == 409
+    with db_factory() as db:
+        db.add(UserUnlock(user_id=user_id, unlock_key="daily_complete:2026-12-11"))
+        db.commit()
+
+    assert client.post("/api/design-v4/ornaments", json=ornament).json() == [ornament]
+    assert client.post("/api/design-v4/ornaments", json=ornament).json() == [ornament]
+    dashboard = client.get("/api/design-v4/dashboard").json()
+    assert dashboard["eventLedger"]["2026-12-11"]["goal"] is True
+    assert dashboard["decorations"] == [ornament]
+
+    start(client, "other-learner", 1)
+    assert client.get("/api/design-v4/dashboard").json()["decorations"] == []
+    assert client.post("/api/design-v4/ornaments", json=ornament).status_code == 409

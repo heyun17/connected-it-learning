@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connected IT Learning · 학습 인증 카드</title>
+<style>
+@font-face {
+  font-family: 'Poster Display';
+  src: url(/static/design-v4/058ff9e75a65702b01b2.woff) format('woff');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Poster Sans';
+  src: url(/static/design-v4/9357bfa8325f01447eb2.woff) format('woff');
+  font-weight: 700;
+}
+:root { color-scheme: light; font-family: system-ui, 'Malgun Gothic', sans-serif; background: #f2eee7; color: #29231f; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(22px,5vw,62px) 20px; }
+main { margin: auto; max-width: 840px; display: grid; grid-template-columns: minmax(0,500px) minmax(0,256px); gap: clamp(24px,5vw,62px); align-items: start; }
+h1 { margin: 0 0 20px; font-size: 25px; letter-spacing: -.04em; }
+canvas { width: 100%; height: auto; display: block; background: #f2eee7; box-shadow: 0 13px 36px #35271927; }
+.controls { padding-top: 9px; }
+label { display: block; font-size: 14px; margin: 0 0 7px; font-weight: 600; }
+select, button { width: 100%; background: #fbf9f5; color: inherit; padding: 11px 12px; border: 1px solid #c9bdb0; font: inherit; }
+button { min-height: 44px; cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+button:focus-visible, select:focus-visible { outline: 2px solid #432b38; outline-offset: 3px; }
+.ink-choice { margin: 17px 0 0; border: 0; padding: 0; min-inline-size: 0; }
+.ink-choice legend { font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 7px; }
+.ink-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ink-options label {
+  display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0;
+  padding: 8px 4px; font-size: 12px; font-weight: 400;
+  background: #fbf9f5; border: 1px solid #c9bdb0; cursor: pointer;
+}
+.ink-options label:has(:checked) { border-color: #29231f; font-weight: 600; }
+.ink-options input { margin: 0; accent-color: #342423; }
+.buttons { display: grid; gap: 8px; margin-top: 19px; }
+#download { background: #29231f; color: #fff; border-color: #29231f; }
+.swatches { display: grid; grid-template-columns: repeat(11,minmax(0,1fr)); height: 22px; margin-top: 14px; border: 1px solid #29231f25; }
+.colors { margin: 10px 0 0; color: #62564c; font-size: 12px; line-height: 1.5; }
+.samples { font-size: 12px; color: #62564c; margin: 0 0 11px; }
+#status { min-height: 1.4em; font-size: 12px; color: #62564c; }
+@media (max-width: 660px) {
+  main { max-width: 460px; display: flex; flex-direction: column; gap: 22px; }
+  .controls, .poster { width: 100%; }
+  .controls { padding-top: 0; }
+  h1 { margin-bottom: 12px; }
+}
+
+
+@font-face { font-family:'Poster Korean'; font-weight:500; src:url(/static/design-v4/87a0e038111db70ed1e0.woff) format('woff'); }
+@font-face { font-family:'Poster Korean'; font-weight:700; src:url(/static/design-v4/ede5868a5084295e09e6.woff) format('woff'); }
+</style>
+<style>:root,body{background:transparent}body{padding:0}#heading,.samples{display:none}main{margin:0}</style></head>
+<body>
+<main>
+  <section class="poster">
+    <p class="samples">예시 학습 기록</p>
+    <canvas id="poster" width="1080" height="1080" aria-label="Connected IT Learning 학습 인증 카드"></canvas>
+  </section>
+  <section class="controls" aria-labelledby="heading">
+    <h1 id="heading">학습 인증 카드</h1>
+    <label for="palette">컬러 매치</label>
+    <select id="palette">
+      <option value="0">Gentle → Raw</option>
+      <option value="1">Childish → Bizarre</option>
+      <option value="2">Classic → Theatrical</option>
+      <option value="3">Pragmatic → Dreamlike</option>
+    </select>
+    <div id="swatches" class="swatches" aria-hidden="true"></div>
+    <p class="colors" id="colors" aria-live="polite"></p>
+    <fieldset class="ink-choice">
+      <legend>글자색</legend>
+      <div class="ink-options">
+        <label><input type="radio" name="ink" value="#F7EBD4" checked>밝은색</label>
+        <label><input type="radio" name="ink" value="#342423">어두운색</label>
+      </div>
+    </fieldset>
+    <div class="buttons">
+      <button type="button" id="shuffle" disabled>↻ 색상 새로고침</button>
+      <button type="button" id="download" disabled>PNG 저장</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+<script>
+const posterData = __CIT_POSTER_DATA__;
+const studiedDays = posterData.streak;
+const dayNumber = String(studiedDays).padStart(2, '0');
+const todayCount = posterData.today;
+const studiedCount = posterData.studied;
+const linkedTerms = posterData.linked;
+const relation = posterData.relation;
+
+const palettes = [
+  [
+    "#E6E2CD",
+    "#C1B09A",
+    "#C7B07B",
+    "#6D7353",
+    "#7D6226",
+    "#B17110",
+    "#274031",
+    "#7A4129",
+    "#342423",
+    "#C0102E",
+    "#348B50"
+  ],
+  [
+    "#FEE4CB",
+    "#F7B6CC",
+    "#90D1BD",
+    "#F7F29F",
+    "#F8A370",
+    "#00A965",
+    "#F492AC",
+    "#F27C5F",
+    "#017DBE",
+    "#BD8E35",
+    "#436F4E"
+  ],
+  [
+    "#9C9E87",
+    "#E18878",
+    "#61908B",
+    "#E2C069",
+    "#F57A24",
+    "#DE3A1F",
+    "#7D001D",
+    "#501D33",
+    "#0A4B50",
+    "#3A4C33",
+    "#C2725B"
+  ],
+  [
+    "#273348",
+    "#3F2839",
+    "#003F42",
+    "#5D3E8B",
+    "#38489C",
+    "#EAB853",
+    "#B4B6AE",
+    "#B6BFC3",
+    "#EDE1CA",
+    "#DEE7CB",
+    "#FBFBEB"
+  ]
+];
+const canvas = document.querySelector('#poster');
+const context = canvas.getContext('2d');
+canvas.setAttribute('aria-label', `Connected IT Learning, ${studiedDays}일 연속 학습, 오늘 ${todayCount}개, 누적 학습 용어 ${studiedCount}, 오늘의 연결 ${linkedTerms}. ${relation}`);
+const select = document.querySelector('#palette');
+const swatches = document.querySelector('#swatches');
+const colorsLabel = document.querySelector('#colors');
+const shuffle = document.querySelector('#shuffle');
+const download = document.querySelector('#download');
+const status = document.querySelector('#status');
+const inkChoice = document.querySelector('.ink-choice');
+let ink = inkChoice.querySelector(':checked').value;
+let current;
+let remaining = [];
+
+function reshuffle(colors) {
+  const pairs = colors.flatMap(background =>
+    colors.filter(color => color !== background).map(accent => [background, accent])
+  );
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  if (current && pairs.at(-1).every((color, i) => color === current[i])) {
+    [pairs[0], pairs[pairs.length - 1]] = [pairs[pairs.length - 1], pairs[0]];
+  }
+  return pairs;
+}
+
+function setPalette() {
+  const colors = palettes[select.value];
+  swatches.replaceChildren(...colors.map(color => {
+    const swatch = document.createElement('span');
+    swatch.style.backgroundColor = color;
+    swatch.title = color;
+    return swatch;
+  }));
+  remaining = reshuffle(colors);
+  changeColors();
+}
+
+function changeColors() {
+  if (!remaining.length) remaining = reshuffle(palettes[select.value]);
+  current = remaining.pop();
+  const [background, accent] = current;
+  colorsLabel.textContent = `배경 ${background} · C ${accent}`;
+  status.textContent = '';
+  drawPoster(background, accent);
+}
+
+function text(value, family, left, top, height, width) {
+  context.save();
+  context.font = family;
+  const metrics = context.measureText(value);
+  const inkWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
+  const scaleY = height / (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
+  const scaleX = width ? width / inkWidth : scaleY;
+  context.translate(left, top + metrics.actualBoundingBoxAscent * scaleY);
+  context.scale(scaleX, scaleY);
+  context.fillStyle = ink;
+  context.fillText(value, metrics.actualBoundingBoxLeft, 0);
+  context.restore();
+}
+
+function drawPoster(background, accent) {
+  context.fillStyle = background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.beginPath();
+  context.arc(1066, 540, 366, 0, 2 * Math.PI);
+  context.strokeStyle = accent;
+  context.lineWidth = 132;
+  context.stroke();
+
+  const sans = '700 100px "Poster Sans", sans-serif';
+  const display = '400 100px "Poster Display", sans-serif';
+  const korean = '500 100px "Poster Korean", sans-serif';
+  const koreanBold = '700 100px "Poster Korean", sans-serif';
+  text('CONNECTED IT LEARNING', sans, 54, 44, 30, 458);
+  text('2026.12.10', sans, 831, 42, 32, 195);
+  text('DAY', display, 54, 129, 81, 174);
+  text(dayNumber, display, 48, 221, 395, 454);
+  text('연속', koreanBold, 514, 583, 26);
+  text(`+${todayCount} TODAY`, display, 54, 653, 69, 422);
+  text(studiedCount, display, 54, 747, 54);
+  text('누적 학습 용어', korean, 54, 816, 25);
+
+  context.strokeStyle = ink;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(54, 868);
+  context.lineTo(739, 868);
+  context.stroke();
+  text('오늘의 연결', koreanBold, 54, 883, 24);
+  text(linkedTerms, sans, 54, 925, 47, 658);
+  text(relation, korean, 54, 1000, 26);
+}
+
+select.addEventListener('change', setPalette);
+inkChoice.addEventListener('change', event => {
+  ink = event.target.value;
+  status.textContent = '';
+  if (current) drawPoster(...current);
+});
+shuffle.addEventListener('click', changeColors);
+download.addEventListener('click', () => {
+  canvas.toBlob(blob => {
+    if (!blob) {
+      status.textContent = '이미지 저장에 실패했어요.';
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `connected-it-learning-day-${dayNumber}.png`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    status.textContent = '현재 배색의 PNG를 다운로드했어요.';
+  }, 'image/png');
+});
+
+Promise.allSettled([
+  document.fonts.load('400 100px "Poster Display"'),
+  document.fonts.load('700 100px "Poster Sans"'),
+  document.fonts.load('500 100px "Poster Korean"', relation + '누적 학습 용어'),
+  document.fonts.load('700 100px "Poster Korean"', '연속오늘의 연결')
+]).then(() => {
+  setPalette();
+  shuffle.disabled = false;
+  download.disabled = false;
+});
+</script>
+<!-- Embedded Anton, Liberation Sans and Noto Sans KR font licenses
+Copyright 2018-2021 The Noto Project Authors (https://github.com/notofonts/noto-cjk)
+The embedded fonts are subsets converted to WOFF.
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Liberation Fonts
+Source: https://github.com/liberationfonts
+
+Files: *
+Copyright:
+ Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, Tinos and Cousine.
+ Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name Liberation.
+License: SIL-OFL-1.1
+ This Font Software is licensed under the SIL Open Font License,
+ Version 1.1.
+ .
+ This license is copied below, and is also available with a FAQ at:
+ http://scripts.sil.org/OFL
+ .
+ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+ .
+ PREAMBLE The goals of the Open Font License (OFL) are to stimulate
+ worldwide development of collaborative font projects, to support the font
+ creation efforts of academic and linguistic communities, and to provide
+ a free and open framework in which fonts may be shared and improved in
+ partnership with others.
+ .
+ The OFL allows the licensed fonts to be used, studied, modified and
+ redistributed freely as long as they are not sold by themselves.
+ The fonts, including any derivative works, can be bundled, embedded,
+ redistributed and/or sold with any software provided that any reserved
+ names are not used by derivative works.  The fonts and derivatives,
+ however, cannot be released under any other type of license.  The
+ requirement for fonts to remain under this license does not apply to
+ any document created using the fonts or their derivatives.
+ .
+ .
+ .
+ DEFINITIONS
+ "Font Software" refers to the set of files released by the Copyright
+ Holder(s) under this license and clearly marked as such.
+ This may include source files, build scripts and documentation.
+ .
+ "Reserved Font Name" refers to any names specified as such after the
+ copyright statement(s).
+ .
+ "Original Version" refers to the collection of Font Software components
+ as distributed by the Copyright Holder(s).
+ .
+ "Modified Version" refers to any derivative made by adding to, deleting,
+ or substituting ? in part or in whole ?
+ any of the components of the Original Version, by changing formats or
+ by porting the Font Software to a new environment.
+ .
+ "Author" refers to any designer, engineer, programmer, technical writer
+ or other person who contributed to the Font Software.
+ .
+ .
+ PERMISSION & CONDITIONS
+ .
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of the Font Software, to use, study, copy, merge, embed, modify,
+ redistribute, and sell modified and unmodified copies of the Font
+ Software, subject to the following conditions:
+ .
+ 1) Neither the Font Software nor any of its individual components,in
+    Original or Modified Versions, may be sold by itself.
+ .
+ 2) Original or Modified Versions of the Font Software may be bundled,
+    redistributed and/or sold with any software, provided that each copy
+    contains the above copyright notice and this license. These can be
+    included either as stand-alone text files, human-readable headers or
+    in the appropriate machine-readable metadata fields within text or
+    binary files as long as those fields can be easily viewed by the user.
+ .
+ 3) No Modified Version of the Font Software may use the Reserved Font
+    Name(s) unless explicit written permission is granted by the
+    corresponding Copyright Holder. This restriction only applies to the
+    primary font name as presented to the users.
+ .
+ 4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+    Software shall not be used to promote, endorse or advertise any
+    Modified Version, except to acknowledge the contribution(s) of the
+    Copyright Holder(s) and the Author(s) or with their explicit written
+    permission.
+ .
+ 5) The Font Software, modified or unmodified, in part or in whole, must
+    be distributed entirely under this license, and must not be distributed
+    under any other license. The requirement for fonts to remain under
+    this license does not apply to any document created using the Font
+    Software.
+ .
+ .
+ .
+ TERMINATION
+ This license becomes null and void if any of the above conditions are not met.
+ .
+ .
+ .
+ DISCLAIMER
+ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+ OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.  IN NO EVENT SHALL THE
+ COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
+ DEALINGS IN THE FONT SOFTWARE.
+ .
+
+Files: debian/*
+Copyright:
+ 2008 Alan Baghumian <alan@technotux.org>
+ 2008-2018 Holger Levsen <holger@debian.org>
+ 2009-2012 Christian Perrier <bubulle@debian.org>
+ 2011-2023 Fabian Greffrath <fabian@debian.org>
+ 2018 Rene Engelhard <rene@debian.org>
+License: GPL-2+
+ This package is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
+
+-->
+<!-- Embedded Pretendard-derived label subsets
+Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name Pretendard.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>

@@ -1,0 +1,1219 @@
+{% raw %}<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected IT Learning · 학습</title>
+<link rel="stylesheet" href="/static/design-v4/fonts/fonts.css">
+<style>
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/8cc35e2a4188ff5b281f.woff) format('woff');unicode-range:U+0020,U+0021;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/373c2d9d6b7f2ca2f29c.woff) format('woff');unicode-range:U+AFE8;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/420f860b854e9b108c86.woff) format('woff');unicode-range:U+203A;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/d9c960c4081240288413.woff) format('woff');unicode-range:U+BB36;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/0be062b7cf3951293799.woff) format('woff');unicode-range:U+CF30;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/a4e5c8e8166e50e9a521.woff) format('woff');unicode-range:U+00D7,U+2192;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/6e87b5c15e7131fc0b7d.woff) format('woff');unicode-range:U+C0F7,U+D575;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/67d7cc4b095e1eb2c1c8.woff) format('woff');unicode-range:U+CC99;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/b8dd5d8fa6ea5f4d3baf.woff) format('woff');unicode-range:U+B5A4;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/e5895946809d83115c7e.woff) format('woff');unicode-range:U+B110,U+B4A4,U+BC94,U+C26C,U+C4F4,U+C5C4,U+C654,U+C751,U+C874,U+CCAB,U+D15C;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/2a3dbbc892eae688281d.woff) format('woff');unicode-range:U+0025,U+ADDC,U+B2F5,U+B3CC,U+B429,U+B530,U+B7A8,U+B7C9,U+B9C1,U+BC00,U+C644,U+C6C0,U+C6C3,U+D3F0;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/16141b70da81b02bfab1.woff) format('woff');unicode-range:U+002B,U+0040,U+AED8,U+B204,U+B298,U+B8E8,U+B974,U+B984,U+BA70,U+BCC0,U+C11D,U+C18D,U+C4F0,U+C54A,U+C560,U+C5B8,U+C5F4,U+C810,U+C99D,U+CEE4,U+D074,U+D0A4,U+D0DD,U+D3C9,U+D544,U+D559,U+D56D,U+D588,U+D648,U+D655,U+D65C;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/832c597a0bf285180c16.woff) format('woff');unicode-range:U+0048,U+AC10,U+AC74,U+AC80,U+ACC4,U+ADFC,U+AE00,U+AE08,U+AE4C,U+B144,U+B274,U+B2A5,U+B2E8,U+B370,U+B418,U+B4F1,U+B825,U+B8CC,U+B978,U+BAA9,U+BC18,U+BC1C,U+BC30,U+BC84,U+BCF5,U+BCF8,U+BD84,U+C0DD,U+C124,U+C2E4,U+C2EC,U+C5C5,U+C608,U+C640,U+C6D4,U+C800,U+C801,U+CC28,U+CC98,U+CCAD,U+CD5C,U+CD94,U+D0DC,U+D1A0,U+D1B5,U+D45C,U+D560,U+D568,U+D589,U+D788;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/164fb35aaa3e5b249c85.woff) format('woff');unicode-range:U+0039,U+0049,U+004D,U+004E,U+AC04,U+AC1C,U+AC8C,U+ACBD,U+ACF5,U+ACFC,U+AD6C,U+ADF8,U+B098,U+B0B4,U+B294,U+B2C8,U+B300,U+B3C4,U+B3D9,U+B4DC,U+B4E4,U+B77C,U+B7EC,U+B85D,U+B97C,U+B9C8,U+B9CC,U+BA54,U+BA74,U+BAA8,U+BBF8,U+BC14,U+BCF4,U+BD80,U+BE44,U+C0C1,U+C11C,U+C120,U+C18C,U+C218,U+C2B5,U+C2E0,U+C544,U+C548,U+C5B4,U+C5D0,U+C5EC,U+C5F0,U+C601,U+C624,U+C694,U+C6A9,U+C6B0,U+C6B4,U+C6D0,U+C704,U+C720,U+C73C,U+C740,U+C744,U+C74C,U+C758,U+C77C,U+C788,U+C790,U+C791,U+C7A5,U+C804,U+C815,U+C81C,U+C870,U+C911,U+C9C4,U+CCB4,U+CE58,U+CE74,U+D06C,U+D130,U+D2B8,U+D3EC,U+D504,U+D55C,U+D574,U+D654;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/855a3436ee8b82aebcd7.woff) format('woff');unicode-range:U+0028,U+0029,U+002C,U+002E,U+002F,U+0030,U+0031,U+0032,U+0033,U+0034,U+0035,U+0036,U+0037,U+0038,U+003A,U+003B,U+003F,U+0041,U+0042,U+0043,U+0044,U+0045,U+0046,U+0047,U+004A,U+004B,U+004C,U+004F,U+0050,U+0052,U+0053,U+0054,U+0055,U+0056,U+0057,U+005B,U+005D,U+0061,U+0062,U+0063,U+0064,U+0065,U+0066,U+0067,U+0068,U+0069,U+006A,U+006B,U+006C,U+006D,U+006E,U+006F,U+0070,U+0071,U+0072,U+0073,U+0074,U+0075,U+0076,U+0077,U+0078,U+0079,U+007A,U+00B7,U+2014,U+AC00,U+ACE0,U+AE30,U+B2E4,U+B85C,U+B9AC,U+C0AC,U+C2A4,U+C2DC,U+C774,U+C778,U+C9C0,U+D558;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/e3d59bda545e581d01a9.woff) format('woff');unicode-range:U+2019;}
+@font-face {font-family:'Preview Sans';font-weight:400;src:url(/static/design-v4/1b949024fdd162b8273f.woff) format('woff');unicode-range:U+2212;}
+@font-face {font-family:'Preview Sans';font-weight:500;src:url(/static/design-v4/437dc2ca907b4e47253a.woff) format('woff');unicode-range:U+0020;}
+@font-face {font-family:'Preview Sans';font-weight:500;src:url(/static/design-v4/9ef9c29ec3818683f5f0.woff) format('woff');unicode-range:U+0041,U+0043,U+0053,U+0054,U+0057,U+0061,U+0062,U+0063,U+0064,U+0065,U+0068,U+0069,U+006C,U+006D,U+006E,U+006F,U+0072,U+0073,U+0074,U+0075,U+0076,U+007A;}
+@font-face {font-family:'Preview Sans';font-weight:600;src:url(/static/design-v4/f9098d835d8515334349.woff) format('woff');unicode-range:U+0043,U+004C,U+0054,U+0057,U+0061,U+0063,U+0064,U+0068,U+0069,U+006C,U+006E,U+006F,U+0072,U+0074,U+0075,U+0078;}
+:root {
+  color-scheme: light;
+  --paper: #fdfcfa; --ink: #211e1a; --muted: #5d574f; --line: #d5cfc5;
+  --red: #c0102e; --gold: #c3ac76; --green: #31854b;
+  --ui: 'Gowun Dodum', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+  --sans: 'Preview Sans', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+  --label: var(--sans);
+  --serif: 'Preview Batang', 'Gowun Batang', 'Noto Serif CJK KR', Georgia, serif;
+}
+html { scrollbar-gutter: stable; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 400 16px/1.6 var(--ui); }
+:where(h1,h2,h3,p,dl,dd,figure) { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.shell { min-height: 100dvh; display: flex; }
+.rail {
+  width: 64px; flex: none; border-right: 1px solid #c4bdb2;
+  display: grid; grid-template-rows: 1fr auto 1fr;
+  position: sticky; top: 0; height: 100dvh; padding: 24px 0;
+}
+.rail.expanded { width: 160px; padding-inline: 10px; }
+.rail-main, .rail-footer, .rail-study { display: grid; justify-items: center; gap: 14px; }
+.rail-main { grid-row: 2; }
+.rail-footer { grid-row: 3; align-self: end; gap: 10px; }
+.rail-study { width: 100%; gap: 5px; }
+.rail hr { width: 26px; border: 0; border-top: 1px solid #c4bdb2; margin: 0; }
+.rail button {
+  background: transparent; border: 0; width: 44px; min-height: 44px; padding: 0;
+  color: #514b45; display: grid; place-items: center;
+}
+.rail button:hover { background: #eae7df; }
+.rail button[aria-current="page"] { color: var(--red); background: #f8ecee; }
+.rail button[data-nav="event"] svg { color: var(--green); }
+.rail-main [data-nav="event"] { margin-bottom: 14px; }
+@media (max-width: 560px) {
+  .rail .rail-main [data-nav="event"] { margin-bottom: 0; margin-right: 7px; width: calc(100% - 7px); }
+}
+.rail button:disabled { opacity: .45; }
+.rail svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.rail.expanded button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0 10px; }
+.rail.expanded button::after { content: attr(aria-label); font: 400 16px/1.4 var(--label); white-space: nowrap; }
+.workspace { min-width: 0; flex: 1; max-width: 1100px; margin: 0 auto; padding: 32px clamp(24px, 4vw, 64px) 42px; }
+.masthead { border-bottom: 1px solid #aaa89f; padding: 0 0 13px; font: 400 13px/1.4 var(--label); letter-spacing: .07em; }
+.view { padding-top: 46px; }
+.title { font: 700 clamp(33px, 5vw, 60px)/1.16 var(--serif); letter-spacing: -.055em; word-break: keep-all; }
+.view-heading { padding-bottom: 27px; border-bottom: 1px solid var(--ink); }
+.subtitle { margin-top: 7px; color: var(--muted); }
+.rule-section { border-bottom: 1px solid var(--ink); }
+.learning-posters {
+  margin-top: clamp(21px,2.8vw,33px); padding-top: 14px; border-top: 1px solid var(--ink);
+}
+.poster-window { overflow: hidden; }
+.poster-track {
+  --poster-gap: clamp(8px,1.4vw,18px);
+  --poster-width: calc((100% - 2 * var(--poster-gap))/3);
+  display: flex; align-items: flex-start; gap: var(--poster-gap);
+  transform: translateX(var(--poster-offset,0px));
+  transition: transform .62s cubic-bezier(.22,.68,.25,1);
+}
+.poster-track[data-reset] { transition: none; }
+.poster-track img {
+  display: block; flex: 0 0 var(--poster-width); min-width: 0;
+  width: var(--poster-width); height: auto; aspect-ratio: 4/5;
+}
+@media (max-width: 760px) {
+  .poster-track { --poster-width: calc((100% - var(--poster-gap))/2); }
+}
+@media (max-width: 520px) {
+  .poster-track { --poster-width: 86%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-track { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); transform: none; transition: none; }
+  .poster-track img { width: 100%; }
+  .poster-track img[data-copy] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 520px) {
+  .poster-track { grid-template-columns: minmax(0,1fr); }
+}
+
+.counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.counts > div { padding: 22px 24px; }
+.counts > div:first-child { padding-inline-start: 0; }
+.counts > div + div { border-inline-start: 1px solid var(--line); }
+.counts dt { font-size: 18px; }
+.counts dd { margin-top: 6px; font: 700 clamp(42px,7vw,75px)/1.1 var(--serif); }
+.unit { display: inline-block; margin-left: 8px; font: 400 14px/1.5 var(--ui); color: var(--muted); }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.secondary-copy { color: var(--muted); font-size: 14px; }
+.action {
+  min-height: 43px; padding: 10px 17px; border: 0; color: #fff;
+  background: var(--green); font-family: var(--sans); font-size: 14px; text-decoration: none;
+}
+.action:hover { filter: brightness(.92); }
+.action.gold { color: var(--ink); background: var(--gold); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.masthead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+#position { color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+#learn.view { padding-top: 24px; }
+.learning-card {
+  display: flex; flex-direction: column; min-height: 460px;
+  padding: 36px clamp(24px, 4vw, 48px); background: #fffffe; color: #171717;
+  box-shadow: 6px 8px 15px -7px rgba(42, 32, 20, .20);
+}
+.learning-card.awaiting { cursor: pointer; }
+.category {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid #171717;
+  font: 700 22px/1.4 var(--serif);
+}
+.category::before { content: ''; flex: 0 0 4px; height: 22px; background: var(--red); }
+@font-face {font-family:"Study pretendard"; src:url(/static/design-v4/2e1eb731612a960944b3.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study nanum-square"; src:url(/static/design-v4/2e9ab2497693544b0dfe.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study nanum-myeongjo"; src:url(/static/design-v4/4fd0a4ce486049331038.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study nanum-barun"; src:url(/static/design-v4/1ddcfef8f7053e5f281c.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study ridi"; src:url(/static/design-v4/5030ad1fa904dd1e270f.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study gmarket"; src:url(/static/design-v4/cd8fdf243689568ca31e.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study nanum-neo"; src:url(/static/design-v4/d13846b612acc829078a.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study nanum-round"; src:url(/static/design-v4/d31afcc0216054258b4a.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study maru"; src:url(/static/design-v4/4de2250aaa693265594b.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study line"; src:url(/static/design-v4/e2b336d83ecd3beb8840.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study gangwon"; src:url(/static/design-v4/91529b3330867d939c33.woff2) format("woff2"); font-weight:400; font-display:swap;}
+@font-face {font-family:"Study gyeonggi"; src:url(/static/design-v4/4025361dc62f7b4decc6.woff2) format("woff2"); font-weight:400; font-display:swap;}
+.term { margin: 48px 0 32px; text-align: center; }
+.term h1 { font: 600 calc(clamp(32px, 5vw, 58px) * var(--study-scale,1))/1.15 var(--study-content-font, var(--sans)); overflow-wrap: anywhere; }
+.term p { min-width: 0; overflow-wrap: anywhere; font: 500 calc(clamp(17px, 3.9vw, 24px) * var(--study-scale,1))/1.4 var(--study-content-font, var(--sans)); color: #4a4a46; }
+.pronunciation {
+  display: grid; grid-template-columns: 44px minmax(0,max-content) 44px;
+  align-items: center; justify-content: center;
+}
+.pronunciation > :first-child { grid-column: 2; min-width: 0; }
+.full-pronunciation { margin-top: 6px; }
+.pronunciation-button {
+  justify-self: end; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted);
+}
+.pronunciation-button svg {
+  width: 22px; height: 22px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.full-pronunciation .pronunciation-button svg { width: 20px; height: 20px; }
+.pronunciation-button:hover, .pronunciation-button[data-playing] {
+  background: #f8edee; color: var(--red);
+}
+.answer { font: 400 calc(20px * var(--study-scale,1))/1.85 var(--study-content-font, var(--sans)); border-top: 1px solid #deddd7; padding-top: 22px; word-break: keep-all; overflow-wrap: anywhere; }
+.answer p { margin-bottom: 16px; white-space: pre-line; }
+.answer-field { padding-top: 5px; }
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/ce5252502c5fdede5122.woff2) format('woff2');font-display:swap;unicode-range:U+C608,U+CC98;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/2dfe2eba00d09069b1a2.woff2) format('woff2');font-display:swap;unicode-range:U+C6A9;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/be68f38c651169806a85.woff2) format('woff2');font-display:swap;unicode-range:U+C0AC,U+C2DC;}
+.answer-field-label {
+  display: flex; align-items: baseline; gap: 7px;
+  margin-bottom: 3px; color: var(--ink); font: 700 .82em/1.4 var(--serif);
+}
+.answer-field-label::before {
+  content: ''; flex: 0 0 5px; height: 5px; align-self: center;
+  border-radius: 50%; background: var(--red);
+}
+.tag-list { display: flex; gap: 8px 14px; flex-wrap: wrap; justify-content: flex-end; margin-top: auto; padding-top: 30px; }
+.tag { display: inline-flex; align-items: center; font: 400 14px/1.5 var(--ui); }
+.tag::before { content: ''; display: inline-block; margin-right: 7px; width: 8px; height: 8px; background: var(--tag-color); }
+.reveal { margin: 12px auto 0; display: block; padding: 10px 15px; background: transparent; border: 0; color: var(--muted); font-size: 15px; }
+.ratings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.ratings button {
+  background: #fffffe; border: 0; border-top: 8px solid var(--accent);
+  padding: 14px 10px; color: #171717; font: 400 19px/1.4 var(--ui);
+  transition: background-color .15s ease;
+}
+.ratings button:hover,
+.ratings button:focus-visible,
+.ratings button:active { background: var(--hover); }
+@media (max-width: 560px), (hover: none) {
+  .ratings button { background: var(--hover); }
+  .ratings button:active { background: color-mix(in srgb, var(--hover), var(--accent) 18%); }
+}
+.completion-card { justify-content: center; min-height: 420px; }
+.completion-content { width: min(100%,580px); margin-inline: auto; }
+.completion-title {
+  font: 700 clamp(27px,4.2vw,43px)/1.25 var(--serif);
+  letter-spacing: -.045em; word-break: keep-all;
+}
+.completion-stats {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  margin: 26px 0 24px; border-block: 1px solid var(--line);
+}
+.completion-stats > div { padding: 12px 8px 10px 0; }
+.completion-stats > div + div { padding-left: clamp(12px,2.4vw,24px); border-left: 1px solid var(--line); }
+.completion-stats dt { font: 400 14px/1.5 var(--sans); color: var(--muted); word-break: keep-all; }
+.completion-stats dd { margin-top: 4px; font: 700 clamp(30px,5vw,48px)/1.15 var(--serif); }
+.completion-stats dd span + span { margin-left: 5px; font: 400 14px/1.5 var(--sans); }
+.completion-actions { display: flex; justify-content: flex-end; }
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/dcb0e500a63ac6bbe373.woff2) format('woff2');font-display:swap;unicode-range:U+C644;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/f4f34ae05f21364955d4.woff2) format('woff2');font-display:swap;unicode-range:U+B298,U+D588;}
+
+.learning-status { margin-top: 12px; min-height: 24px; color: #4a4a46; font-size: 14px; }
+
+@font-face {font-family:'Preview Sans';font-weight:400;font-display:swap;src:url(/static/design-v4/69ac10ed8e8e7a0c66af.woff) format('woff');unicode-range:U+AC01,U+AC19,U+ADE0,U+B09C,U+B0A0,U+B0A8,U+B0AE,U+B150,U+B192,U+B2EC,U+B77D,U+B798,U+B824,U+B9B0,U+B9CE,U+B9E5,U+BC88,U+BCC4,U+C138,U+C5B5,U+C775,U+C7AC,U+C8FC,U+C900,U+C9D1,U+C9DC,U+CD1D,U+D569,U+D604,U+D68C;}
+#stats {
+  --stats-new: #4472c4;
+  --stats-review: #ed7d31;
+  --stats-due: #8064a2;
+  --stats-progress: #2d858b;
+  --stats-again: #bd5563;
+  --stats-easy: #548b49;
+  --stats-axis: #dedfe3;
+}
+.stats-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-bottom: 1px solid var(--line); }
+.stats-summary > div { padding: 18px 10px 15px 0; }
+.stats-summary > div + div { padding-left: clamp(10px, 2vw, 25px); border-left: 1px solid var(--line); }
+.stats-summary dt { font: 400 16px/1.4 var(--sans); color: var(--muted); }
+.stats-summary dd { margin: 6px 0 3px; font: 700 clamp(31px,calc(5.5vw + 1px),54px)/1.1 var(--serif); }
+.stat-unit { margin-left: 4px; font: 400 14px/1.4 var(--sans); }
+.stats-summary small, .stat-note, .stat-meta, .heat-key { color: var(--muted); font: 400 14px/1.55 var(--sans); }
+.stat-section { padding: 35px 0 29px; border-bottom: 1px solid var(--line); min-width: 0; }
+.stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.stat-head h2 { font: 700 22px/1.35 var(--sans); letter-spacing: -.03em; }
+.period { display: flex; align-items: center; gap: 3px; }
+.period button {
+  min-height: 35px; min-width: 42px; padding: 3px 7px; background: transparent; border: 0;
+  font: 400 14px/1.4 var(--sans); color: var(--muted); white-space: nowrap;
+}
+.period button[aria-pressed="true"] { background: #f1ede5; color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.stat-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; margin: 7px 0 13px; }
+.stat-meta strong { color: var(--ink); }
+.stat-key { display: flex; gap: 11px; }
+.stat-key span { display: inline-flex; align-items: center; gap: 4px; }
+.stat-key i { width: 8px; height: 8px; }
+.new-color { background: var(--stats-new); }
+.review-color { background: var(--stats-review); }
+.due-color { background: var(--stats-due); }
+.bar-chart { display: grid; grid-template-columns: 30px minmax(0,1fr); grid-template-rows: var(--graph-height,128px) 25px; }
+.bar-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; padding-right: 7px; color: var(--muted); font: 400 12px/1 var(--sans); }
+.bar-columns {
+  display: grid; grid-template-columns: repeat(var(--columns),minmax(0,1fr));
+  gap: clamp(2px,.4vw,7px); align-items: end;
+  background: repeating-linear-gradient(to top, var(--stats-axis) 0 1px, transparent 1px 50%);
+  border-top: 1px solid var(--stats-axis);
+}
+.bar-chart[data-density="dense"] .bar-columns { gap: 1px; }
+.bar-item { min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.bar-stack { display: flex; flex-direction: column-reverse; width: min(100%,42px); margin-inline: auto; }
+.bar-stack i { display: block; }
+.bar-labels { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font: 400 12px/1.4 var(--sans); padding-top: 5px; }
+.stat-details { margin-top: 4px; color: var(--muted); font: 400 14px/1.5 var(--sans); }
+.stat-details summary { cursor: pointer; width: fit-content; padding: 4px 0; }
+.stat-table-scroll { max-height: 195px; overflow: auto; }
+.stat-table { border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+.stat-table th, .stat-table td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.stat-table th:first-child, .stat-table td:first-child { text-align: left; }
+.memory-grid h3 { font: 500 16px/1.4 var(--sans); margin-bottom: 9px; }
+.calendar-body { max-width: 378px; margin-top: 10px; }
+.calendar-dates { display: flex; justify-content: space-between; margin-bottom: 5px; color: var(--muted); font: 400 12px/1.4 var(--sans); }
+.calendar {
+  display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(7,auto); grid-template-columns: repeat(12,minmax(0,1fr)); gap: 4px;
+}
+.calendar span { aspect-ratio: 1; }
+.calendar span, .heat-key i { border-radius: 2px; }
+[data-heat="0"] { background: #e9ebef; }
+[data-heat="1"] { background: #d4e2f6; }
+[data-heat="2"] { background: #a9c2e9; }
+[data-heat="3"] { background: #7299d7; }
+[data-heat="4"] { background: var(--stats-new); }
+.heat-key { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.heat-key i { width: 8px; height: 8px; }
+.stat-progress { appearance: none; display: block; width: 100%; height: 5px; border: 0; margin-block: 12px; background: #eae6de; }
+.stat-progress::-webkit-progress-bar { background: #eae6de; }
+.stat-progress::-webkit-progress-value { background: var(--stats-progress); }
+.stat-progress::-moz-progress-bar { background: var(--stats-progress); }
+.stat-list { font: 400 15px/1.4 var(--sans); }
+.stat-list > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; align-items: baseline; padding: 6px 0; }
+.stat-list > div + div { border-top: 1px solid #e6e0d8; }
+.stat-list dd { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ratio { display: flex; gap: 2px; height: 11px; margin-block: 10px; }
+.ratio i { display: block; }
+.again-color { background: var(--stats-again); }
+.normal-color { background: var(--stats-review); }
+.easy-color { background: var(--stats-easy); }
+.stat-list .rating-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; }
+.memory-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; margin-top: 12px; }
+.memory-items { font-size: 14px; }
+.memory-note { margin-top: 8px; word-break: keep-all; }
+#stats .actions { margin-top: 19px; justify-content: flex-end; }
+#open-shot { background: var(--red); color: #fff; font-size: 16px; }
+#open-shot:hover { background: #990e26; filter: none; }
+@media (max-width: 520px) {
+  .stats-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .stats-summary > :nth-child(3) { border-left: 0; padding-left: 0; }
+  .stats-summary > :nth-child(n+3) { border-top: 1px solid var(--line); }
+  .stats-summary > div { min-height: 94px; padding-block: 12px; }
+  .stat-head h2 { font-size: 20px; }
+  .stat-section { padding: 26px 0 22px; }
+  .bar-chart { --graph-height: 94px; }
+}
+
+.bar-chart[data-density="week"] .bar-labels { display: grid; grid-template-columns: repeat(var(--labels),1fr); text-align: center; }
+
+.embed { display: block; width: 100%; min-height: 400px; border: 0; margin-top: 17px; }
+
+@font-face {font-family:'Settings Gowun Dodum'; font-weight:400; font-display:swap; src:url(/static/design-v4/01413dd5904ca22abc20.woff2) format('woff2'); unicode-range:U+BC94;}
+@font-face {font-family:'Settings Gowun Dodum'; font-weight:400; font-display:swap; src:url(/static/design-v4/66e324ff16036f6865b7.woff2) format('woff2'); unicode-range:U+ADDC,U+B7C9,U+D3F0;}
+@font-face {font-family:'Settings Gowun Dodum'; font-weight:400; font-display:swap; src:url(/static/design-v4/2504b6c17cfd8b733f26.woff2) format('woff2'); unicode-range:U+B8E8,U+D559;}
+@font-face {font-family:'Settings Gowun Dodum'; font-weight:400; font-display:swap; src:url(/static/design-v4/b3930150a43f4c2aba09.woff2) format('woff2'); unicode-range:U+AE00,U+D45C;}
+@font-face {font-family:'Settings Gowun Dodum'; font-weight:400; font-display:swap; src:url(/static/design-v4/97b127ae8c73c8fdb049.woff2) format('woff2'); unicode-range:U+BCF4,U+C2B5,U+C2E0,U+C704,U+C790,U+C815,U+D06C,U+D2B8;}
+@font-face {font-family:'Settings Gowun Dodum'; font-weight:400; font-display:swap; src:url(/static/design-v4/35a4fcd492022ae8db0f.woff2) format('woff2'); unicode-range:U+0020,U+AE30,U+C2DC,U+D558;}
+.settings-grid { display: grid; grid-template-columns: minmax(180px,260px) minmax(0,1fr); font-family: var(--sans); }
+.settings-menu { padding: 4px 20px 0 0; border-right: 1px solid var(--line); }
+.setting-tab {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 13px 0; border: 0; border-bottom: 1px solid var(--line);
+  text-align: left; background: transparent; font: 400 16px/1.6 "Settings Gowun Dodum", var(--ui);
+}
+.setting-tab::after { content: '›'; color: var(--muted); font: 20px/1 var(--sans); }
+.setting-tab[aria-expanded="true"] { color: var(--red); }
+.detail { min-width: 0; padding: 18px 0 25px clamp(18px,4vw,42px); }
+.detail h2 { font: 700 26px/1.3 var(--sans); letter-spacing: -.03em; margin-bottom: 16px; }
+.detail p { margin: 11px 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.choice { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.choice span { margin-left: auto; color: var(--muted); font-size: 14px; }
+.choice input { accent-color: var(--red); }
+.limit input { width: 86px; border: 1px solid #aaa89f; background: #fff; padding: 6px; margin-right: 7px; }
+.font-picker { font-family: var(--sans); }
+.font-picker-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.font-picker-head .font-status { margin: 0; font-size: 14px; color: var(--ink); }
+.font-state { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.font-state-label { font-size: 12px; color: var(--muted); margin-right: 5px; }
+.font-state button {
+  min-height: 34px; padding: 4px 8px; border: 1px solid var(--line); background: transparent;
+  color: var(--muted); font-size: 12px; white-space: nowrap;
+}
+.font-state button[aria-pressed="true"] { color: var(--ink); background: #f1ece3; border-color: #ada18e; }
+.font-preview {
+  min-height: 120px; display: grid; align-content: center; padding: 14px 16px;
+  border: 1px solid var(--line); background: #fff;
+}
+.font-preview small { font-size: 12px; color: var(--muted); }
+.font-preview img { display: block; max-width: 100%; width: 320px; height: auto; margin-top: 3px; }
+.font-group { margin: 15px 0 0; padding: 0; min-inline-size: 0; border: 0; }
+.font-group legend { padding: 0; font: 700 14px/1.5 var(--sans); color: var(--ink); }
+.font-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 8px; margin-top: 6px; }
+.font-option {
+  display: flex; align-items: center; gap: 7px; min-height: 37px; min-width: 0; padding: 5px 6px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 14px;
+  cursor: pointer; word-break: keep-all; overflow-wrap: anywhere;
+}
+.font-option input { flex: 0 0 auto; accent-color: var(--red); }
+.font-option:has(:checked) { background: #fbf0f1; border-color: var(--red); }
+.font-picker .font-locked { border-top: 1px solid var(--line); margin: 12px 0 0; padding: 9px 0 0; font-size: 13px; word-break: keep-all; }
+.font-locked strong { color: var(--ink); }
+.font-picker .save-row { margin-top: 14px; }
+.font-scale-control { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; font-size: 14px; }
+.font-scale-control output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.font-scale-control input { width: 100%; margin: 3px 0; accent-color: var(--red); }
+.font-scale-range { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; color: var(--muted); font-size: 12px; }
+.font-scale-range :nth-child(2) { grid-column: 3 / 5; justify-self: start; transform: translateX(-50%); }
+.font-scale-range :last-child { grid-column: 6; justify-self: end; }
+.display-fields { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.display-fields legend { margin-bottom: 5px; padding: 0; font-size: 14px; font-weight: 700; }
+.display-fields label {
+  display: flex; align-items: center; gap: 8px; min-height: 38px;
+  border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14px;
+}
+.display-fields input { accent-color: var(--red); }
+.display-sample {
+  margin-top: 14px; padding: 12px 15px; background: #fff; border: 1px solid var(--line);
+}
+.display-sample strong {
+  display: block; font: 600 calc(22px * var(--sample-scale,1))/1.3 var(--sans);
+  overflow-wrap: anywhere;
+}
+.detail .display-sample p { margin: 4px 0 0; font-size: calc(14px * var(--sample-scale,1)); }
+.display-sample ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+
+.detail .limit-note { margin-top: -7px; }
+@media (max-width: 350px) {
+  .font-option { font-size: 13px; gap: 3px; padding-inline: 4px; }
+  .font-option input { margin-inline: 1px; }
+}
+
+.save-row { margin-top: 13px; text-align: right; }
+
+@media (max-height: 660px) and (min-width: 561px) {
+  .rail { position: static; height: auto; min-height: 100dvh; padding-block: 12px; }
+  .rail-main, .rail-footer { gap: 4px; }
+}
+@media (max-width: 760px) {
+  .workspace { padding-inline: 22px; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .settings-menu { border: 0; padding-inline: 0; }
+  .detail { padding: 14px 0; }
+  .detail h2 { display: none; }
+}
+@media (max-width: 600px) {
+  .rail.expanded { width: 120px; }
+  .rail.expanded button { padding-inline: 4px; gap: 5px; }
+  .rail.expanded button::after { font-size: 14px; }
+}
+@media (max-width: 560px) {
+  .shell { flex-direction: column; }
+  .rail, .rail.expanded {
+    position: static; width: 100%; height: auto; padding: 6px 8px;
+    border-right: 0; border-bottom: 1px solid #c4bdb2; gap: 4px; grid-template-rows: none;
+    grid-template-columns: repeat(8,minmax(0,1fr));
+  }
+  .rail.expanded { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .rail-main, .rail-footer { display: contents; }
+  .rail button { width: 100%; min-width: 0; }
+  .rail hr { display: none; }
+  .rail-study {
+    grid-column: 1/-1; order: 1; display: flex;
+    align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line);
+  }
+  .rail-study button { width: auto; min-width: 36px; padding: 0 8px; }
+  .rail.expanded .rail-study button { width: auto; }
+  .workspace { width: 100%; margin: 0; padding: 19px 18px 34px; }
+  .view { padding-top: 28px; }
+  .view-heading { padding-bottom: 20px; }
+  .counts > div { padding-block: 16px; padding-inline: 12px; }
+  .learning-card { min-height: 400px; padding: 24px; }
+  .category { font-size: 20px; }
+  .term { margin: 37px -20px 26px; }
+  .answer { font-size: calc(18px * var(--study-scale,1)); }
+  .ratings { gap: 10px; }
+  .ratings button { font-size: 17px; padding: 12px 6px; }
+}
+
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/ce852e79c12a25805cd1.woff) format('woff');unicode-range:U+0041;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/18b9dcc79c767927871c.woff) format('woff');unicode-range:U+C0F7;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/3f5f41ac17b1ed31b7ae.woff) format('woff');unicode-range:U+B110,U+BC94;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/1cfc010be384f7e3c9a9.woff) format('woff');unicode-range:U+ADDC,U+B7C9,U+D3F0;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/2aa2ee412e08324664bb.woff) format('woff');unicode-range:U+B8E8,U+C99D,U+CEE4,U+D559,U+D65C;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/1d34565bf67835a493b8.woff) format('woff');unicode-range:U+AC10,U+ACC4,U+AE00,U+D0DC,U+D1B5,U+D45C;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/5fc9681b6b3262225275.woff) format('woff');unicode-range:U+0039,U+B3D9,U+B85D,U+BCF4,U+BE44,U+C0C1,U+C11C,U+C2B5,U+C2E0,U+C601,U+C6B4,U+C704,U+C790,U+C815,U+C81C,U+CCB4,U+D06C,U+D2B8;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/faa852dd4b3ae40cfea9.woff) format('woff');unicode-range:U+0020,U+0030,U+0031,U+0032,U+0033,U+0034,U+0035,U+0036,U+0037,U+0038,U+0043,U+004C,U+0053,U+0054,U+0057,U+0061,U+0063,U+0064,U+0065,U+0067,U+0068,U+0069,U+006C,U+006E,U+006F,U+0070,U+0072,U+0073,U+0074,U+0075,U+0078,U+0079,U+AE30,U+C2A4,U+C2DC,U+C778,U+D558;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/ca4c6b9083b98d79cbb6.woff) format('woff');unicode-range:U+2019;}
+.event-grid {
+  display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: clamp(20px,4vw,46px);
+  align-items: center; padding: 21px 0 28px; border-bottom: 1px solid var(--line);
+}
+.event-forest {
+  display: grid; justify-items: center; align-content: center; padding: 19px 14px 16px;
+  background: radial-gradient(ellipse at 50% 39%,#fdf4e7 0%,#f3e8dc 70%);
+  border: 1px solid #e3d6c8;
+}
+.tree-picture {
+  display: block; position: relative; isolation: isolate;
+  width: min(100%,462px); aspect-ratio: 4 / 5;
+}
+.tree-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tree-ornament {
+  position: absolute; left: var(--tree-x); top: var(--tree-y);
+  width: 7.6%; aspect-ratio: 24 / 25; transform: translate(-50%,-50%);
+  display: grid; place-items: center;
+}
+.tree-ornament svg { display: none; width: 100%; height: 100%; }
+.tree-ornament.earned svg { display: block; }
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/5723d7e655f0367ceb52.woff2) format('woff2');font-display:swap;unicode-range:U+C529;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/d6e38a1fd0d4cbca6e37.woff2) format('woff2');font-display:swap;unicode-range:U+AFB8,U+BA3C;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/f4f34ae05f21364955d4.woff2) format('woff2');font-display:swap;unicode-range:U+B108,U+BA70;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/2dfe2eba00d09069b1a2.woff2) format('woff2');font-display:swap;unicode-range:U+B098,U+B97C,U+B9C8,U+B9CC,U+BAA8,U+C138,U+C544,U+C624,U+C694,U+C744,U+C758,U+CE58;}
+@font-face {font-family:'Preview Batang';font-weight:700;src:url(/static/design-v4/be68f38c651169806a85.woff2) format('woff2');font-display:swap;unicode-range:U+002E,U+ACE0,U+B9AC;}
+.event-details h2 { font: 700 clamp(22px,2.65vw,30px)/1.4 var(--serif); letter-spacing: -.035em; word-break: keep-all; }
+.event-date, .event-status, .event-tree-count,
+.event-goals, .completion-event p { font: 400 14px/1.55 var(--sans); }
+.event-date { margin-top: 13px; color: var(--ink); font-size: 17px; }
+.event-tree-count { margin-top: 7px; color: #3d513b; font-weight: 600; }
+.event-status { margin-top: clamp(33px,3.6vw,48px); color: var(--ink); }
+@media (min-width: 621px) {
+  .event-details { margin-bottom: 112px; }
+}
+.event-goals { display: grid; margin-top: 14px; border-top: 1px solid var(--line); }
+.event-goals > div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.event-goals dd { color: #314a35; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.completion-event {
+  display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 17px; align-items: center;
+  margin-top: 17px; padding: 15px 19px; background: #f3e8dc; border: 1px solid #e3d6c8;
+}
+.completion-event h2 { font: 700 23px/1.3 var(--serif); margin-bottom: 5px; }
+.completion-event p { color: var(--muted); font-size: 16px; }
+.completion-event .event-link { font-size: 15px; min-height: 40px; }
+.event-link {
+  min-height: 34px; padding: 2px 0; border: 0; background: transparent; color: #314a35;
+  font: 600 13px/1.4 var(--sans); text-decoration: underline; text-underline-offset: 3px;
+}
+.event-float {
+  position: fixed; z-index: 3; right: max(12px,env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom)); width: 207px;
+  display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 4px 5px; padding: 7px 8px 9px;
+  border: 0; color: #314a35; background: transparent;
+  font: 600 13px/1.25 var(--sans);
+}
+.event-float .tree-picture { width: 184.5px; grid-column: 1 / -1; }
+.event-float-label { grid-column: 1 / -1; white-space: nowrap; }
+.event-float-count { font-variant-numeric: tabular-nums; margin-left: 4px; }
+@media (min-width: 901px) {
+  .event-visible .shell { padding-right: 226px; }
+}
+@media (min-width: 1300px) {
+  .event-float { right: max(40px,env(safe-area-inset-right)); }
+}
+@media (max-width: 900px) {
+  html:has(.event-visible) { overflow: hidden; }
+  .event-visible { overflow: hidden; }
+  .event-visible .shell {
+    height: calc(100dvh - 244px - env(safe-area-inset-bottom)); min-height: 0;
+    overflow-y: auto; overscroll-behavior-y: contain;
+  }
+  .event-visible .rail { height: calc(100dvh - 244px - env(safe-area-inset-bottom)); }
+  .event-float { width: 175px; }
+  .event-float .tree-picture { width: 153px; }
+}
+@media (max-width: 620px) {
+  .event-grid { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .event-forest { padding-block: 16px; }
+  .event-forest .tree-picture { width: min(100%,298px); }
+  .completion-event { grid-template-columns: 82px minmax(0,1fr); gap: 14px; padding-inline: 15px; }
+}
+@media (max-width: 560px) {
+  .event-visible .rail { height: auto; }
+}
+
+.event-progress-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px;
+  margin-top: clamp(33px,3.6vw,48px);
+}
+.event-progress-head .event-status { margin: 0; }
+.event-choose {
+  min-height: 35px; padding: 5px 10px; color: #34503b; background: transparent;
+  border: 1px solid #a5ae9d; font: 600 13px/1.4 var(--sans);
+}
+.event-choose:hover { background: #eeede2; }
+.ornament-dialog {
+  width: min(780px, calc(100% - 26px)); max-height: calc(100dvh - 28px);
+  padding: 20px 22px 17px; overflow: auto; border: 1px solid #c9bcaa;
+  color: var(--ink); background: var(--paper); box-shadow: 0 14px 45px #231b2240;
+  font-family: var(--sans);
+}
+.ornament-dialog::backdrop { background: #26221c73; }
+.ornament-dialog-head, .ornament-dialog-footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.ornament-dialog-head h2 { font: 700 clamp(22px,3vw,29px)/1.3 var(--serif); }
+.ornament-dialog-head p, .ornament-dialog-footer p { margin-top: 4px; font: 400 13px/1.45 var(--sans); color: var(--muted); word-break: keep-all; }
+.ornament-close {
+  flex: none; width: 36px; height: 36px; border: 1px solid var(--line); background: transparent;
+  font: 400 25px/1 var(--sans);
+}
+.ornament-editor {
+  display: grid; grid-template-columns: minmax(0,1.02fr) minmax(0,.98fr);
+  align-items: center; gap: 13px; margin-block: 14px;
+}
+.ornament-catalog {
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px;
+  max-height: 390px; overflow-y: auto; padding: 3px;
+}
+.ornament-choice {
+  position: relative; display: grid; place-items: center; min-width: 0; aspect-ratio: 1.15;
+  padding: 3px; border: 1px solid var(--line); background: #f0e9dc;
+}
+.ornament-choice svg { width: min(100%,39px); height: auto; }
+.ornament-choice[aria-pressed="true"] { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.ornament-choice[data-used]::after {
+  content: '✓'; position: absolute; right: 3px; bottom: 0; color: #314a35; font-size: 12px;
+}
+.ornament-choice:disabled { opacity: .56; }
+.ornament-stage {
+  display: grid; justify-items: center; padding: 4px 6px;
+  background: radial-gradient(ellipse,#fdf4e7,#f3e8dc); border: 1px solid #e3d6c8;
+}
+.ornament-stage .tree-picture { width: min(100%,292px); }
+.placement-slot {
+  position: absolute; z-index: 1; left: var(--tree-x); top: var(--tree-y);
+  width: 8%; min-width: 19px; aspect-ratio: 1; transform: translate(-50%,-50%);
+  padding: 0; border: 1px solid #fff1ca; border-radius: 50%; background: #ffe9bd26;
+}
+.placement-slot:hover, .placement-slot[aria-pressed="true"] {
+  outline: 1px solid #fff1ca; outline-offset: 2px; background: #ffe9bd80;
+}
+.placement-slot:focus-visible { outline: 2px solid #ffe29b; outline-offset: 2px; }
+.ornament-dialog-footer .action { flex: none; }
+.ornament-dialog-footer .action:disabled { opacity: .5; }
+@media (max-width: 600px) {
+  .ornament-dialog { padding: 12px 13px; }
+  .ornament-editor { grid-template-columns: minmax(0,1fr); gap: 8px; margin-block: 8px; }
+  .ornament-catalog { grid-template-columns: repeat(8,minmax(0,1fr)); max-height: 115px; }
+  .ornament-stage .tree-picture { width: min(100%,230px); }
+}
+
+body[data-loading] .workspace .view { visibility: hidden; }
+#app-status:empty { display: none; }
+</style>
+<style>
+.state-message {
+  display: grid; justify-items: start; gap: 10px;
+  padding: clamp(18px, 3vw, 31px) 0; margin-top: 17px;
+  border-block: 1px solid var(--line);
+  font: 400 16px/1.6 var(--sans); word-break: keep-all;
+}
+.state-message h2 { font: 700 clamp(20px, 3vw, 25px)/1.4 var(--serif); }
+.state-message p { color: var(--muted); }
+.state-message .action { display: inline-flex; align-items: center; }
+#study-unlock { background: #edf3ed; padding-inline: clamp(15px, 3vw, 25px); }
+#study-unlock h2 { color: #294b34; }
+#study-unlock .action { min-height: 40px; }
+</style>
+</head>
+<body data-loading>
+<div class="shell">
+  <nav class="rail" aria-label="메뉴" id="rail">
+    <div class="rail-main"></div>
+    <div class="rail-footer">
+      <div class="rail-study" hidden></div>
+      <hr>
+    </div>
+  </nav>
+  <main class="workspace">
+    <p id="app-status" role="status"></p>
+    <header class="masthead">
+      <span lang="en">CONNECTED IT LEARNING</span>
+      <span id="position" aria-label="학습 진행" hidden></span>
+    </header>
+    <section class="view" id="home" aria-labelledby="home-title"{% endraw %}{% if view != "home" %} hidden{% endif %}{% raw %}>
+      <div class="view-heading">
+        <h1 id="home-title" class="title" lang="en">Today’s Learning</h1>
+        <p class="subtitle">오늘의 학습</p>
+      </div>
+      <dl class="counts rule-section">
+        <div><dt>신규 학습</dt><dd><span id="new-count">–</span><span class="unit">개의 용어</span></dd></div>
+        <div><dt>복습</dt><dd><span id="review-count">–</span><span class="unit">개의 용어</span></dd></div>
+      </dl>
+      <div class="actions">
+        <p class="secondary-copy">학습 범위 · <span id="home-scope">–</span></p>
+        <button class="action" id="start-learning" hidden>{% endraw %}{{ "이어하기" if study_started else "학습 시작" }}{% raw %} →</button>
+      </div>
+      <section class="state-message" id="study-no-cards" hidden aria-labelledby="study-no-cards-title">
+        <h2 id="study-no-cards-title">오늘 학습할 카드가 없어요.</h2>
+        <p>새로 익힐 용어나 복습할 카드가 생기면 여기에서 학습을 시작할 수 있어요.</p>
+      </section>
+      <section id="learning-posters" class="learning-posters" aria-label="학습 기능 소개">
+        <div class="poster-window">
+          <div class="poster-track">
+            <img width="720" height="900" src="/static/design-v4/95d4762699e83fc9a469.webp" alt="API 카드. 발음부터 익혀요. 용어와 풀네임 옆 스피커를 눌러 발음을 다시 들을 수 있어요.">
+            <img width="720" height="900" src="/static/design-v4/3734d95ddc9268a9671e.webp" alt="DNS 카드. 뜻과 쓰임을 확인해요. 카드를 눌러 용어의 뜻과 어디에 쓰이는지 확인해요.">
+            <img width="720" height="900" src="/static/design-v4/acba17b35b1f4ebd3836.webp" alt="Git 카드. 난이도를 골라요. 다시 · 보통 · 쉬움 중 하나를 고르면 다음 복습 간격이 정해져요.">
+            <img width="720" height="900" src="/static/design-v4/5d6fc08474c851e49619.webp" alt="Docker 카드. 이전 카드로 돌아가요. 평가를 바꾸고 싶다면 이전 카드로 돌아가 다시 선택할 수 있어요.">
+            <img width="720" height="900" src="/static/design-v4/9e50c4ab86186c7f38d3.webp" alt="내 카드로 꾸며요. 학습이 쌓이면 설정이 열려 폰트, 글자 크기, 표시 정보를 선택할 수 있어요.">
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="learn" aria-labelledby="term-name"{% endraw %}{% if view != "learn" %} hidden{% endif %}{% raw %}>
+      <div id="learning-session" hidden>
+        <article class="learning-card" id="card">
+          <p class="category" id="category"></p>
+          <div class="term">
+            <div class="pronunciation">
+              <h1 id="term-name" lang="en"></h1>
+              <button class="pronunciation-button" type="button" data-pronunciation="term" aria-label="용어 발음 듣기">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M11 5 6.5 9H3v6h3.5l4.5 4zM15 9a4.2 4.2 0 0 1 0 6m2.75-8.5a7.8 7.8 0 0 1 0 11"/>
+              </svg>
+              </button>
+            </div>
+            <div class="pronunciation full-pronunciation" id="full-pronunciation">
+              <p id="term-full" lang="en"></p>
+              <button class="pronunciation-button" type="button" data-pronunciation="full" aria-label="풀네임 발음 듣기">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M11 5 6.5 9H3v6h3.5l4.5 4zM15 9a4.2 4.2 0 0 1 0 6m2.75-8.5a7.8 7.8 0 0 1 0 11"/>
+              </svg>
+              </button>
+            </div>
+          </div>
+          <div class="answer" id="answer" hidden></div>
+          <div class="tag-list" id="tags"></div>
+        </article>
+        <button class="reveal" id="reveal" aria-controls="answer">화면을 터치하여 정답 보기</button>
+        <div class="ratings" id="ratings" hidden>
+          <button type="button" style="--accent:#c0102e;--hover:#fdf2f4">다시</button>
+          <button type="button" style="--accent:#c3ac76;--hover:#f4efe8">보통</button>
+          <button type="button" style="--accent:#31854b;--hover:#f0f9f3">쉬움</button>
+        </div>
+        <p class="learning-status" id="learning-status" role="status"></p>
+      </div>
+      <section class="learning-card completion-card" id="learning-complete" aria-labelledby="completion-title" hidden>
+        <div class="completion-content">
+          <h1 class="completion-title" id="completion-title" tabindex="-1">오늘의 학습을 완료했습니다</h1>
+          <dl class="completion-stats">
+            <div><dt>학습한 용어</dt><dd><span id="completed-terms">0</span><span>개</span></dd></div>
+            <div><dt>‘다시’ 평가</dt><dd><span id="again-ratings">0</span><span>회</span></dd></div>
+          </dl>
+          <div class="completion-actions"><button type="button" class="action" id="complete-home">홈으로 →</button></div>
+        </div>
+      </section>
+      <section class="state-message" id="study-unlock" hidden aria-labelledby="study-unlock-title">
+        <h2 id="study-unlock-title">Pretendard 폰트가 열렸어요.</h2>
+        <p>첫날 학습을 마쳤어요. 설정의 학습 폰트에서 새 글꼴을 선택할 수 있어요.</p>
+        <button type="button" class="action" id="study-open-fonts">학습 폰트 설정 →</button>
+      </section>
+      <section class="completion-event" id="completion-event" aria-labelledby="completion-event-title" hidden>
+        <div class="tree-picture" data-event-tree aria-hidden="true"></div>
+        <div>
+          <h2 id="completion-event-title">크리스마스 트리</h2>
+          <p id="completion-event-today"></p>
+          <p>모은 오너먼트 <span data-event-total>0 / 40</span></p>
+          <button class="event-link" id="completion-event-link" type="button">이벤트 보기 →</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="stats" aria-labelledby="stats-title"{% endraw %}{% if view != "stats" %} hidden{% endif %}{% raw %}>
+      <div class="view-heading">
+        <h1 id="stats-title" class="title" lang="en">Learning Statistics</h1>
+        <p class="subtitle">학습 통계</p>
+      </div>
+      <dl class="stats-summary" hidden>
+        <div><dt>오늘 학습</dt><dd>20<span class="stat-unit">개</span></dd><small>신규 12 · 복습 8</small></div>
+        <div><dt>누적 학습</dt><dd>140<span class="stat-unit">개</span></dd><small>전체 1,049개 중</small></div>
+        <div><dt>연속 학습</dt><dd>7<span class="stat-unit">일</span></dd></div>
+        <div><dt>오늘 복습 남음</dt><dd>13<span class="stat-unit">개</span></dd><small>밀린 복습 9개 별도</small></div>
+      </dl>
+
+      <section class="state-message" id="study-empty-stats" hidden aria-labelledby="study-empty-stats-title">
+        <h2 id="study-empty-stats-title">아직 학습 기록이 없어요.</h2>
+        <p>첫 카드를 학습하면 학습량과 복습 기록이 여기에 쌓여요.</p>
+        <a class="action" href="#home">홈에서 학습 시작 →</a>
+      </section>
+      <section class="stat-section" aria-labelledby="calendar-title">
+        <div class="stat-head">
+          <h2 id="calendar-title">최근 12주 학습 달력</h2>
+        </div>
+        <div class="calendar-body">
+          <p class="calendar-dates"><span id="calendar-start"></span><span id="calendar-end"></span></p>
+          <div class="calendar" id="study-calendar" role="img"></div>
+          <p class="heat-key"><span>적음</span><i data-heat="0"></i><i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i><span>많음</span></p>
+        </div>
+      </section>
+
+      <section class="stat-section" aria-labelledby="activity-title">
+        <div class="stat-head">
+          <h2 id="activity-title">학습 활동</h2>
+          <div class="period" id="activity-period" role="group" aria-label="학습 활동 기간">
+            <button type="button" data-days="7" aria-pressed="true">7일</button>
+            <button type="button" data-days="30" aria-pressed="false">30일</button>
+            <button type="button" data-days="90" aria-pressed="false">90일</button>
+          </div>
+        </div>
+        <div class="stat-meta">
+          <p id="activity-summary" aria-live="polite"></p>
+          <p class="stat-key"><span><i class="new-color"></i>신규</span><span><i class="review-color"></i>복습</span></p>
+        </div>
+        <div id="activity-chart" class="bar-chart" role="img"></div>
+        <details class="stat-details">
+          <summary>일별 학습량 보기</summary>
+          <div class="stat-table-scroll">
+            <table class="stat-table">
+              <thead><tr><th scope="col">날짜</th><th scope="col">신규</th><th scope="col">복습</th><th scope="col">합계</th></tr></thead>
+              <tbody id="activity-rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="stat-section" aria-labelledby="due-title">
+        <div class="stat-head">
+          <h2 id="due-title">복습 일정</h2>
+          <div class="period" id="due-period" role="group" aria-label="예정 복습 기간">
+            <button type="button" data-days="7" aria-pressed="true">7일</button>
+            <button type="button" data-days="30" aria-pressed="false">30일</button>
+          </div>
+        </div>
+        <p class="stat-meta" id="due-summary" aria-live="polite"></p>
+        <div id="due-chart" class="bar-chart" role="img"></div>
+        <details class="stat-details">
+          <summary>일별 복습 예정량 보기</summary>
+          <div class="stat-table-scroll">
+            <table class="stat-table">
+              <thead><tr><th scope="col">날짜</th><th scope="col">복습 예정</th></tr></thead>
+              <tbody id="due-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="stat-note">현재 복습 일정 기준 · 내일부터 집계</p>
+      </section>
+
+      <section class="stat-section" aria-labelledby="stages-title">
+        <div class="stat-head"><h2 id="stages-title">단계별 진척</h2><span class="stat-note">전체 1,049개</span></div>
+        <p class="stat-meta"><span>학습 시작 <strong>140개</strong></span><span>전체의 <strong>13.3%</strong></span></p>
+        <progress class="stat-progress" value="140" max="1049" aria-label="전체 용어 1,049개 중 140개 학습 시작"></progress>
+        <dl class="stat-list">
+          <div><dt>1단계 · 이름과 의미</dt><dd>48개</dd></div>
+          <div><dt>2단계 · IT 개념과 맥락</dt><dd>52개</dd></div>
+          <div><dt>3단계 · 핵심 내용과 사용</dt><dd>40개</dd></div>
+          <div><dt>미학습</dt><dd>909개</dd></div>
+        </dl>
+      </section>
+
+      <section class="stat-section" aria-labelledby="ratings-title">
+        <div class="stat-head"><h2 id="ratings-title">평가 분포</h2><span class="stat-note" id="rating-period"></span></div>
+        <p class="stat-meta" id="rating-total"></p>
+        <div class="ratio" id="rating-chart" role="img"></div>
+        <dl class="stat-list" id="rating-values"></dl>
+        <p class="stat-note">같은 용어를 여러 번 평가한 경우 각 평가를 집계</p>
+      </section>
+
+      <section class="stat-section" aria-labelledby="memory-title">
+        <div class="stat-head"><h2 id="memory-title">기억 상태</h2><span class="stat-note">현재 FSRS 상태</span></div>
+        <div class="memory-grid">
+          <div>
+            <h3>기억 안정도</h3>
+            <dl class="stat-list memory-items" id="stability-list"></dl>
+          </div>
+          <div>
+            <h3>카드 난이도</h3>
+            <dl class="stat-list memory-items" id="difficulty-list"></dl>
+          </div>
+        </div>
+        <p class="stat-note memory-note">안정도가 높을수록 기억이 오래가고, 난이도가 높을수록 익히기 어려운 카드예요.</p>
+      </section>
+
+      <div class="actions">
+        <button class="action" id="open-shot">인증샷 만들기 →</button>
+      </div>
+    </section>
+
+
+    <section class="view" id="shot" aria-labelledby="shot-title"{% endraw %}{% if view != "shot" %} hidden{% endif %}{% raw %}>
+      <div class="view-heading">
+        <h1 id="shot-title" class="title" lang="en">Study Snapshot</h1>
+        <p class="subtitle">인증샷 <span>– 오늘 익힌 용어 중 서로 연결된 한 쌍이 무작위로 들어가요.</span></p>
+      </div>
+      <iframe class="embed" id="poster" title="인증샷 미리보기와 PNG 저장"></iframe>
+    </section>
+
+    <section class="view" id="event" aria-labelledby="event-title"{% endraw %}{% if view != "event" %} hidden{% endif %}{% raw %}>
+      <div class="view-heading">
+        <h1 id="event-title" class="title" lang="en">Christmas Event</h1>
+        <p class="subtitle">크리스마스 이벤트</p>
+      </div>
+      <div class="event-grid">
+        <div class="event-forest">
+          <div class="tree-picture" data-event-tree aria-hidden="true"></div>
+          <p class="event-tree-count">모은 오너먼트 <span data-event-total>0 / 40</span></p>
+        </div>
+        <div class="event-details">
+          <h2>하루의 학습을 마치고 오너먼트를 하나씩 모아 나만의 트리를 꾸며보세요.</h2>
+          <p class="event-date">이벤트 기간: 12월 10일–31일</p>
+          <div class="event-progress-head">
+            <p class="event-status" id="event-daily" aria-live="polite"></p>
+            <button id="event-choose-ornament" class="event-choose" type="button">오너먼트 선택</button>
+          </div>
+          <dl class="event-goals">
+            <div><dt>서로 다른 용어 10개 학습</dt><dd id="event-ten">0 / 10개</dd></div>
+            <div><dt>오늘 학습 목표 완료</dt><dd id="event-goal">완료 전</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="settings" aria-labelledby="settings-title"{% endraw %}{% if view != "settings" %} hidden{% endif %}{% raw %}>
+      <div class="view-heading">
+        <h1 id="settings-title" class="title" lang="en">Settings</h1>
+        <p class="subtitle">설정</p>
+      </div>
+      <div class="settings-grid">
+        <section class="settings-menu" id="settings-menu" aria-label="설정 항목"></section>
+        <div id="desktop-setting"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<button type="button" class="event-float" id="event-float" aria-label="크리스마스 이벤트" hidden>
+  <span class="tree-picture" data-event-tree aria-hidden="true"></span>
+  <span class="event-float-label">12월 31일까지 <span class="event-float-count" data-event-total data-event-compact>0/40</span></span>
+</button>
+<dialog id="ornament-dialog" class="ornament-dialog" aria-labelledby="ornament-dialog-title">
+  <div class="ornament-dialog-head">
+    <div>
+      <h2 id="ornament-dialog-title">오너먼트 선택</h2>
+      <p id="ornament-available"></p>
+    </div>
+    <button class="ornament-close" id="ornament-close" type="button" aria-label="닫기" autofocus>×</button>
+  </div>
+  <div class="ornament-editor">
+    <div class="ornament-catalog" id="ornament-catalog" role="group" aria-label="오너먼트 디자인"></div>
+    <div class="ornament-stage">
+      <div class="tree-picture" id="ornament-editor-tree" data-event-tree aria-label="오너먼트를 달 자리"></div>
+    </div>
+  </div>
+  <div class="ornament-dialog-footer">
+    <p id="ornament-hint" role="status"></p>
+    <button class="action" id="ornament-attach" type="button" disabled>이 위치에 달기</button>
+  </div>
+</dialog>
+
+<script src="/static/design-v4/interior.js" defer></script>
+<!-- Google Inc.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2021 The Gowun Batang Project Authors (https://github.com/yangheeryu/Gowun-Batang) GowunBatang-Bold.ttf: Copyright 2021 The Gowun Batang Project Authors (https://github.com/yangheeryu/Gowun-Batang)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+<!--
+Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>
+{% endraw %}
