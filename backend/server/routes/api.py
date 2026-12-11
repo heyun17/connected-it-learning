@@ -107,9 +107,9 @@ def _summary(item: Glossary) -> GlossarySummaryOut:
 def _detail(item: Glossary) -> GlossaryDetailOut:
     return GlossaryDetailOut(
         **_summary(item).model_dump(),
-        pronunciation_audio=item.pronunciation_audio,
+        pronunciation_audio=None if any('\u1100' <= ch <= '\u11ff' or '\u3130' <= ch <= '\u318f' or '\uac00' <= ch <= '\ud7ff' or '\ua960' <= ch <= '\ua97f' or '\uffa0' <= ch <= '\uffdc' for ch in item.term) else item.pronunciation_audio,
         full_name=item.full_name,
-        full_name_pronunciation_audio=item.full_name_pronunciation_audio,
+        full_name_pronunciation_audio=None if any('\u1100' <= ch <= '\u11ff' or '\u3130' <= ch <= '\u318f' or '\uac00' <= ch <= '\ud7ff' or '\ua960' <= ch <= '\ua97f' or '\uffa0' <= ch <= '\uffdc' for ch in (item.full_name or '')) else item.full_name_pronunciation_audio,
         dictionary_meaning=item.dictionary_meaning,
         it_definition=item.it_definition,
         core_content=item.core_content,
