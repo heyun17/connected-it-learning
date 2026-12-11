@@ -1,6 +1,6 @@
 # 개발 계획
 
-## 현재 진행 상태 · 2026-12-09
+## 현재 진행 상태 · 2026-12-11
 
 10월 31일 마감을 목표로 진행했으나 SQLD 시험 준비로 일정이 밀리면서 마지막 주의 데이터 통합, 배포, 마감 작업을 이월했다. 현재 단기 목표는 **12월 11일 금요일 오전까지 실제 데이터로 학습을 시연할 수 있는 배포 환경을 확보**하는 것이다.
 
@@ -37,12 +37,25 @@
 
 - [ ] 복원 결과를 반영한 관계 파일을 원장과 대조하고, 로컬 PostgreSQL에 적재한다. 필수 / 전체 범위에서 강한 관계를 따라 신규 카드가 선택되는지 확인한다.
 - [ ] 실제 데이터로 로그인 → 신규 학습 → 평가 저장 → FSRS 복습 흐름을 검증한다.
-- [ ] Bootstrap Terraform으로 State 전용 S3 버킷 생성, Versioning, SSE-S3, Public Access Block, IAM, use_lockfile 설정 및 bootstrap state 원격 이전.
-- [ ] infra/terraform/aws에서 VPC, Subnet 4개, Route Table, IGW, Security Group, IAM, EC2/EBS, RDS/DB Subnet Group, 백업 S3 정의. state/secret Git 제외 및 init/fmt/validate/plan/apply 검증.
-- [ ] SSM 접속 및 RDS 연결 검증. 운영 Compose에서 DB 컨테이너와 의존성 제거, RDS DATABASE_URL 및 환경변수 예시 갱신.
+- [x] Bootstrap Terraform으로 State 전용 S3 버킷 생성, Versioning, SSE-S3, Public Access Block, IAM, use_lockfile 설정 및 bootstrap state 원격 이전.
+- [x] infra/terraform/aws에서 VPC, Subnet 4개, Route Table, IGW, Security Group, IAM, EC2/EBS, RDS/DB Subnet Group, 백업 S3 정의. state/secret Git 제외 및 init/fmt/validate/plan/apply 검증.
+- [x] SSM 접속 및 RDS available / 비공개 / 암호화 / 삭제 보호 확인.
+- [ ] EC2에서 실제 RDS 연결 검증. 운영 Compose에서 DB 컨테이너와 의존성 제거, RDS DATABASE_URL 및 환경변수 예시 갱신.
 - [ ] FastAPI 및 자체 모니터링 기동, 실제 용어·관계 RDS 적재, CloudWatch 및 Grafana SSM 포워딩 검증.
 - [ ] 외부에서 서비스 URL과 `/health`에 접속하고 실제 학습을 시연한다. 재접속 및 백엔드 컨테이너 재기동 후에도 학습 기록이 유지되는지 확인한다.
 - [ ] 회귀 테스트와 배포 구성을 확인하고 시연용 화면과 실행 방법을 정리한다.
+
+## 12월 10~11일 추가 작업
+
+- [x] Terraform 운영 리소스 35개 생성, 재계획 No changes 확인 및 GitHub 반영 (94157b4).
+- [x] EC2 Docker/Compose/AWS CLI/PostgreSQL Client 설치, SSM 및 GitHub Deploy Key 인증 확인.
+- [x] 기본 AMI 로컬 .bin 백업, 재업로드 및 실제 EC2 부팅 검증, 임시 리소스 삭제.
+- [x] Cloud-init 자동 설치 및 EIP 지연 연결 재시도 검증.
+- [x] [AMI 백업·복원](ami-backup-restore.md) 및 [AWS 인프라 구축 기록](aws-infrastructure.md) 문서화.
+- [x] 최종 MP3 1,543개 (용어 1,049 / 풀네임 494) 생성·수정본 확정, manifest 경로 누락·중복·빈 파일 0건 확인.
+- [x] 발음 보정 원장 별도 파일 작성 및 최종 음원/manifest/review.json OneDrive 복사 (집 PC).
+- [ ] 부트캠프 PC에서 OneDrive 동기화 및 최종 원장 확보 확인, 최신 Git 코드와 음원 배치, DB 경로 연결 및 재생 검증.
+- [ ] 대문 및 내부 화면 최종 디자인 인계, 기존 기능 유지하며 통합 및 회귀 테스트.
 
 ## 후속 검증 및 운영
 
@@ -178,30 +191,32 @@
 - [x] Excel / CSV → PostgreSQL dry-run 기본 동기화 CLI 구현
 - [x] 신규 / 변경 / 동일 / 누락 판정 및 자동 DELETE 금지 로직 구현
 - [x] 기존 `term_id` 유지 시 학습 상태·Review Log·FSRS 보존 자동 테스트 추가
-- [ ] 최종 Excel 파일에 `term_id` 부여 및 실제 데이터로 동기화 CLI 실행 검증
+- [x] 최종 Excel 파일에 `term_id` 부여 및 실제 데이터로 동기화 CLI 실행 검증
 - [x] 관계 후보 생성 방식을 Embedding Vector Search + BM25 + RRF Hybrid Retrieval로 확정
 - [x] Hybrid Retrieval 관계 후보 생성 파이프라인 구현 (Gemini Embedding 2 + cosine + BM25 + RRF, fixture 검증)
-- [ ] 최종 학습 데이터 기준 `Gemini Embedding 2` / `OpenAI text-embedding-3-large` / `multilingual-e5-large` 임베딩 생성
-- [ ] 동일 BM25 · RRF · Top-K 조건에서 3개 임베딩 모델 Recall@5 / Recall@10 / Recall@20 비교
-- [ ] Recall@K 결과 기준 최종 임베딩 모델 선택
+- [x] 최종 학습 데이터 기준 `Gemini Embedding 2` / `OpenAI text-embedding-3-large` / `multilingual-e5-large` 임베딩 생성
+- [x] 동일 BM25 · RRF · Top-K 조건에서 3개 임베딩 모델 Recall@5 / Recall@10 / Recall@20 비교
+- [x] Recall@K 결과 기준 최종 임베딩 모델 선택
 - [ ] 선정된 최종 모델 기준 Hybrid Retrieval 후보 품질 최종 검증
 - [x] 관계 판정 결과(8종·강도·방향·설명) 스키마 검증 및 그래프 검증 파이프라인 구현
-- [ ] Hybrid Retrieval 후보쌍 기준 실제 관계 판정 결과 생성 및 그래프 검증
-- [ ] 실제 학습 데이터의 분류·태그·핵심 관계를 PostgreSQL에 적용
+- [x] Hybrid Retrieval 후보쌍 기준 실제 관계 판정 결과 생성 및 그래프 검증
+- [x] 실제 학습 데이터의 분류·태그를 PostgreSQL에 적용
+- [ ] 확정 핵심 관계를 PostgreSQL에 적용
 - [ ] 실제 관계 데이터 기준 강한 관계 신규 학습 경로 검증
 - [ ] 실제 데이터 기준 신규 학습 → FSRS 복습 → 2단계·화면 설정 해금 전체 흐름 검증
 - [x] 단계별 오디오 자동 / 수동 재생 로직 구현
 - [ ] 실제 오디오 데이터 기준 1단계 용어 2회 + 풀네임 2회, 2단계 용어 1회 + 풀네임 1회, 3단계 수동 재생 규칙 검증
-- [ ] 실제 데이터 전환 후 `demo_seed.json` 및 애플리케이션 시작 시 자동 seed 로더 제거
+- [x] 애플리케이션 시작 시 자동 demo seed 적재 제거
+- [ ] `demo_seed.json` 제거 여부 최종 결정
 - [ ] 전체 로컬 학습 흐름 및 자동 회귀 테스트 최종 검증
 - [x] Cloud 환경 최종 확정 및 환경변수·PostgreSQL 영속성·백업 구성
-- [ ] OCI Console에서 VCN · Subnet · Routing · Security · A1 Compute · Block Volume 등 1차 운영 인프라 직접 구성
+- [대체] OCI Console에서 VCN · Subnet · Routing · Security · A1 Compute · Block Volume 등 1차 운영 인프라 직접 구성 (AWS 전환으로 기존 OCI 계획 폐기)
 - [ ] 실제 서비스 배포 및 배포 환경 핵심 학습 흐름 검증
 - [x] Prometheus · Grafana 기반 운영 모니터링 1차 구성 및 검증
-- [ ] 최종 운영 구조를 OCI Monitoring · Alarms/Notifications · OCI Health Checks로 전환
-- [ ] OCI 배포 환경에서 DB 영속성 · 백업/복구 · Monitoring metric · Alarm/Notification · 외부 Health Check 실제 동작 검증
-- [ ] 검증 완료된 OCI 인프라를 `infra/terraform/oci` 기준 Terraform으로 IaC화
-- [ ] Terraform state/secret Git 제외 설정 및 `terraform.tfvars.example` 구성
-- [ ] `terraform plan` / `terraform apply` 기준 OCI 인프라 재현 가능성 검증
+- [대체] 최종 운영 구조를 OCI Monitoring · Alarms/Notifications · OCI Health Checks로 전환 (AWS 전환으로 기존 OCI 계획 폐기)
+- [대체] OCI 배포 환경에서 DB 영속성 · 백업/복구 · Monitoring metric · Alarm/Notification · 외부 Health Check 실제 동작 검증 (AWS 전환으로 기존 OCI 계획 폐기)
+- [대체] 검증 완료된 OCI 인프라를 `infra/terraform/oci` 기준 Terraform으로 IaC화 (AWS 전환으로 기존 OCI 계획 폐기)
+- [x] Terraform state/secret Git 제외 설정 및 `terraform.tfvars.example` 구성
+- [대체] `terraform plan` / `terraform apply` 기준 OCI 인프라 재현 가능성 검증 (AWS 전환으로 기존 OCI 계획 폐기)
 - [x] 기능명세서 · Architecture · Troubleshooting · 운영/배포 방법 정리
 - [ ] Screenshot · README 보강 및 배포 후 오류 수정·최종 전체 기능 점검
