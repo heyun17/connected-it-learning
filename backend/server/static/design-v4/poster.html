@@ -203,8 +203,9 @@ function text(value, family, left, top, height, width) {
   context.font = family;
   const metrics = context.measureText(value);
   const inkWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
-  const scaleY = height / (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
-  const scaleX = width ? width / inkWidth : scaleY;
+  const naturalScale = height / Math.max(1, metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
+  const scaleY = Math.min(naturalScale, (width || canvas.width - left - 54) / Math.max(1, inkWidth));
+  const scaleX = scaleY;
   context.translate(left, top + metrics.actualBoundingBoxAscent * scaleY);
   context.scale(scaleX, scaleY);
   context.fillStyle = ink;
@@ -242,7 +243,18 @@ function drawPoster(background, accent) {
   context.stroke();
   text('오늘의 연결', koreanBold, 54, 883, 24);
   text(linkedTerms, sans, 54, 925, 47, 658);
-  text(relation, korean, 54, 1000, 26);
+  context.font = korean;
+  const lines = [];
+  let line = '';
+  for (const ch of relation) {
+    if (line && context.measureText(line + ch).width > 972 / .26) {
+      lines.push(line.trim()); line = '';
+    }
+    line += ch;
+  }
+  if (line) lines.push(line.trim());
+  if (lines.length <= 2) lines.forEach((value, index) => text(value, korean, 54, 1000 + index * 30, 23, 972));
+  else text(relation, korean, 54, 1000, 26, 972);
 }
 
 select.addEventListener('change', setPalette);
