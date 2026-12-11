@@ -26,7 +26,8 @@
 - [x] 채택 11,077쌍·제외 2,586쌍인 1차 판정 파일 검증
 - [x] 기존 제외 2,586쌍 전수 재검토 및 35쌍 복원 결정
 - [x] 복원 포함 조합 11,112쌍의 그래프 검증. 오류·경고 각 0건
-- [ ] 확정한 35쌍을 판정 파일에 반영하고 실제 DB에 넣을 관계 강도 범위 결정. 복원 기준 약한 관계 735쌍 포함
+- [x] 부트캠프 PostgreSQL 관계 11,112행 적재 확인.
+- [ ] 최종 판정 파일의 복원 35쌍 및 강도별 구성과 DB 일치 여부 확인.
 
 ### 운영 인프라 설계
 
@@ -35,7 +36,7 @@
 
 ## 12월 11일 오전까지 확인할 항목
 
-- [ ] 복원 결과를 반영한 관계 파일을 원장과 대조하고, 로컬 PostgreSQL에 적재한다. 필수 / 전체 범위에서 강한 관계를 따라 신규 카드가 선택되는지 확인한다.
+- [ ] 적재된 관계 11,112쌍을 최종 판정 파일과 대조하고 필수 / 전체 범위에서 강한 관계 기반 신규 카드 선택을 확인한다.
 - [ ] 실제 데이터로 로그인 → 신규 학습 → 평가 저장 → FSRS 복습 흐름을 검증한다.
 - [x] Bootstrap Terraform으로 State 전용 S3 버킷 생성, Versioning, SSE-S3, Public Access Block, IAM, use_lockfile 설정 및 bootstrap state 원격 이전.
 - [x] infra/terraform/aws에서 VPC, Subnet 4개, Route Table, IGW, Security Group, IAM, EC2/EBS, RDS/DB Subnet Group, 백업 S3 정의. state/secret Git 제외 및 init/fmt/validate/plan/apply 검증.
@@ -54,7 +55,9 @@
 - [x] [AMI 백업·복원](ami-backup-restore.md) 및 [AWS 인프라 구축 기록](aws-infrastructure.md) 문서화.
 - [x] 최종 MP3 1,543개 (용어 1,049 / 풀네임 494) 생성·수정본 확정, manifest 경로 누락·중복·빈 파일 0건 확인.
 - [x] 발음 보정 원장 별도 파일 작성 및 최종 음원/manifest/review.json OneDrive 복사 (집 PC).
-- [ ] 부트캠프 PC에서 OneDrive 동기화 및 최종 원장 확보 확인, 최신 Git 코드와 음원 배치, DB 경로 연결 및 재생 검증.
+- [x] 부트캠프 PC에서 최종 원장 확보, 음원 1,543개 배치, DB 경로 연결 및 정적 MP3 재생 확인. GitHub 반영 (5edd53c).
+- [x] 재사용 가능한 audio_sync CLI 작성 (a63cb99).
+- [ ] audio_sync CLI 실행 결과 및 단계별 학습 화면 재생 검증.
 - [ ] 대문 및 내부 화면 최종 디자인 인계, 기존 기능 유지하며 통합 및 회귀 테스트.
 
 ## 후속 검증 및 운영
@@ -201,7 +204,7 @@
 - [x] 관계 판정 결과(8종·강도·방향·설명) 스키마 검증 및 그래프 검증 파이프라인 구현
 - [x] Hybrid Retrieval 후보쌍 기준 실제 관계 판정 결과 생성 및 그래프 검증
 - [x] 실제 학습 데이터의 분류·태그를 PostgreSQL에 적용
-- [ ] 확정 핵심 관계를 PostgreSQL에 적용
+- [x] 관계 데이터 PostgreSQL 적재: 부트캠프 DB에서 11,112행 확인
 - [ ] 실제 관계 데이터 기준 강한 관계 신규 학습 경로 검증
 - [ ] 실제 데이터 기준 신규 학습 → FSRS 복습 → 2단계·화면 설정 해금 전체 흐름 검증
 - [x] 단계별 오디오 자동 / 수동 재생 로직 구현
