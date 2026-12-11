@@ -15,6 +15,7 @@ from server.db.init_db import create_schema
 from server.db.loader import normalize_legacy_scope_values
 from server.monitoring import PrometheusMiddleware, metrics_response
 from server.routes.api import router as api_router
+from server.routes.design_v4 import router as design_router
 from server.routes.pages import router as pages_router
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -49,6 +50,7 @@ api.add_middleware(
 api.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 api.include_router(api_router)
 api.include_router(pages_router)
+api.include_router(design_router)
 
 
 @api.get("/metrics", include_in_schema=False)

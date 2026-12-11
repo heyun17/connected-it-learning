@@ -1,40 +1,377 @@
-<!doctype html>
+{% raw %}<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Connected IT Learning · 사용자 선택</title>
-    <link rel="stylesheet" href="/static/css/learning.css?v=7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected IT Learning</title>
+<link rel="stylesheet" href="/static/design-v4/fonts/fonts.css">
+<style>
+@font-face { font-family: Gloock; src: url(/static/design-v4/b1c2b399fca6a57c8219.woff) format('woff'); font-weight: 400; font-display: swap; }
+</style>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fdfcfa;
+    --ink: #211e1a;
+    --muted: #645e55;
+    --line: #e2ded6;
+    --red: #c0102e;
+    --green: #31854b;
+    --gold: #ae9560;
+    --serif: 'Gowun Batang', 'Noto Serif CJK KR', 'Batang', serif;
+    --ui: 'Gowun Dodum', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+    --content: 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); }
+  h1, h2, p, figure, dl, dd { margin: 0; }
+  .page { max-width: 1440px; margin-inline: auto; padding: 29px clamp(22px, 6.1vw, 88px) 64px; }
+  .masthead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .masthead-label {
+    font: 400 14px/1.4 'Gowun Dodum Masthead', 'Gowun Dodum', sans-serif;
+    letter-spacing: .035em;
+    color: var(--ink);
+  }
+  .hero { padding: clamp(42px, 5.6vw, 78px) 0 70px; text-align: center; }
+  h1 { font: 700 clamp(36px, 5vw, 70px)/1.22 var(--serif); letter-spacing: -.072em; word-break: keep-all; text-wrap: balance; }
+  .dek { margin: 15px auto 0; font-size: clamp(18px, 1.9vw, 26px); line-height: 1.5; color: var(--muted); word-break: keep-all; text-wrap: balance; }
+  .login { position: relative; width: min(100%, 355px); margin: 27px auto 0; }
+  .login label { display: block; margin-bottom: 9px; font-size: 14px; }
+  .login-row { display: flex; gap: 10px; }
+  .login input, .login button { font: inherit; }
+  .login input {
+    flex: 1; min-width: 0; padding: 6px 8px; border: 0; border-bottom: 1px solid #8b8479;
+    background: transparent; color: var(--ink); font-size: 16px;
+  }
+  .login input::placeholder { color: var(--muted); }
+  .login button {
+    height: 35px; min-height: 35px; min-width: 112px; background: var(--red); border: 0; color: #fff;
+    font-family: Gloock, Georgia, serif; font-size: 15px; cursor: pointer; transition: background .16s ease;
+  }
+  .login button:hover { background: #990e26; }
+  .login input:focus { outline: none; box-shadow: none; border-bottom-color: var(--ink); }
+  .login button:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  .login output { position: absolute; top: 100%; inset-inline: 0; margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+  .spread {
+    --card-border: #dcdcdc;
+    --card-rule: #ededeb;
+    --preview-height: 356px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--card-border); max-width: 1152px; margin-inline: auto;
+  }
+  .panel {
+    position: relative; min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 2;
+    padding: 14px clamp(10px, 1.75vw, 25px);
+  }
+  .panel + .panel::before {
+    content: ''; position: absolute; inset-block: 0; inset-inline-start: 0;
+    width: 1px; background: var(--card-border);
+  }
+  .panel h2 { display: flex; align-items: baseline; gap: .8em; font: 400 calc(17px - 1pt)/1.4 var(--content); word-break: keep-all; }
+  .panel h2 span { font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .preview {
+    min-height: var(--preview-height); margin-top: 10px; padding: 21px clamp(12px, 1.45vw, 20px);
+    border: 1px solid var(--card-border); background: #fff; font-family: var(--content);
+  }
+  .category {
+    display: flex; align-items: center; gap: 5px; margin: 0;
+    font: 400 14px/1.4 var(--content); color: var(--ink);
+  }
+  .category::before { content: ''; flex: 0 0 3px; height: 13px; background: var(--red); }
+  .term { margin-top: 15px; font: 700 calc(39px - 1pt)/1.15 var(--serif); letter-spacing: -.035em; }
+  .card-copy { margin-top: 14px; font-size: calc(17px - 1pt); line-height: 1.6; word-break: keep-all; }
+  .card-notes { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--card-rule); }
+  .card-notes div { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 8px; font-size: calc(15px - 1pt); line-height: 1.55; }
+  .card-notes div + div { margin-top: 7px; }
+  .card-notes dt { color: var(--muted); }
+  .card-notes dd { word-break: keep-all; overflow-wrap: anywhere; }
+
+  .share-preview { position: relative; overflow: hidden; padding: 0; }
+  .share-preview img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 54%;
+    transform: scale(1.08);
+  }
+
+  @media (min-width: 841px) and (max-width: 1000px) {
+    .share-preview img { transform: none; }
+  }
+  @media (max-width: 900px) {
+    .page { padding-inline: clamp(20px, 4vw, 42px); }
+  }
+  @media (max-width: 690px) {
+    .page { padding-top: 21px; padding-bottom: 35px; }
+    .masthead-label { font-size: clamp(11px, 3.1vw, 12px); }
+    .hero { padding: 40px 0 60px; }
+    h1 { font-size: clamp(32px, 8.2vw, 52px); }
+    .dek { max-width: 400px; margin-top: 13px; }
+    .login { margin-top: 22px; }
+  }
+  @media (max-width: 840px) {
+    .spread { grid-template-columns: minmax(0, 1fr); }
+    .panel { grid-template-rows: auto 1fr; grid-row: auto; }
+    .share-preview { min-height: max(var(--preview-height), 65vw); }
+    .panel + .panel::before { inset: 0 0 auto; width: auto; height: 1px; }
+  }
+  @media (min-width: 841px) and (max-height: 960px) {
+    .page { padding-bottom: 24px; }
+    .hero { padding-bottom: 58px; }
+  }
+  @media (min-width: 841px) and (max-height: 820px) {
+    .page { padding-top: 18px; padding-bottom: 16px; }
+    .hero { padding-top: 29px; padding-bottom: 34px; }
+    .login-spacer { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .login button { transition: none; } }
+</style>
+<style>
+@font-face {
+  font-family: 'Gowun Dodum Masthead';
+  src: url(/static/design-v4/45909240421adf33f5d7.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0041;
+}
+@font-face {
+  font-family: 'Gowun Dodum Masthead';
+  src: url(/static/design-v4/00dcb0d888dca39640d4.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+D559;
+}
+@font-face {
+  font-family: 'Gowun Dodum Masthead';
+  src: url(/static/design-v4/5c9c9db64f4c3a6a61a1.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0049, U+004E, U+B97C, U+BB38, U+C2B5, U+C704, U+C785, U+C790, U+D55C;
+}
+@font-face {
+  font-family: 'Gowun Dodum Masthead';
+  src: url(/static/design-v4/304596ac4eb9c1ddc106.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+0043, U+0044, U+0045, U+0047, U+004C, U+004F, U+0052, U+0054;
+}
+</style>
+<style>
+@font-face {
+  font-family: 'Gowun Dodum Cards';
+  src: url(/static/design-v4/8eaa2ae578b1cf6c770c.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+D575;
+}
+@font-face {
+  font-family: 'Gowun Dodum Cards';
+  src: url(/static/design-v4/32b4ea6ad3a40dde2669.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+B110;
+}
+@font-face {
+  font-family: 'Gowun Dodum Cards';
+  src: url(/static/design-v4/59abba765b5adf2a8673.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+D669;
+}
+@font-face {
+  font-family: 'Gowun Dodum Cards';
+  src: url(/static/design-v4/721a0de6180b266ee5b2.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+B984, U+CEE4, U+D559;
+}
+@font-face {
+  font-family: 'Gowun Dodum Cards';
+  src: url(/static/design-v4/9a24745dc03acbf0f5aa.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+C2E4, U+C2EC, U+D604;
+}
+@font-face {
+  font-family: 'Gowun Dodum Cards';
+  src: url(/static/design-v4/769f1d2c9e06c88b015b.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+ACFC, U+B098, U+B0B4, U+B85D, U+BBF8, U+C2B5, U+C601, U+C6A9, U+C6B4, U+C758, U+C81C, U+CCB4;
+}
+@font-face {
+  font-family: 'Gowun Dodum Cards';
+  src: url(/static/design-v4/2f4ca82cd4cfd62bcc35.woff) format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+0030, U+0031, U+0032, U+0033, U+AE30, U+C0AC, U+C774;
+}
+</style>
 </head>
-<body class="login-body">
-    <main class="login-shell">
-        <section class="login-card">
-            <p class="eyebrow">Connected IT Learning</p>
-            <h1>학습자 이름을 입력하세요</h1>
-            <p class="login-help">
-                기존 이름이면 학습 기록을 이어서 불러오고,
-                처음 사용하는 이름이면 새 학습자로 시작합니다.
-            </p>
+<body>
+<div class="page">
+  <header class="masthead">
+    <span class="masthead-label nameplate" lang="en">CONNECTED IT LEARNING</span>
+    <span class="masthead-label audience">IT 입문자를 위한 학습</span>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <h1 id="headline">기술을 이해하는 가장 작은 시작</h1>
+      <p class="dek">1,049개의 핵심 IT 용어를 서로 연결하며 차근차근 익히는 단계별 학습</p>
+      <br class="login-spacer">
+      <form class="login" id="login-form">
+        <label for="username">로그인 후 바로 학습하세요</label>
+        <div class="login-row">
+          <input id="username" maxlength="100" type="text" autocomplete="given-name" placeholder="이름" aria-label="학습자 이름" required>
+          <button type="submit" lang="en">Login</button>
+        </div>
+        <output aria-live="polite"></output>
+      <p id="login-status" role="status"></p>
+      </form>
+    </section>
+    <section class="spread" aria-label="학습 화면 미리보기">
+      <article class="panel meaning">
+        <h2><span>01</span> 이름과 의미를 먼저 익히고</h2>
+        <div class="preview">
+          <p class="category">운영체제 커널</p>
+          <p class="term" lang="en">Linux</p>
+          <p class="card-copy"><strong>Linus + Unix</strong><br>개발자 리누스의 이름과 Unix를 합쳐 지은 이름. Linux는 운영체제의 핵심인 커널이다.</p>
+        </div>
+      </article>
+      <article class="panel definition">
+        <h2><span>02</span> 확장된 개념으로 복습</h2>
+        <div class="preview">
+          <p class="category">운영체제 커널</p>
+          <p class="term" lang="en">Linux</p>
+          <p class="card-copy"><strong>Linux 커널</strong>에 필요한 프로그램을 묶어 용도에 맞는 배포판을 만든다.</p>
+          <dl class="card-notes">
+            <div><dt>서버</dt><dd>Ubuntu Server로 웹 서비스를 운영한다.</dd></div>
+            <div><dt>스마트폰</dt><dd>Android도 Linux 커널을 사용한다.</dd></div>
+            <div><dt>개인 PC</dt><dd>Linux Mint는 데스크톱 환경을 갖춘 배포판이다.</dd></div>
+          </dl>
+        </div>
+      </article>
+      <article class="panel">
+        <h2><span>03</span> 매일의 인증까지</h2>
+        <div class="preview share-preview">
+          <img
+            src="/static/design-v4/43399fe9cfa827b6baaa.webp"
+            width="1152"
+            height="864"
+            alt="스마트폰의 인스타그램 피드에 표시된 학습 인증 카드 예시"
+          >
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="/static/js/login.js" defer></script>
+<!-- Embedded Gowun Dodum font notice
+Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum)
 
-            <form id="login-form" class="login-form">
-                <label for="username">사용자 이름</label>
-                <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    maxlength="100"
-                    autocomplete="off"
-                    autofocus
-                    required
-                >
-                <button type="submit" class="primary-button login-button">시작하기</button>
-            </form>
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
 
-            <p id="login-status" class="status-message" role="status"></p>
-            <p class="login-note">대소문자는 구분하지 않습니다.</p>
-        </section>
-    </main>
 
-    <script src="/static/js/login.js?v=7" defer></script>
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
 </body>
 </html>
+{% endraw %}
