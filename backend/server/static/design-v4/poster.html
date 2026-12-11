@@ -226,7 +226,7 @@ function drawPoster(background, accent) {
   const korean = '500 100px "Poster Korean", sans-serif';
   const koreanBold = '700 100px "Poster Korean", sans-serif';
   text('CONNECTED IT LEARNING', sans, 54, 44, 30, 458);
-  text('2026.12.10', sans, 831, 42, 32, 195);
+  text(new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()).replace(/-/g, '.'), sans, 831, 42, 32, 195);
   text('DAY', display, 54, 129, 81, 174);
   text(dayNumber, display, 48, 221, 395, 454);
   text('연속', koreanBold, 514, 583, 26);
