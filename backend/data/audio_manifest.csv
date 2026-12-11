@@ -1,0 +1,1544 @@
+﻿term_id,kind,display_text,tts_text,engine,voice,speed,audio_path,status,error,selected_source
+1,term,Hardware,Hardware,kokoro,af_heart,1.0,term/0001.mp3,created,,original
+2,term,Software,Software,kokoro,af_heart,1.0,term/0002.mp3,created,,original
+3,term,Mainboard,Mainboard,kokoro,af_heart,1.0,term/0003.mp3,created,,original
+4,term,CPU,C P U,kokoro,af_heart,1.0,term/0004.mp3,skipped,,original
+4,full_name,Central Processing Unit,Central Processing Unit,kokoro,af_heart,1.0,full_name/0004.mp3,skipped,,original
+5,term,CPU Core,C P U Core,kokoro,af_heart,1.0,term/0005.mp3,created,,original
+5,full_name,Central Processing Unit Core,Central Processing Unit Core,kokoro,af_heart,1.0,full_name/0005.mp3,created,,original
+6,term,RAM,ram,kokoro,af_heart,1.0,term/0006.mp3,created,,original
+6,full_name,Random Access Memory,Random Access Memory,kokoro,af_heart,1.0,full_name/0006.mp3,created,,original
+7,term,Storage,Storage,kokoro,af_heart,1.0,term/0007.mp3,created,,original
+8,term,SSD,S S D,kokoro,af_heart,1.0,term/0008.mp3,created,,original
+8,full_name,Solid-State Drive,Solid-State Drive,kokoro,af_heart,1.0,full_name/0008.mp3,created,,original
+9,term,HDD,H D D,kokoro,af_heart,1.0,term/0009.mp3,created,,original
+9,full_name,Hard Disk Drive,Hard Disk Drive,kokoro,af_heart,1.0,full_name/0009.mp3,created,,original
+10,term,USB,U S B,kokoro,af_heart,1.0,term/0010.mp3,skipped,,original
+10,full_name,Universal Serial Bus,Universal Serial Bus,kokoro,af_heart,1.0,full_name/0010.mp3,skipped,,original
+11,term,Program,Program,kokoro,af_heart,1.0,term/0011.mp3,created,,original
+12,term,프로그래밍 언어,프로그래밍 언어,windows-ko,Microsoft Heami Desktop,1.0,term/0012.mp3,created,,original
+12,full_name,Programming Language,Programming Language,kokoro,af_heart,1.0,full_name/0012.mp3,created,,original
+13,term,Source Code,Source Code,kokoro,af_heart,1.0,term/0013.mp3,created,,original
+14,term,Application,Application,kokoro,af_heart,1.0,term/0014.mp3,created,,original
+15,term,OS,O S,kokoro,af_heart,1.0,term/0015.mp3,created,,original
+15,full_name,Operating System,Operating System,kokoro,af_heart,1.0,full_name/0015.mp3,created,,original
+16,term,Kernel,Kernel,kokoro,af_heart,1.0,term/0016.mp3,created,,original
+17,term,UNIX,you nix,kokoro,af_heart,1.0,term/0017.mp3,created,,original
+18,term,Linux,Linux,kokoro,af_heart,1.0,term/0018.mp3,created,,original
+19,term,배포판,배포판,windows-ko,Microsoft Heami Desktop,1.0,term/0019.mp3,skipped,,original
+19,full_name,Distribution,Distribution,kokoro,af_heart,1.0,full_name/0019.mp3,skipped,,original
+20,term,Ubuntu,oo boon too,kokoro,af_heart,1.0,term/0020.mp3,created,,original
+21,term,Windows,Windows,kokoro,af_heart,1.0,term/0021.mp3,created,,original
+21,full_name,Microsoft Windows,Microsoft Windows,kokoro,af_heart,1.0,full_name/0021.mp3,created,,original
+22,term,Windows Server,Windows Server,kokoro,af_heart,1.0,term/0022.mp3,created,,original
+22,full_name,Microsoft Windows Server,Microsoft Windows Server,kokoro,af_heart,1.0,full_name/0022.mp3,created,,original
+23,term,macOS,mac O S,kokoro,af_heart,1.0,term/0023.mp3,created,,original
+24,term,Open Source,Open Source,kokoro,af_heart,1.0,term/0024.mp3,created,,original
+25,term,License,License,kokoro,af_heart,1.0,term/0025.mp3,created,,original
+26,term,Device Driver,Device Driver,kokoro,af_heart,1.0,term/0026.mp3,created,,original
+27,term,Firmware,Firmware,kokoro,af_heart,1.0,term/0027.mp3,created,,original
+28,term,BIOS,bye oss,kokoro,af_heart,1.0,term/0028.mp3,skipped,,original
+28,full_name,Basic Input/Output System,Basic Input Output System,kokoro,af_heart,1.0,full_name/0028.mp3,skipped,,original
+29,term,UEFI,U E F I,kokoro,af_heart,1.0,term/0029.mp3,created,,original
+29,full_name,Unified Extensible Firmware Interface,Unified Extensible Firmware Interface,kokoro,af_heart,1.0,full_name/0029.mp3,created,,original
+30,term,Booting,Booting,kokoro,af_heart,1.0,term/0030.mp3,created,,original
+30,full_name,Bootstrapping,Bootstrapping,kokoro,af_heart,1.0,full_name/0030.mp3,created,,original
+31,term,AI,ˈA ˈI,kokoro,af_heart,1.0,term/0031.mp3,created,,retry_v2
+31,full_name,Artificial Intelligence,Artificial Intelligence,kokoro,af_heart,1.0,full_name/0031.mp3,created,,original
+32,term,AI Model,ˈA ˈI ˈmɑdəl,kokoro,af_heart,1.0,term/0032.mp3,created,,retry_v2
+32,full_name,Artificial Intelligence Model,Artificial Intelligence Model,kokoro,af_heart,1.0,full_name/0032.mp3,created,,original
+33,term,ML,M L,kokoro,af_heart,1.0,term/0033.mp3,created,,original
+33,full_name,Machine Learning,Machine Learning,kokoro,af_heart,1.0,full_name/0033.mp3,created,,original
+34,term,생성형 AI,생성형 AI,windows-ko,Microsoft Heami Desktop,1.0,term/0034.mp3,skipped,,original
+34,full_name,Generative Artificial Intelligence,Generative Artificial Intelligence,kokoro,af_heart,1.0,full_name/0034.mp3,skipped,,original
+35,term,LLM,L L M,kokoro,af_heart,1.0,term/0035.mp3,created,,original
+35,full_name,Large Language Model,Large Language Model,kokoro,af_heart,1.0,full_name/0035.mp3,created,,original
+36,term,GPT,G P T,kokoro,af_heart,1.0,term/0036.mp3,created,,original
+36,full_name,Generative Pre-trained Transformer,Generative Pre-trained Transformer,kokoro,af_heart,1.0,full_name/0036.mp3,created,,original
+37,term,Chat Model,Chat Model,kokoro,af_heart,1.0,term/0037.mp3,created,,original
+38,term,Multimodal,Multimodal,kokoro,af_heart,1.0,term/0038.mp3,created,,original
+39,term,Prompt,Prompt,kokoro,af_heart,1.0,term/0039.mp3,created,,original
+40,term,Token,Token,kokoro,af_heart,1.0,term/0040.mp3,created,,original
+41,term,Context,Context,kokoro,af_heart,1.0,term/0041.mp3,created,,original
+42,term,Context Window,Context Window,kokoro,af_heart,1.0,term/0042.mp3,created,,original
+43,term,Hallucination,Hallucination,kokoro,af_heart,1.0,term/0043.mp3,created,,original
+44,term,AI 윤리,AI 윤리,windows-ko,Microsoft Heami Desktop,1.0,term/0044.mp3,created,,original
+44,full_name,Artificial Intelligence Ethics,Artificial Intelligence Ethics,kokoro,af_heart,1.0,full_name/0044.mp3,created,,original
+45,term,Bit,Bit,kokoro,af_heart,1.0,term/0045.mp3,created,,original
+45,full_name,Binary Digit,Binary Digit,kokoro,af_heart,1.0,full_name/0045.mp3,created,,original
+46,term,Byte,Byte,kokoro,af_heart,1.0,term/0046.mp3,created,,original
+47,term,KB,K B,kokoro,af_heart,1.0,term/0047.mp3,created,,original
+47,full_name,Kilobyte,Kilobyte,kokoro,af_heart,1.0,full_name/0047.mp3,created,,original
+48,term,MB,M B,kokoro,af_heart,1.0,term/0048.mp3,created,,original
+48,full_name,Megabyte,Megabyte,kokoro,af_heart,1.0,full_name/0048.mp3,created,,original
+49,term,GB,G B,kokoro,af_heart,1.0,term/0049.mp3,created,,original
+49,full_name,Gigabyte,Gigabyte,kokoro,af_heart,1.0,full_name/0049.mp3,created,,original
+50,term,TB,T B,kokoro,af_heart,1.0,term/0050.mp3,created,,original
+50,full_name,Terabyte,Terabyte,kokoro,af_heart,1.0,full_name/0050.mp3,created,,original
+51,term,2진수,2진수,windows-ko,Microsoft Heami Desktop,1.0,term/0051.mp3,created,,original
+51,full_name,Binary,Binary,kokoro,af_heart,1.0,full_name/0051.mp3,created,,original
+52,term,16진수,16진수,windows-ko,Microsoft Heami Desktop,1.0,term/0052.mp3,created,,original
+52,full_name,Hexadecimal,Hexadecimal,kokoro,af_heart,1.0,full_name/0052.mp3,created,,original
+53,term,File,File,kokoro,af_heart,1.0,term/0053.mp3,created,,original
+54,term,확장자,확장자,windows-ko,Microsoft Heami Desktop,1.0,term/0054.mp3,created,,original
+54,full_name,File Extension,File Extension,kokoro,af_heart,1.0,full_name/0054.mp3,created,,original
+55,term,Plain Text,Plain Text,kokoro,af_heart,1.0,term/0055.mp3,created,,original
+56,term,마크업 언어,마크업 언어,windows-ko,Microsoft Heami Desktop,1.0,term/0056.mp3,created,,original
+56,full_name,Markup Language,Markup Language,kokoro,af_heart,1.0,full_name/0056.mp3,created,,original
+57,term,Markdown,Markdown,kokoro,af_heart,1.0,term/0057.mp3,created,,original
+58,term,PDF,P D F,kokoro,af_heart,1.0,term/0058.mp3,created,,original
+58,full_name,Portable Document Format,Portable Document Format,kokoro,af_heart,1.0,full_name/0058.mp3,created,,original
+59,term,JPEG,jay peg,kokoro,af_heart,1.0,term/0059.mp3,created,,original
+59,full_name,Joint Photographic Experts Group,Joint Photographic Experts Group,kokoro,af_heart,1.0,full_name/0059.mp3,created,,original
+60,term,PNG,ping,kokoro,af_heart,1.0,term/0060.mp3,created,,original
+60,full_name,Portable Network Graphics,Portable Network Graphics,kokoro,af_heart,1.0,full_name/0060.mp3,created,,original
+61,term,RGB,R G B,kokoro,af_heart,1.0,term/0061.mp3,created,,original
+61,full_name,"Red, Green, Blue","Red, Green, Blue",kokoro,af_heart,1.0,full_name/0061.mp3,created,,original
+62,term,Metadata,Metadata,kokoro,af_heart,1.0,term/0062.mp3,created,,original
+63,term,Tag,Tag,kokoro,af_heart,1.0,term/0063.mp3,created,,original
+64,term,Directory,Directory,kokoro,af_heart,1.0,term/0064.mp3,created,,original
+65,term,Filesystem,Filesystem,kokoro,af_heart,1.0,term/0065.mp3,created,,original
+66,term,NTFS,N T F S,kokoro,af_heart,1.0,term/0066.mp3,created,,original
+66,full_name,New Technology File System,New Technology File System,kokoro,af_heart,1.0,full_name/0066.mp3,created,,original
+67,term,경로,경로,windows-ko,Microsoft Heami Desktop,1.0,term/0067.mp3,created,,original
+67,full_name,Path,Path,kokoro,af_heart,1.0,full_name/0067.mp3,created,,original
+68,term,Root Directory,Root Directory,kokoro,af_heart,1.0,term/0068.mp3,created,,original
+69,term,Working Directory,Working Directory,kokoro,af_heart,1.0,term/0069.mp3,created,,original
+70,term,Home Directory,Home Directory,kokoro,af_heart,1.0,term/0070.mp3,created,,original
+71,term,~,tˈɪldə,kokoro,af_heart,1.0,term/0071.mp3,created,,retry_live
+72,term,.,dot,kokoro,af_heart,1.0,term/0072.mp3,created,,original
+73,term,..,dot dot,kokoro,af_heart,1.0,term/0073.mp3,created,,original
+74,term,대소문자 구분,대소문자 구분,windows-ko,Microsoft Heami Desktop,1.0,term/0074.mp3,created,,original
+74,full_name,Case-sensitive,Case-sensitive,kokoro,af_heart,1.0,full_name/0074.mp3,created,,original
+75,term,UI,U I,kokoro,af_heart,1.0,term/0075.mp3,created,,original
+75,full_name,User Interface,User Interface,kokoro,af_heart,1.0,full_name/0075.mp3,created,,original
+76,term,Interface,Interface,kokoro,af_heart,1.0,term/0076.mp3,created,,original
+77,term,GUI,gooey,kokoro,af_heart,1.0,term/0077.mp3,created,,original
+77,full_name,Graphical User Interface,Graphical User Interface,kokoro,af_heart,1.0,full_name/0077.mp3,created,,original
+78,term,CLI,C L I,kokoro,af_heart,1.0,term/0078.mp3,created,,original
+78,full_name,Command-Line Interface,Command-Line Interface,kokoro,af_heart,1.0,full_name/0078.mp3,created,,original
+79,term,Terminal,Terminal,kokoro,af_heart,1.0,term/0079.mp3,created,,original
+80,term,Console,Console,kokoro,af_heart,1.0,term/0080.mp3,created,,original
+81,term,Shell,Shell,kokoro,af_heart,1.0,term/0081.mp3,created,,original
+82,term,bash,bash,kokoro,af_heart,1.0,term/0082.mp3,created,,original
+82,full_name,Bourne-Again SHell,Bourne Again Shell,kokoro,af_heart,1.0,full_name/0082.mp3,created,,original
+83,term,Shell Prompt,Shell Prompt,kokoro,af_heart,1.0,term/0083.mp3,created,,original
+84,term,PowerShell,PowerShell,kokoro,af_heart,1.0,term/0084.mp3,created,,original
+84,full_name,Microsoft PowerShell,Microsoft PowerShell,kokoro,af_heart,1.0,full_name/0084.mp3,created,,original
+85,term,명령 프롬프트,명령 프롬프트,windows-ko,Microsoft Heami Desktop,1.0,term/0085.mp3,created,,original
+85,full_name,Command Prompt,Command Prompt,kokoro,af_heart,1.0,full_name/0085.mp3,created,,original
+86,term,Command,Command,kokoro,af_heart,1.0,term/0086.mp3,created,,original
+87,term,Subcommand,Subcommand,kokoro,af_heart,1.0,term/0087.mp3,created,,original
+88,term,Option,Option,kokoro,af_heart,1.0,term/0088.mp3,created,,original
+89,term,Flag,Flag,kokoro,af_heart,1.0,term/0089.mp3,created,,original
+90,term,Argument,Argument,kokoro,af_heart,1.0,term/0090.mp3,created,,original
+91,term,INSTALL,INSTALL,kokoro,af_heart,1.0,term/0091.mp3,created,,original
+92,term,UPDATE,UPDATE,kokoro,af_heart,1.0,term/0092.mp3,created,,original
+93,term,STATUS,STATUS,kokoro,af_heart,1.0,term/0093.mp3,created,,original
+94,term,RUN,RUN,kokoro,af_heart,1.0,term/0094.mp3,created,,original
+95,term,RESTART,RESTART,kokoro,af_heart,1.0,term/0095.mp3,created,,original
+96,term,DELETE,DELETE,kokoro,af_heart,1.0,term/0096.mp3,created,,original
+97,term,WSL,W S L,kokoro,af_heart,1.0,term/0097.mp3,created,,original
+97,full_name,Windows Subsystem for Linux,Windows Subsystem for Linux,kokoro,af_heart,1.0,full_name/0097.mp3,created,,original
+98,term,가상화,가상화,windows-ko,Microsoft Heami Desktop,1.0,term/0098.mp3,created,,original
+98,full_name,Virtualization,Virtualization,kokoro,af_heart,1.0,full_name/0098.mp3,created,,original
+99,term,VM,V M,kokoro,af_heart,1.0,term/0099.mp3,created,,original
+99,full_name,Virtual Machine,Virtual Machine,kokoro,af_heart,1.0,full_name/0099.mp3,created,,original
+100,term,Multipass,Multipass,kokoro,af_heart,1.0,term/0100.mp3,created,,original
+101,term,multipass list,multipass list,kokoro,af_heart,1.0,term/0101.mp3,created,,original
+102,term,multipass shell VM_NAME,multipass shell V M name,kokoro,af_heart,1.0,term/0102.mp3,created,,original
+102,full_name,multipass shell Virtual Machine Name,multipass shell Virtual Machine Name,kokoro,af_heart,1.0,full_name/0102.mp3,created,,original
+103,term,man,man,kokoro,af_heart,1.0,term/0103.mp3,created,,original
+103,full_name,Manual,Manual,kokoro,af_heart,1.0,full_name/0103.mp3,created,,original
+104,term,pwd,P W D,kokoro,af_heart,1.0,term/0104.mp3,created,,original
+104,full_name,Print Working Directory,Print Working Directory,kokoro,af_heart,1.0,full_name/0104.mp3,created,,original
+105,term,cd,C D,kokoro,af_heart,1.0,term/0105.mp3,created,,original
+105,full_name,Change Directory,Change Directory,kokoro,af_heart,1.0,full_name/0105.mp3,created,,original
+106,term,ls,L S,kokoro,af_heart,1.0,term/0106.mp3,created,,original
+106,full_name,List,List,kokoro,af_heart,1.0,full_name/0106.mp3,created,,original
+107,term,숨김 파일,숨김 파일,windows-ko,Microsoft Heami Desktop,1.0,term/0107.mp3,created,,original
+107,full_name,Hidden File,Hidden File,kokoro,af_heart,1.0,full_name/0107.mp3,created,,original
+108,term,touch,touch,kokoro,af_heart,1.0,term/0108.mp3,created,,original
+109,term,mkdir,make deer,kokoro,af_heart,1.0,term/0109.mp3,created,,original
+109,full_name,Make Directory,Make Directory,kokoro,af_heart,1.0,full_name/0109.mp3,created,,original
+110,term,cp,C P,kokoro,af_heart,1.0,term/0110.mp3,created,,original
+110,full_name,Copy,Copy,kokoro,af_heart,1.0,full_name/0110.mp3,created,,original
+111,term,mv,M V,kokoro,af_heart,1.0,term/0111.mp3,created,,original
+111,full_name,Move,Move,kokoro,af_heart,1.0,full_name/0111.mp3,created,,original
+112,term,rm,R M,kokoro,af_heart,1.0,term/0112.mp3,created,,original
+112,full_name,Remove,Remove,kokoro,af_heart,1.0,full_name/0112.mp3,created,,original
+113,term,cat,cat,kokoro,af_heart,1.0,term/0113.mp3,created,,original
+113,full_name,Concatenate,Concatenate,kokoro,af_heart,1.0,full_name/0113.mp3,created,,original
+114,term,echo,echo,kokoro,af_heart,1.0,term/0114.mp3,created,,original
+115,term,less,less,kokoro,af_heart,1.0,term/0115.mp3,created,,original
+116,term,tail,tail,kokoro,af_heart,1.0,term/0116.mp3,created,,original
+117,term,nano,nano,kokoro,af_heart,1.0,term/0117.mp3,created,,original
+117,full_name,Nano’s ANOther editor,Nano's Another editor,kokoro,af_heart,1.0,full_name/0117.mp3,created,,original
+118,term,vim,vim,kokoro,af_heart,1.0,term/0118.mp3,created,,original
+118,full_name,Vi IMproved,V I Improved,kokoro,af_heart,1.0,full_name/0118.mp3,created,,original
+119,term,Wildcard,Wildcard,kokoro,af_heart,1.0,term/0119.mp3,created,,original
+120,term,*,asterisk,kokoro,af_heart,1.0,term/0120.mp3,created,,original
+121,term,find,find,kokoro,af_heart,1.0,term/0121.mp3,created,,original
+122,term,diff,diff,kokoro,af_heart,1.0,term/0122.mp3,created,,original
+122,full_name,Difference,Difference,kokoro,af_heart,1.0,full_name/0122.mp3,created,,original
+123,term,Symbolic Link,Symbolic Link,kokoro,af_heart,1.0,term/0123.mp3,created,,original
+124,term,/etc,slash E T C,kokoro,af_heart,1.0,term/0124.mp3,created,,original
+124,full_name,Et Cetera,Et Cetera,kokoro,af_heart,1.0,full_name/0124.mp3,created,,original
+125,term,/tmp,slash temp,kokoro,af_heart,1.0,term/0125.mp3,created,,original
+125,full_name,Temporary,Temporary,kokoro,af_heart,1.0,full_name/0125.mp3,created,,original
+126,term,stdin,standard in,kokoro,af_heart,1.0,term/0126.mp3,created,,original
+126,full_name,standard input,standard input,kokoro,af_heart,1.0,full_name/0126.mp3,created,,original
+127,term,stdout,standard out,kokoro,af_heart,1.0,term/0127.mp3,created,,original
+127,full_name,standard output,standard output,kokoro,af_heart,1.0,full_name/0127.mp3,created,,original
+128,term,stderr,standard error,kokoro,af_heart,1.0,term/0128.mp3,created,,original
+128,full_name,standard error,standard error,kokoro,af_heart,1.0,full_name/0128.mp3,created,,original
+129,term,Redirection,Redirection,kokoro,af_heart,1.0,term/0129.mp3,created,,original
+130,term,Pipe,Pipe,kokoro,af_heart,1.0,term/0130.mp3,created,,original
+131,term,Pipeline,Pipeline,kokoro,af_heart,1.0,term/0131.mp3,created,,original
+132,term,Regex,Regex,kokoro,af_heart,1.0,term/0132.mp3,created,,original
+132,full_name,Regular Expression,Regular Expression,kokoro,af_heart,1.0,full_name/0132.mp3,created,,original
+133,term,grep,grep,kokoro,af_heart,1.0,term/0133.mp3,created,,original
+133,full_name,global/regular expression/print (g/re/p),global regular expression print,kokoro,af_heart,1.0,full_name/0133.mp3,created,,original
+134,term,문자 인코딩,문자 인코딩,windows-ko,Microsoft Heami Desktop,1.0,term/0134.mp3,created,,original
+134,full_name,Character Encoding,Character Encoding,kokoro,af_heart,1.0,full_name/0134.mp3,created,,original
+135,term,Unicode,Unicode,kokoro,af_heart,1.0,term/0135.mp3,created,,original
+136,term,UTF-8,U T F eight,kokoro,af_heart,1.0,term/0136.mp3,created,,original
+136,full_name,Unicode Transformation Format - 8-bit,"Unicode Transformation Format, eight bit",kokoro,af_heart,1.0,full_name/0136.mp3,created,,original
+137,term,ASCII,ass key,kokoro,af_heart,1.0,term/0137.mp3,created,,original
+137,full_name,American Standard Code for Information Interchange,American Standard Code for Information Interchange,kokoro,af_heart,1.0,full_name/0137.mp3,created,,original
+138,term,인증,인증,windows-ko,Microsoft Heami Desktop,1.0,term/0138.mp3,created,,original
+138,full_name,Authentication,Authentication,kokoro,af_heart,1.0,full_name/0138.mp3,created,,original
+139,term,LOGIN,LOGIN,kokoro,af_heart,1.0,term/0139.mp3,created,,original
+140,term,인가,인가,windows-ko,Microsoft Heami Desktop,1.0,term/0140.mp3,created,,original
+140,full_name,Authorization,Authorization,kokoro,af_heart,1.0,full_name/0140.mp3,created,,original
+141,term,권한,권한,windows-ko,Microsoft Heami Desktop,1.0,term/0141.mp3,created,,original
+141,full_name,Permission,Permission,kokoro,af_heart,1.0,full_name/0141.mp3,created,,original
+142,term,User,User,kokoro,af_heart,1.0,term/0142.mp3,created,,original
+143,term,Group,Group,kokoro,af_heart,1.0,term/0143.mp3,created,,original
+144,term,root,root,kokoro,af_heart,1.0,term/0144.mp3,created,,original
+145,term,식별자,식별자,windows-ko,Microsoft Heami Desktop,1.0,term/0145.mp3,created,,original
+145,full_name,Identifier,Identifier,kokoro,af_heart,1.0,full_name/0145.mp3,created,,original
+146,term,UID,U I D,kokoro,af_heart,1.0,term/0146.mp3,created,,original
+146,full_name,User Identifier,User Identifier,kokoro,af_heart,1.0,full_name/0146.mp3,created,,original
+147,term,GID,G I D,kokoro,af_heart,1.0,term/0147.mp3,created,,original
+147,full_name,Group Identifier,Group Identifier,kokoro,af_heart,1.0,full_name/0147.mp3,created,,original
+148,term,whoami,hu æm ˈI,kokoro,af_heart,1.0,term/0148.mp3,created,,retry_v2
+149,term,id,I D,kokoro,af_heart,1.0,term/0149.mp3,created,,original
+149,full_name,Identity,Identity,kokoro,af_heart,1.0,full_name/0149.mp3,created,,original
+150,term,sudo,soo doo,kokoro,af_heart,1.0,term/0150.mp3,created,,original
+150,full_name,Superuser Do,Superuser Do,kokoro,af_heart,1.0,full_name/0150.mp3,created,,original
+151,term,파일 권한,파일 권한,windows-ko,Microsoft Heami Desktop,1.0,term/0151.mp3,created,,original
+151,full_name,File Permission,File Permission,kokoro,af_heart,1.0,full_name/0151.mp3,created,,original
+152,term,chmod,C H mod,kokoro,af_heart,1.0,term/0152.mp3,created,,original
+152,full_name,Change Mode,Change Mode,kokoro,af_heart,1.0,full_name/0152.mp3,created,,original
+153,term,실행 파일,실행 파일,windows-ko,Microsoft Heami Desktop,1.0,term/0153.mp3,created,,original
+153,full_name,Executable,Executable,kokoro,af_heart,1.0,full_name/0153.mp3,created,,original
+154,term,chown,C H own,kokoro,af_heart,1.0,term/0154.mp3,created,,original
+154,full_name,Change Owner,Change Owner,kokoro,af_heart,1.0,full_name/0154.mp3,created,,original
+155,term,ACL,A C L,kokoro,af_heart,1.0,term/0155.mp3,created,,original
+155,full_name,Access Control List,Access Control List,kokoro,af_heart,1.0,full_name/0155.mp3,created,,original
+156,term,Process,Process,kokoro,af_heart,1.0,term/0156.mp3,created,,original
+157,term,Thread,Thread,kokoro,af_heart,1.0,term/0157.mp3,created,,original
+158,term,PID,P I D,kokoro,af_heart,1.0,term/0158.mp3,created,,original
+158,full_name,Process Identifier,Process Identifier,kokoro,af_heart,1.0,full_name/0158.mp3,created,,original
+159,term,ps,P S,kokoro,af_heart,1.0,term/0159.mp3,created,,original
+159,full_name,Process Status,Process Status,kokoro,af_heart,1.0,full_name/0159.mp3,created,,original
+160,term,top,top,kokoro,af_heart,1.0,term/0160.mp3,created,,original
+161,term,free,free,kokoro,af_heart,1.0,term/0161.mp3,created,,original
+162,term,가상 메모리,가상 메모리,windows-ko,Microsoft Heami Desktop,1.0,term/0162.mp3,created,,original
+162,full_name,Virtual Memory,Virtual Memory,kokoro,af_heart,1.0,full_name/0162.mp3,created,,original
+163,term,uptime,uptime,kokoro,af_heart,1.0,term/0163.mp3,created,,original
+164,term,load average,load average,kokoro,af_heart,1.0,term/0164.mp3,created,,original
+165,term,uname,you name,kokoro,af_heart,1.0,term/0165.mp3,created,,original
+165,full_name,Unix Name,Unix Name,kokoro,af_heart,1.0,full_name/0165.mp3,created,,original
+166,term,CPU Architecture,C P U Architecture,kokoro,af_heart,1.0,term/0166.mp3,created,,original
+166,full_name,Central Processing Unit Architecture,Central Processing Unit Architecture,kokoro,af_heart,1.0,full_name/0166.mp3,created,,original
+167,term,Signal,Signal,kokoro,af_heart,1.0,term/0167.mp3,created,,original
+168,term,SIGINT,sig int,kokoro,af_heart,1.0,term/0168.mp3,created,,original
+168,full_name,Interrupt Signal,Interrupt Signal,kokoro,af_heart,1.0,full_name/0168.mp3,created,,original
+169,term,Ctrl+C,Control C,kokoro,af_heart,1.0,term/0169.mp3,created,,original
+169,full_name,Control+C,Control C,kokoro,af_heart,1.0,full_name/0169.mp3,created,,original
+170,term,SIGTERM,sig term,kokoro,af_heart,1.0,term/0170.mp3,created,,original
+170,full_name,Termination Signal,Termination Signal,kokoro,af_heart,1.0,full_name/0170.mp3,created,,original
+171,term,Graceful Shutdown,Graceful Shutdown,kokoro,af_heart,1.0,term/0171.mp3,created,,original
+172,term,kill,kill,kokoro,af_heart,1.0,term/0172.mp3,created,,original
+173,term,SIGKILL,sig kill,kokoro,af_heart,1.0,term/0173.mp3,created,,original
+173,full_name,Kill Signal,Kill Signal,kokoro,af_heart,1.0,full_name/0173.mp3,created,,original
+174,term,Background Process,Background Process,kokoro,af_heart,1.0,term/0174.mp3,created,,original
+175,term,OOM,O O M,kokoro,af_heart,1.0,term/0175.mp3,created,,original
+175,full_name,Out of Memory,Out of Memory,kokoro,af_heart,1.0,full_name/0175.mp3,created,,original
+176,term,종료 코드,종료 코드,windows-ko,Microsoft Heami Desktop,1.0,term/0176.mp3,created,,original
+176,full_name,Exit Code,Exit Code,kokoro,af_heart,1.0,full_name/0176.mp3,created,,original
+177,term,exit,exit,kokoro,af_heart,1.0,term/0177.mp3,created,,original
+178,term,exec,exec,kokoro,af_heart,1.0,term/0178.mp3,created,,original
+178,full_name,Execute,Execute,kokoro,af_heart,1.0,full_name/0178.mp3,created,,original
+179,term,Package,Package,kokoro,af_heart,1.0,term/0179.mp3,created,,original
+180,term,Package Manager,Package Manager,kokoro,af_heart,1.0,term/0180.mp3,created,,original
+181,term,Dependency,Dependency,kokoro,af_heart,1.0,term/0181.mp3,created,,original
+182,term,apt,apt,kokoro,af_heart,1.0,term/0182.mp3,created,,original
+182,full_name,Advanced Package Tool,Advanced Package Tool,kokoro,af_heart,1.0,full_name/0182.mp3,created,,original
+183,term,Service,Service,kokoro,af_heart,1.0,term/0183.mp3,created,,original
+184,term,Daemon,Daemon,kokoro,af_heart,1.0,term/0184.mp3,created,,original
+185,term,systemd,system D,kokoro,af_heart,1.0,term/0185.mp3,created,,original
+186,term,systemctl,system control,kokoro,af_heart,1.0,term/0186.mp3,created,,original
+186,full_name,System Control,System Control,kokoro,af_heart,1.0,full_name/0186.mp3,created,,original
+187,term,Log,Log,kokoro,af_heart,1.0,term/0187.mp3,created,,original
+188,term,/var/log,slash var slash log,kokoro,af_heart,1.0,term/0188.mp3,created,,original
+188,full_name,Variable / Log,"Variable, Log",kokoro,af_heart,1.0,full_name/0188.mp3,created,,original
+189,term,journalctl,journal control,kokoro,af_heart,1.0,term/0189.mp3,created,,original
+189,full_name,Journal Control,Journal Control,kokoro,af_heart,1.0,full_name/0189.mp3,created,,original
+190,term,UTC,U T C,kokoro,af_heart,1.0,term/0190.mp3,created,,original
+190,full_name,Coordinated Universal Time,Coordinated Universal Time,kokoro,af_heart,1.0,full_name/0190.mp3,created,,original
+191,term,Time Zone,Time Zone,kokoro,af_heart,1.0,term/0191.mp3,created,,original
+192,term,자동화,자동화,windows-ko,Microsoft Heami Desktop,1.0,term/0192.mp3,created,,original
+192,full_name,Automation,Automation,kokoro,af_heart,1.0,full_name/0192.mp3,created,,original
+193,term,cron,cron,kokoro,af_heart,1.0,term/0193.mp3,created,,original
+194,term,crontab,crontab,kokoro,af_heart,1.0,term/0194.mp3,created,,original
+194,full_name,cron table,cron table,kokoro,af_heart,1.0,full_name/0194.mp3,created,,original
+195,term,mount,mount,kokoro,af_heart,1.0,term/0195.mp3,created,,original
+196,term,df,D F,kokoro,af_heart,1.0,term/0196.mp3,created,,original
+196,full_name,Disk Free,Disk Free,kokoro,af_heart,1.0,full_name/0196.mp3,created,,original
+197,term,du,D U,kokoro,af_heart,1.0,term/0197.mp3,created,,original
+197,full_name,Disk Usage,Disk Usage,kokoro,af_heart,1.0,full_name/0197.mp3,created,,original
+198,term,Archive,Archive,kokoro,af_heart,1.0,term/0198.mp3,created,,original
+199,term,ZIP,zip,kokoro,af_heart,1.0,term/0199.mp3,created,,original
+200,term,tar,tar,kokoro,af_heart,1.0,term/0200.mp3,created,,original
+200,full_name,Tape Archive,Tape Archive,kokoro,af_heart,1.0,full_name/0200.mp3,created,,original
+201,term,gzip,G zip,kokoro,af_heart,1.0,term/0201.mp3,created,,original
+201,full_name,GNU zip,ɡnu zɪp,kokoro,af_heart,1.0,full_name/0201.mp3,created,,retry_v2
+202,term,Config,Config,kokoro,af_heart,1.0,term/0202.mp3,created,,original
+202,full_name,Configuration,Configuration,kokoro,af_heart,1.0,full_name/0202.mp3,created,,original
+203,term,환경 변수,환경 변수,windows-ko,Microsoft Heami Desktop,1.0,term/0203.mp3,created,,original
+203,full_name,Environment Variable,Environment Variable,kokoro,af_heart,1.0,full_name/0203.mp3,created,,original
+204,term,env,env,kokoro,af_heart,1.0,term/0204.mp3,created,,original
+204,full_name,Environment,Environment,kokoro,af_heart,1.0,full_name/0204.mp3,created,,original
+205,term,PATH,PATH,kokoro,af_heart,1.0,term/0205.mp3,created,,original
+206,term,I/O,I Ou,kokoro,af_heart,1.0,term/0206.mp3,created,,retry_live
+206,full_name,Input/Output,Input Output,kokoro,af_heart,1.0,full_name/0206.mp3,created,,original
+207,term,Buffer,Buffer,kokoro,af_heart,1.0,term/0207.mp3,created,,original
+208,term,GPU,G P U,kokoro,af_heart,1.0,term/0208.mp3,created,,original
+208,full_name,Graphics Processing Unit,Graphics Processing Unit,kokoro,af_heart,1.0,full_name/0208.mp3,created,,original
+209,term,VRAM,V ram,kokoro,af_heart,1.0,term/0209.mp3,created,,original
+209,full_name,Video Random Access Memory,Video Random Access Memory,kokoro,af_heart,1.0,full_name/0209.mp3,created,,original
+210,term,SATA,say ta,kokoro,af_heart,1.0,term/0210.mp3,created,,original
+210,full_name,Serial ATA,Serial A T A,kokoro,af_heart,1.0,full_name/0210.mp3,created,,original
+211,term,NVMe,N V M E,kokoro,af_heart,1.0,term/0211.mp3,created,,original
+211,full_name,Non-Volatile Memory Express,Non-Volatile Memory Express,kokoro,af_heart,1.0,full_name/0211.mp3,created,,original
+212,term,PCIe,P C I E,kokoro,af_heart,1.0,term/0212.mp3,created,,original
+212,full_name,Peripheral Component Interconnect Express,Peripheral Component Interconnect Express,kokoro,af_heart,1.0,full_name/0212.mp3,created,,original
+213,term,Network,Network,kokoro,af_heart,1.0,term/0213.mp3,created,,original
+214,term,Internet,Internet,kokoro,af_heart,1.0,term/0214.mp3,created,,original
+214,full_name,Internetwork,Internetwork,kokoro,af_heart,1.0,full_name/0214.mp3,created,,original
+215,term,ISP,I S P,kokoro,af_heart,1.0,term/0215.mp3,created,,original
+215,full_name,Internet Service Provider,Internet Service Provider,kokoro,af_heart,1.0,full_name/0215.mp3,created,,original
+216,term,IoT,I O T,kokoro,af_heart,1.0,term/0216.mp3,created,,original
+216,full_name,Internet of Things,Internet of Things,kokoro,af_heart,1.0,full_name/0216.mp3,created,,original
+217,term,Protocol,Protocol,kokoro,af_heart,1.0,term/0217.mp3,created,,original
+218,term,Client,Client,kokoro,af_heart,1.0,term/0218.mp3,created,,original
+219,term,Server,Server,kokoro,af_heart,1.0,term/0219.mp3,created,,original
+220,term,Host,Host,kokoro,af_heart,1.0,term/0220.mp3,created,,original
+221,term,LAN,lan,kokoro,af_heart,1.0,term/0221.mp3,created,,original
+221,full_name,Local Area Network,Local Area Network,kokoro,af_heart,1.0,full_name/0221.mp3,created,,original
+222,term,WAN,wan,kokoro,af_heart,1.0,term/0222.mp3,created,,original
+222,full_name,Wide Area Network,Wide Area Network,kokoro,af_heart,1.0,full_name/0222.mp3,created,,original
+223,term,NIC,nick,kokoro,af_heart,1.0,term/0223.mp3,created,,original
+223,full_name,Network Interface Card,Network Interface Card,kokoro,af_heart,1.0,full_name/0223.mp3,created,,original
+224,term,Network Interface,Network Interface,kokoro,af_heart,1.0,term/0224.mp3,created,,original
+225,term,IP,I P,kokoro,af_heart,1.0,term/0225.mp3,created,,original
+225,full_name,Internet Protocol,Internet Protocol,kokoro,af_heart,1.0,full_name/0225.mp3,created,,original
+226,term,IPv4,I P V four,kokoro,af_heart,1.0,term/0226.mp3,created,,original
+226,full_name,Internet Protocol Version 4,Internet Protocol Version 4,kokoro,af_heart,1.0,full_name/0226.mp3,created,,original
+227,term,IPv6,I P V six,kokoro,af_heart,1.0,term/0227.mp3,created,,original
+227,full_name,Internet Protocol Version 6,Internet Protocol Version 6,kokoro,af_heart,1.0,full_name/0227.mp3,created,,original
+228,term,IP 주소,I P 주소,windows-ko,Microsoft Heami Desktop,1.0,term/0228.mp3,created,,original
+228,full_name,Internet Protocol Address,Internet Protocol Address,kokoro,af_heart,1.0,full_name/0228.mp3,created,,original
+229,term,Public IP,Public I P,kokoro,af_heart,1.0,term/0229.mp3,created,,original
+229,full_name,Public Internet Protocol Address,Public Internet Protocol Address,kokoro,af_heart,1.0,full_name/0229.mp3,created,,original
+230,term,Private IP,Private I P,kokoro,af_heart,1.0,term/0230.mp3,created,,original
+230,full_name,Private Internet Protocol Address,Private Internet Protocol Address,kokoro,af_heart,1.0,full_name/0230.mp3,created,,original
+231,term,DNS,D N S,kokoro,af_heart,1.0,term/0231.mp3,created,,original
+231,full_name,Domain Name System,Domain Name System,kokoro,af_heart,1.0,full_name/0231.mp3,created,,original
+232,term,Domain Name,Domain Name,kokoro,af_heart,1.0,term/0232.mp3,created,,original
+233,term,Topology,Topology,kokoro,af_heart,1.0,term/0233.mp3,created,,original
+234,term,Router,Router,kokoro,af_heart,1.0,term/0234.mp3,created,,original
+235,term,Switch,Switch,kokoro,af_heart,1.0,term/0235.mp3,created,,original
+236,term,Gateway,Gateway,kokoro,af_heart,1.0,term/0236.mp3,created,,original
+237,term,Default Gateway,Default Gateway,kokoro,af_heart,1.0,term/0237.mp3,created,,original
+238,term,Packet,Packet,kokoro,af_heart,1.0,term/0238.mp3,created,,original
+239,term,Frame,Frame,kokoro,af_heart,1.0,term/0239.mp3,created,,original
+240,term,Ethernet,Ethernet,kokoro,af_heart,1.0,term/0240.mp3,created,,original
+241,term,MAC 주소,mac 주소,windows-ko,Microsoft Heami Desktop,1.0,term/0241.mp3,created,,original
+241,full_name,Media Access Control Address,Media Access Control Address,kokoro,af_heart,1.0,full_name/0241.mp3,created,,original
+242,term,ARP,ei ar pi,kokoro,af_heart,1.0,term/0242.mp3,created,,retry_live
+242,full_name,Address Resolution Protocol,Address Resolution Protocol,kokoro,af_heart,1.0,full_name/0242.mp3,created,,original
+243,term,Wi-Fi,Wi-Fi,kokoro,af_heart,1.0,term/0243.mp3,created,,original
+244,term,SSID,S S I D,kokoro,af_heart,1.0,term/0244.mp3,created,,original
+244,full_name,Service Set Identifier,Service Set Identifier,kokoro,af_heart,1.0,full_name/0244.mp3,created,,original
+245,term,AP,ei pi,kokoro,af_heart,1.0,term/0245.mp3,created,,retry_live
+245,full_name,Access Point,Access Point,kokoro,af_heart,1.0,full_name/0245.mp3,created,,original
+246,term,VLAN,vee lan,kokoro,af_heart,1.0,term/0246.mp3,created,,original
+246,full_name,Virtual Local Area Network,Virtual Local Area Network,kokoro,af_heart,1.0,full_name/0246.mp3,created,,original
+247,term,Trunk,Trunk,kokoro,af_heart,1.0,term/0247.mp3,created,,original
+248,term,Broadcast,Broadcast,kokoro,af_heart,1.0,term/0248.mp3,created,,original
+249,term,Unicast,Unicast,kokoro,af_heart,1.0,term/0249.mp3,created,,original
+250,term,Multicast,Multicast,kokoro,af_heart,1.0,term/0250.mp3,created,,original
+251,term,Subnet,Subnet,kokoro,af_heart,1.0,term/0251.mp3,created,,original
+251,full_name,Subnetwork,Subnetwork,kokoro,af_heart,1.0,full_name/0251.mp3,created,,original
+252,term,Subnet Mask,Subnet Mask,kokoro,af_heart,1.0,term/0252.mp3,created,,original
+252,full_name,Subnetwork Mask,Subnetwork Mask,kokoro,af_heart,1.0,full_name/0252.mp3,created,,original
+253,term,CIDR,C. I. D. R.,kokoro,af_heart,1.0,term/0253.mp3,created,,retry_v1
+253,full_name,Classless Inter-Domain Routing,Classless Inter-Domain Routing,kokoro,af_heart,1.0,full_name/0253.mp3,created,,original
+254,term,프리픽스 길이,프리픽스 길이,windows-ko,Microsoft Heami Desktop,1.0,term/0254.mp3,created,,original
+254,full_name,Prefix Length,Prefix Length,kokoro,af_heart,1.0,full_name/0254.mp3,created,,original
+255,term,Subnetting,Subnetting,kokoro,af_heart,1.0,term/0255.mp3,created,,original
+255,full_name,Subnetworking,Subnetworking,kokoro,af_heart,1.0,full_name/0255.mp3,created,,original
+256,term,네트워크 주소,네트워크 주소,windows-ko,Microsoft Heami Desktop,1.0,term/0256.mp3,created,,original
+256,full_name,Network Address,Network Address,kokoro,af_heart,1.0,full_name/0256.mp3,created,,original
+257,term,브로드캐스트 주소,브로드캐스트 주소,windows-ko,Microsoft Heami Desktop,1.0,term/0257.mp3,created,,original
+257,full_name,Broadcast Address,Broadcast Address,kokoro,af_heart,1.0,full_name/0257.mp3,created,,original
+258,term,Loopback,Loopback,kokoro,af_heart,1.0,term/0258.mp3,created,,original
+259,term,localhost,localhost,kokoro,af_heart,1.0,term/0259.mp3,created,,original
+260,term,127.0.0.1,one twenty seven dot zero dot zero dot one,kokoro,af_heart,1.0,term/0260.mp3,created,,original
+261,term,ip,I P,kokoro,af_heart,1.0,term/0261.mp3,created,,original
+261,full_name,Internet Protocol,Internet Protocol,kokoro,af_heart,1.0,full_name/0261.mp3,created,,original
+262,term,ipconfig,I P config,kokoro,af_heart,1.0,term/0262.mp3,created,,original
+262,full_name,Internet Protocol Configuration,Internet Protocol Configuration,kokoro,af_heart,1.0,full_name/0262.mp3,created,,original
+263,term,DHCP,D H C P,kokoro,af_heart,1.0,term/0263.mp3,created,,original
+263,full_name,Dynamic Host Configuration Protocol,Dynamic Host Configuration Protocol,kokoro,af_heart,1.0,full_name/0263.mp3,created,,original
+264,term,NTP,N T P,kokoro,af_heart,1.0,term/0264.mp3,created,,original
+264,full_name,Network Time Protocol,Network Time Protocol,kokoro,af_heart,1.0,full_name/0264.mp3,created,,original
+265,term,Routing,Routing,kokoro,af_heart,1.0,term/0265.mp3,created,,original
+266,term,Routing Table,Routing Table,kokoro,af_heart,1.0,term/0266.mp3,created,,original
+267,term,Default Route,Default Route,kokoro,af_heart,1.0,term/0267.mp3,created,,original
+268,term,0.0.0.0/0,zero dot zero dot zero dot zero slash zero,kokoro,af_heart,1.0,term/0268.mp3,created,,original
+269,term,Hop,Hop,kokoro,af_heart,1.0,term/0269.mp3,created,,original
+270,term,Next Hop,Next Hop,kokoro,af_heart,1.0,term/0270.mp3,created,,original
+271,term,ICMP,I C M P,kokoro,af_heart,1.0,term/0271.mp3,created,,original
+271,full_name,Internet Control Message Protocol,Internet Control Message Protocol,kokoro,af_heart,1.0,full_name/0271.mp3,created,,original
+272,term,ping,ping,kokoro,af_heart,1.0,term/0272.mp3,created,,original
+273,term,traceroute,traceroute,kokoro,af_heart,1.0,term/0273.mp3,created,,original
+274,term,FQDN,F Q D N,kokoro,af_heart,1.0,term/0274.mp3,created,,original
+274,full_name,Fully Qualified Domain Name,Fully Qualified Domain Name,kokoro,af_heart,1.0,full_name/0274.mp3,created,,original
+275,term,Record,Record,kokoro,af_heart,1.0,term/0275.mp3,created,,original
+276,term,A Record,ei ɹɛkəɹd,kokoro,af_heart,1.0,term/0276.mp3,created,,retry_live
+276,full_name,Address Record,Address Record,kokoro,af_heart,1.0,full_name/0276.mp3,created,,original
+277,term,AAAA Record,kwˈɑd ei ɹˈɛkəɹd,kokoro,af_heart,1.0,term/0277.mp3,created,,retry_live
+278,term,CNAME,C name,kokoro,af_heart,1.0,term/0278.mp3,created,,original
+278,full_name,Canonical Name,Canonical Name,kokoro,af_heart,1.0,full_name/0278.mp3,created,,original
+279,term,TTL,T T L,kokoro,af_heart,1.0,term/0279.mp3,created,,original
+279,full_name,Time to Live,Time to Live,kokoro,af_heart,1.0,full_name/0279.mp3,created,,original
+280,term,DNS Resolver,D N S resolver,kokoro,af_heart,1.0,term/0280.mp3,created,,original
+280,full_name,Domain Name System Resolver,Domain Name System Resolver,kokoro,af_heart,1.0,full_name/0280.mp3,created,,original
+281,term,dig,dig,kokoro,af_heart,1.0,term/0281.mp3,created,,original
+281,full_name,Domain Information Groper,Domain Information Groper,kokoro,af_heart,1.0,full_name/0281.mp3,created,,original
+282,term,nslookup,N S lookup,kokoro,af_heart,1.0,term/0282.mp3,created,,original
+282,full_name,Name Server Lookup,Name Server Lookup,kokoro,af_heart,1.0,full_name/0282.mp3,created,,original
+283,term,Layer,Layer,kokoro,af_heart,1.0,term/0283.mp3,created,,original
+284,term,OSI,O S I,kokoro,af_heart,1.0,term/0284.mp3,created,,original
+284,full_name,Open Systems Interconnection,Open Systems Interconnection,kokoro,af_heart,1.0,full_name/0284.mp3,created,,original
+285,term,물리 계층,물리 계층,windows-ko,Microsoft Heami Desktop,1.0,term/0285.mp3,created,,original
+285,full_name,Physical Layer,Physical Layer,kokoro,af_heart,1.0,full_name/0285.mp3,created,,original
+286,term,데이터 링크 계층,데이터 링크 계층,windows-ko,Microsoft Heami Desktop,1.0,term/0286.mp3,created,,original
+286,full_name,Data Link Layer,Data Link Layer,kokoro,af_heart,1.0,full_name/0286.mp3,created,,original
+287,term,네트워크 계층,네트워크 계층,windows-ko,Microsoft Heami Desktop,1.0,term/0287.mp3,created,,original
+287,full_name,Network Layer,Network Layer,kokoro,af_heart,1.0,full_name/0287.mp3,created,,original
+288,term,전송 계층,전송 계층,windows-ko,Microsoft Heami Desktop,1.0,term/0288.mp3,created,,original
+288,full_name,Transport Layer,Transport Layer,kokoro,af_heart,1.0,full_name/0288.mp3,created,,original
+289,term,세션 계층,세션 계층,windows-ko,Microsoft Heami Desktop,1.0,term/0289.mp3,created,,original
+289,full_name,Session Layer,Session Layer,kokoro,af_heart,1.0,full_name/0289.mp3,created,,original
+290,term,표현 계층,표현 계층,windows-ko,Microsoft Heami Desktop,1.0,term/0290.mp3,created,,original
+290,full_name,Presentation Layer,Presentation Layer,kokoro,af_heart,1.0,full_name/0290.mp3,created,,original
+291,term,응용 계층,응용 계층,windows-ko,Microsoft Heami Desktop,1.0,term/0291.mp3,created,,original
+291,full_name,Application Layer,Application Layer,kokoro,af_heart,1.0,full_name/0291.mp3,created,,original
+292,term,TCP/IP Model,T C P I P model,kokoro,af_heart,1.0,term/0292.mp3,created,,original
+292,full_name,Transmission Control Protocol / Internet Protocol Model,"Transmission Control Protocol, Internet Protocol Model",kokoro,af_heart,1.0,full_name/0292.mp3,created,,original
+293,term,TCP/IP,T C P I P,kokoro,af_heart,1.0,term/0293.mp3,created,,original
+293,full_name,Transmission Control Protocol / Internet Protocol,"Transmission Control Protocol, Internet Protocol",kokoro,af_heart,1.0,full_name/0293.mp3,created,,original
+294,term,캡슐화,캡슐화,windows-ko,Microsoft Heami Desktop,1.0,term/0294.mp3,created,,original
+294,full_name,Encapsulation,Encapsulation,kokoro,af_heart,1.0,full_name/0294.mp3,created,,original
+295,term,Payload,Payload,kokoro,af_heart,1.0,term/0295.mp3,created,,original
+296,term,TCP,T C P,kokoro,af_heart,1.0,term/0296.mp3,created,,original
+296,full_name,Transmission Control Protocol,Transmission Control Protocol,kokoro,af_heart,1.0,full_name/0296.mp3,created,,original
+297,term,3-Way Handshake,3-Way Handshake,kokoro,af_heart,1.0,term/0297.mp3,created,,original
+298,term,SYN,sin,kokoro,af_heart,1.0,term/0298.mp3,created,,original
+298,full_name,Synchronize,Synchronize,kokoro,af_heart,1.0,full_name/0298.mp3,created,,original
+299,term,ACK,ack,kokoro,af_heart,1.0,term/0299.mp3,created,,original
+299,full_name,Acknowledgment,Acknowledgment,kokoro,af_heart,1.0,full_name/0299.mp3,created,,original
+300,term,재전송,재전송,windows-ko,Microsoft Heami Desktop,1.0,term/0300.mp3,created,,original
+300,full_name,Retransmission,Retransmission,kokoro,af_heart,1.0,full_name/0300.mp3,created,,original
+301,term,RST,R S T,kokoro,af_heart,1.0,term/0301.mp3,created,,original
+301,full_name,Reset,Reset,kokoro,af_heart,1.0,full_name/0301.mp3,created,,original
+302,term,UDP,U D P,kokoro,af_heart,1.0,term/0302.mp3,created,,original
+302,full_name,User Datagram Protocol,User Datagram Protocol,kokoro,af_heart,1.0,full_name/0302.mp3,created,,original
+303,term,Port,Port,kokoro,af_heart,1.0,term/0303.mp3,created,,original
+304,term,Socket,Socket,kokoro,af_heart,1.0,term/0304.mp3,created,,original
+305,term,0.0.0.0,zero dot zero dot zero dot zero,kokoro,af_heart,1.0,term/0305.mp3,created,,original
+306,term,ss,S S,kokoro,af_heart,1.0,term/0306.mp3,created,,original
+306,full_name,Socket Statistics,Socket Statistics,kokoro,af_heart,1.0,full_name/0306.mp3,created,,original
+307,term,Connection Refused,Connection Refused,kokoro,af_heart,1.0,term/0307.mp3,created,,original
+308,term,Address Already in Use,Address Already in Use,kokoro,af_heart,1.0,term/0308.mp3,created,,original
+309,term,nc,N C,kokoro,af_heart,1.0,term/0309.mp3,created,,original
+309,full_name,Netcat,Netcat,kokoro,af_heart,1.0,full_name/0309.mp3,created,,original
+310,term,Wireshark,Wireshark,kokoro,af_heart,1.0,term/0310.mp3,created,,original
+311,term,대역폭,대역폭,windows-ko,Microsoft Heami Desktop,1.0,term/0311.mp3,created,,original
+311,full_name,Bandwidth,Bandwidth,kokoro,af_heart,1.0,full_name/0311.mp3,created,,original
+312,term,Mbps,megabits per second,kokoro,af_heart,1.0,term/0312.mp3,created,,original
+312,full_name,Megabits per second,Megabits per second,kokoro,af_heart,1.0,full_name/0312.mp3,created,,original
+313,term,Gbps,gigabits per second,kokoro,af_heart,1.0,term/0313.mp3,created,,original
+313,full_name,Gigabits per second,Gigabits per second,kokoro,af_heart,1.0,full_name/0313.mp3,created,,original
+314,term,Throughput,Throughput,kokoro,af_heart,1.0,term/0314.mp3,created,,original
+315,term,Latency,Latency,kokoro,af_heart,1.0,term/0315.mp3,created,,original
+316,term,RTT,R T T,kokoro,af_heart,1.0,term/0316.mp3,created,,original
+316,full_name,Round-Trip Time,Round-Trip Time,kokoro,af_heart,1.0,full_name/0316.mp3,created,,original
+317,term,Packet Loss,Packet Loss,kokoro,af_heart,1.0,term/0317.mp3,created,,original
+318,term,MTU,M T U,kokoro,af_heart,1.0,term/0318.mp3,created,,original
+318,full_name,Maximum Transmission Unit,Maximum Transmission Unit,kokoro,af_heart,1.0,full_name/0318.mp3,created,,original
+319,term,NAT,nat,kokoro,af_heart,1.0,term/0319.mp3,created,,original
+319,full_name,Network Address Translation,Network Address Translation,kokoro,af_heart,1.0,full_name/0319.mp3,created,,original
+320,term,SNAT,snat,kokoro,af_heart,1.0,term/0320.mp3,created,,original
+320,full_name,Source Network Address Translation,Source Network Address Translation,kokoro,af_heart,1.0,full_name/0320.mp3,created,,original
+321,term,암호화,암호화,windows-ko,Microsoft Heami Desktop,1.0,term/0321.mp3,created,,original
+321,full_name,Encryption,Encryption,kokoro,af_heart,1.0,full_name/0321.mp3,created,,original
+322,term,Hashing,Hashing,kokoro,af_heart,1.0,term/0322.mp3,created,,original
+323,term,공개키,공개키,windows-ko,Microsoft Heami Desktop,1.0,term/0323.mp3,created,,original
+323,full_name,Public Key,Public Key,kokoro,af_heart,1.0,full_name/0323.mp3,created,,original
+324,term,개인키,개인키,windows-ko,Microsoft Heami Desktop,1.0,term/0324.mp3,created,,original
+324,full_name,Private Key,Private Key,kokoro,af_heart,1.0,full_name/0324.mp3,created,,original
+325,term,전자서명,전자서명,windows-ko,Microsoft Heami Desktop,1.0,term/0325.mp3,created,,original
+325,full_name,Digital Signature,Digital Signature,kokoro,af_heart,1.0,full_name/0325.mp3,created,,original
+326,term,FTP,F T P,kokoro,af_heart,1.0,term/0326.mp3,created,,original
+326,full_name,File Transfer Protocol,File Transfer Protocol,kokoro,af_heart,1.0,full_name/0326.mp3,created,,original
+327,term,SMTP,S M T P,kokoro,af_heart,1.0,term/0327.mp3,created,,original
+327,full_name,Simple Mail Transfer Protocol,Simple Mail Transfer Protocol,kokoro,af_heart,1.0,full_name/0327.mp3,created,,original
+328,term,IMAP,eye map,kokoro,af_heart,1.0,term/0328.mp3,created,,original
+328,full_name,Internet Message Access Protocol,Internet Message Access Protocol,kokoro,af_heart,1.0,full_name/0328.mp3,created,,original
+329,term,ssh,S S H,kokoro,af_heart,1.0,term/0329.mp3,created,,original
+329,full_name,Secure Shell,Secure Shell,kokoro,af_heart,1.0,full_name/0329.mp3,created,,original
+330,term,ssh-keygen,S S H key gen,kokoro,af_heart,1.0,term/0330.mp3,created,,original
+330,full_name,Secure Shell Key Generator,Secure Shell Key Generator,kokoro,af_heart,1.0,full_name/0330.mp3,created,,original
+331,term,scp,S C P,kokoro,af_heart,1.0,term/0331.mp3,created,,original
+331,full_name,Secure Copy,Secure Copy,kokoro,af_heart,1.0,full_name/0331.mp3,created,,original
+332,term,SFTP,S F T P,kokoro,af_heart,1.0,term/0332.mp3,created,,original
+332,full_name,SSH File Transfer Protocol,S S H File Transfer Protocol,kokoro,af_heart,1.0,full_name/0332.mp3,created,,original
+333,term,RDP,R D P,kokoro,af_heart,1.0,term/0333.mp3,created,,original
+333,full_name,Remote Desktop Protocol,Remote Desktop Protocol,kokoro,af_heart,1.0,full_name/0333.mp3,created,,original
+334,term,방화벽,방화벽,windows-ko,Microsoft Heami Desktop,1.0,term/0334.mp3,created,,original
+334,full_name,Firewall,Firewall,kokoro,af_heart,1.0,full_name/0334.mp3,created,,original
+335,term,ufw,U F W,kokoro,af_heart,1.0,term/0335.mp3,created,,original
+335,full_name,Uncomplicated Firewall,Uncomplicated Firewall,kokoro,af_heart,1.0,full_name/0335.mp3,created,,original
+336,term,DMZ,D M Z,kokoro,af_heart,1.0,term/0336.mp3,created,,original
+336,full_name,Demilitarized Zone,Demilitarized Zone,kokoro,af_heart,1.0,full_name/0336.mp3,created,,original
+337,term,Traffic,Traffic,kokoro,af_heart,1.0,term/0337.mp3,created,,original
+338,term,VPN,V P N,kokoro,af_heart,1.0,term/0338.mp3,created,,original
+338,full_name,Virtual Private Network,Virtual Private Network,kokoro,af_heart,1.0,full_name/0338.mp3,created,,original
+339,term,Tunnel,Tunnel,kokoro,af_heart,1.0,term/0339.mp3,created,,original
+340,term,DoS,doss,kokoro,af_heart,1.0,term/0340.mp3,created,,original
+340,full_name,Denial of Service,Denial of Service,kokoro,af_heart,1.0,full_name/0340.mp3,created,,original
+341,term,DDoS,D doss,kokoro,af_heart,1.0,term/0341.mp3,created,,original
+341,full_name,Distributed Denial of Service,Distributed Denial of Service,kokoro,af_heart,1.0,full_name/0341.mp3,created,,original
+342,term,URI,U R I,kokoro,af_heart,1.0,term/0342.mp3,created,,original
+342,full_name,Uniform Resource Identifier,Uniform Resource Identifier,kokoro,af_heart,1.0,full_name/0342.mp3,created,,original
+343,term,URL,U R L,kokoro,af_heart,1.0,term/0343.mp3,created,,original
+343,full_name,Uniform Resource Locator,Uniform Resource Locator,kokoro,af_heart,1.0,full_name/0343.mp3,created,,original
+344,term,Web Browser,Web Browser,kokoro,af_heart,1.0,term/0344.mp3,created,,original
+345,term,Website,Website,kokoro,af_heart,1.0,term/0345.mp3,created,,original
+346,term,Web Page,Web Page,kokoro,af_heart,1.0,term/0346.mp3,created,,original
+347,term,Hosting,Hosting,kokoro,af_heart,1.0,term/0347.mp3,created,,original
+348,term,Hypertext,Hypertext,kokoro,af_heart,1.0,term/0348.mp3,created,,original
+349,term,HTTP,H T T P,kokoro,af_heart,1.0,term/0349.mp3,created,,original
+349,full_name,Hypertext Transfer Protocol,Hypertext Transfer Protocol,kokoro,af_heart,1.0,full_name/0349.mp3,created,,original
+350,term,Request,Request,kokoro,af_heart,1.0,term/0350.mp3,created,,original
+351,term,Response,Response,kokoro,af_heart,1.0,term/0351.mp3,created,,original
+352,term,API,ei pi ai,kokoro,af_heart,1.0,term/0352.mp3,created,,retry_live
+352,full_name,Application Programming Interface,Application Programming Interface,kokoro,af_heart,1.0,full_name/0352.mp3,created,,original
+353,term,브라우저 개발자 도구,브라우저 개발자 도구,windows-ko,Microsoft Heami Desktop,1.0,term/0353.mp3,created,,original
+353,full_name,Browser Developer Tools,Browser Developer Tools,kokoro,af_heart,1.0,full_name/0353.mp3,created,,original
+354,term,정적 웹사이트,정적 웹사이트,windows-ko,Microsoft Heami Desktop,1.0,term/0354.mp3,created,,original
+354,full_name,Static Website,Static Website,kokoro,af_heart,1.0,full_name/0354.mp3,created,,original
+355,term,Web App,Web App,kokoro,af_heart,1.0,term/0355.mp3,created,,original
+355,full_name,Web Application,Web Application,kokoro,af_heart,1.0,full_name/0355.mp3,created,,original
+356,term,Frontend,Frontend,kokoro,af_heart,1.0,term/0356.mp3,created,,original
+357,term,Backend,Backend,kokoro,af_heart,1.0,term/0357.mp3,created,,original
+358,term,Full-stack,Full-stack,kokoro,af_heart,1.0,term/0358.mp3,created,,original
+359,term,UX,U X,kokoro,af_heart,1.0,term/0359.mp3,created,,original
+359,full_name,User Experience,User Experience,kokoro,af_heart,1.0,full_name/0359.mp3,created,,original
+360,term,HTML,H T M L,kokoro,af_heart,1.0,term/0360.mp3,created,,original
+360,full_name,HyperText Markup Language,HyperText Markup Language,kokoro,af_heart,1.0,full_name/0360.mp3,created,,original
+361,term,CSS,C S S,kokoro,af_heart,1.0,term/0361.mp3,created,,original
+361,full_name,Cascading Style Sheets,Cascading Style Sheets,kokoro,af_heart,1.0,full_name/0361.mp3,created,,original
+362,term,CSV,C S V,kokoro,af_heart,1.0,term/0362.mp3,created,,original
+362,full_name,Comma-Separated Values,Comma-Separated Values,kokoro,af_heart,1.0,full_name/0362.mp3,created,,original
+363,term,XML,X M L,kokoro,af_heart,1.0,term/0363.mp3,created,,original
+363,full_name,Extensible Markup Language,Extensible Markup Language,kokoro,af_heart,1.0,full_name/0363.mp3,created,,original
+364,term,JSON,Jason,kokoro,af_heart,1.0,term/0364.mp3,created,,original
+364,full_name,JavaScript Object Notation,JavaScript Object Notation,kokoro,af_heart,1.0,full_name/0364.mp3,created,,original
+365,term,YAML,yammel,kokoro,af_heart,1.0,term/0365.mp3,created,,original
+365,full_name,YAML Ain't Markup Language,yammel Ain't Markup Language,kokoro,af_heart,1.0,full_name/0365.mp3,created,,original
+366,term,직렬화,직렬화,windows-ko,Microsoft Heami Desktop,1.0,term/0366.mp3,created,,original
+366,full_name,Serialization,Serialization,kokoro,af_heart,1.0,full_name/0366.mp3,created,,original
+367,term,HTTP Method,H T T P Method,kokoro,af_heart,1.0,term/0367.mp3,created,,original
+367,full_name,Hypertext Transfer Protocol Method,Hypertext Transfer Protocol Method,kokoro,af_heart,1.0,full_name/0367.mp3,created,,original
+368,term,GET,GET,kokoro,af_heart,1.0,term/0368.mp3,created,,original
+369,term,POST,POST,kokoro,af_heart,1.0,term/0369.mp3,created,,original
+370,term,PUT,PUT,kokoro,af_heart,1.0,term/0370.mp3,created,,original
+371,term,PATCH,PATCH,kokoro,af_heart,1.0,term/0371.mp3,created,,original
+372,term,멱등성,멱등성,windows-ko,Microsoft Heami Desktop,1.0,term/0372.mp3,created,,original
+372,full_name,Idempotence,Idempotence,kokoro,af_heart,1.0,full_name/0372.mp3,created,,original
+373,term,Endpoint,Endpoint,kokoro,af_heart,1.0,term/0373.mp3,created,,original
+374,term,HTTP 상태 코드,H T T P 상태 코드,windows-ko,Microsoft Heami Desktop,1.0,term/0374.mp3,created,,original
+374,full_name,Hypertext Transfer Protocol Status Code,Hypertext Transfer Protocol Status Code,kokoro,af_heart,1.0,full_name/0374.mp3,created,,original
+375,term,Header,Header,kokoro,af_heart,1.0,term/0375.mp3,created,,original
+376,term,HTTP Body,H T T P Body,kokoro,af_heart,1.0,term/0376.mp3,created,,original
+376,full_name,Hypertext Transfer Protocol Body,Hypertext Transfer Protocol Body,kokoro,af_heart,1.0,full_name/0376.mp3,created,,original
+377,term,Query String,Query String,kokoro,af_heart,1.0,term/0377.mp3,created,,original
+378,term,Content-Type,Content-Type,kokoro,af_heart,1.0,term/0378.mp3,created,,original
+379,term,REST,rest,kokoro,af_heart,1.0,term/0379.mp3,created,,original
+379,full_name,Representational State Transfer,Representational State Transfer,kokoro,af_heart,1.0,full_name/0379.mp3,created,,original
+380,term,Form Data,Form Data,kokoro,af_heart,1.0,term/0380.mp3,created,,original
+381,term,Origin,Origin,kokoro,af_heart,1.0,term/0381.mp3,created,,original
+382,term,CORS,cores,kokoro,af_heart,1.0,term/0382.mp3,created,,original
+382,full_name,Cross-Origin Resource Sharing,Cross-Origin Resource Sharing,kokoro,af_heart,1.0,full_name/0382.mp3,created,,original
+383,term,Stateless,Stateless,kokoro,af_heart,1.0,term/0383.mp3,created,,original
+384,term,Cookie,Cookie,kokoro,af_heart,1.0,term/0384.mp3,created,,original
+385,term,Session,Session,kokoro,af_heart,1.0,term/0385.mp3,created,,original
+386,term,UUID,U U I D,kokoro,af_heart,1.0,term/0386.mp3,skipped,,original
+386,full_name,Universally Unique Identifier,Universally Unique Identifier,kokoro,af_heart,1.0,full_name/0386.mp3,skipped,,original
+387,term,curl,curl,kokoro,af_heart,1.0,term/0387.mp3,created,,original
+387,full_name,Client URL Request Library,Client U R L Request Library,kokoro,af_heart,1.0,full_name/0387.mp3,created,,original
+388,term,wget,W get,kokoro,af_heart,1.0,term/0388.mp3,created,,retry_live
+388,full_name,World Wide Web Get,World Wide Web Get,kokoro,af_heart,1.0,full_name/0388.mp3,created,,original
+389,term,Timeout,Timeout,kokoro,af_heart,1.0,term/0389.mp3,created,,original
+390,term,Retry,Retry,kokoro,af_heart,1.0,term/0390.mp3,created,,original
+391,term,Rate Limit,Rate Limit,kokoro,af_heart,1.0,term/0391.mp3,created,,original
+392,term,Throttling,Throttling,kokoro,af_heart,1.0,term/0392.mp3,created,,original
+393,term,Pagination,Pagination,kokoro,af_heart,1.0,term/0393.mp3,created,,original
+394,term,TLS,T L S,kokoro,af_heart,1.0,term/0394.mp3,created,,original
+394,full_name,Transport Layer Security,Transport Layer Security,kokoro,af_heart,1.0,full_name/0394.mp3,created,,original
+395,term,SSL,S S L,kokoro,af_heart,1.0,term/0395.mp3,created,,original
+395,full_name,Secure Sockets Layer,Secure Sockets Layer,kokoro,af_heart,1.0,full_name/0395.mp3,created,,original
+396,term,인증서,인증서,windows-ko,Microsoft Heami Desktop,1.0,term/0396.mp3,created,,original
+396,full_name,Certificate,Certificate,kokoro,af_heart,1.0,full_name/0396.mp3,created,,original
+397,term,CA,C A,kokoro,af_heart,1.0,term/0397.mp3,created,,original
+397,full_name,Certificate Authority,Certificate Authority,kokoro,af_heart,1.0,full_name/0397.mp3,created,,original
+398,term,PKI,P K I,kokoro,af_heart,1.0,term/0398.mp3,created,,original
+398,full_name,Public Key Infrastructure,Public Key Infrastructure,kokoro,af_heart,1.0,full_name/0398.mp3,created,,original
+399,term,TLS Handshake,T L S Handshake,kokoro,af_heart,1.0,term/0399.mp3,created,,original
+399,full_name,Transport Layer Security Handshake,Transport Layer Security Handshake,kokoro,af_heart,1.0,full_name/0399.mp3,created,,original
+400,term,mTLS,mutual T L S,kokoro,af_heart,1.0,term/0400.mp3,created,,original
+400,full_name,Mutual Transport Layer Security,Mutual Transport Layer Security,kokoro,af_heart,1.0,full_name/0400.mp3,created,,original
+401,term,HTTPS,H T T P S,kokoro,af_heart,1.0,term/0401.mp3,created,,original
+401,full_name,Hypertext Transfer Protocol Secure,Hypertext Transfer Protocol Secure,kokoro,af_heart,1.0,full_name/0401.mp3,created,,original
+402,term,MITM,M I T M,kokoro,af_heart,1.0,term/0402.mp3,created,,original
+402,full_name,Man-in-the-Middle,Man-in-the-Middle,kokoro,af_heart,1.0,full_name/0402.mp3,created,,original
+403,term,Credential,Credential,kokoro,af_heart,1.0,term/0403.mp3,created,,original
+404,term,Secret,Secret,kokoro,af_heart,1.0,term/0404.mp3,created,,original
+405,term,Role,Role,kokoro,af_heart,1.0,term/0405.mp3,created,,original
+406,term,RBAC,R back,kokoro,af_heart,1.0,term/0406.mp3,created,,original
+406,full_name,Role-Based Access Control,Role-Based Access Control,kokoro,af_heart,1.0,full_name/0406.mp3,created,,original
+407,term,Policy,Policy,kokoro,af_heart,1.0,term/0407.mp3,created,,original
+408,term,최소 권한 원칙,최소 권한 원칙,windows-ko,Microsoft Heami Desktop,1.0,term/0408.mp3,created,,original
+408,full_name,Principle of Least Privilege,Principle of Least Privilege,kokoro,af_heart,1.0,full_name/0408.mp3,created,,original
+409,term,Basic 인증,Basic 인증,windows-ko,Microsoft Heami Desktop,1.0,term/0409.mp3,created,,original
+409,full_name,Basic Authentication,Basic Authentication,kokoro,af_heart,1.0,full_name/0409.mp3,created,,original
+410,term,API Key,ei pi ai ki,kokoro,af_heart,1.0,term/0410.mp3,created,,retry_live
+410,full_name,Application Programming Interface Key,Application Programming Interface Key,kokoro,af_heart,1.0,full_name/0410.mp3,created,,original
+411,term,MFA,M F A,kokoro,af_heart,1.0,term/0411.mp3,created,,original
+411,full_name,Multi-Factor Authentication,Multi-Factor Authentication,kokoro,af_heart,1.0,full_name/0411.mp3,created,,original
+412,term,2FA,two F A,kokoro,af_heart,1.0,term/0412.mp3,created,,original
+412,full_name,Two-Factor Authentication,Two-Factor Authentication,kokoro,af_heart,1.0,full_name/0412.mp3,created,,original
+413,term,OAuth,O auth,kokoro,af_heart,1.0,term/0413.mp3,created,,original
+413,full_name,Open Authorization,Open Authorization,kokoro,af_heart,1.0,full_name/0413.mp3,created,,original
+414,term,OIDC,O I D C,kokoro,af_heart,1.0,term/0414.mp3,created,,original
+414,full_name,OpenID Connect,Open I D Connect,kokoro,af_heart,1.0,full_name/0414.mp3,created,,original
+415,term,SSO,S S O,kokoro,af_heart,1.0,term/0415.mp3,created,,original
+415,full_name,Single Sign-On,Single Sign-On,kokoro,af_heart,1.0,full_name/0415.mp3,created,,original
+416,term,LDAP,L dap,kokoro,af_heart,1.0,term/0416.mp3,created,,original
+416,full_name,Lightweight Directory Access Protocol,Lightweight Directory Access Protocol,kokoro,af_heart,1.0,full_name/0416.mp3,created,,original
+417,term,JWT,J W T,kokoro,af_heart,1.0,term/0417.mp3,created,,original
+417,full_name,JSON Web Token,Jason Web Token,kokoro,af_heart,1.0,full_name/0417.mp3,created,,original
+418,term,Access Token,Access Token,kokoro,af_heart,1.0,term/0418.mp3,created,,original
+419,term,Bearer Token,Bearer Token,kokoro,af_heart,1.0,term/0419.mp3,created,,original
+420,term,PII,P I I,kokoro,af_heart,1.0,term/0420.mp3,created,,original
+420,full_name,Personally Identifiable Information,Personally Identifiable Information,kokoro,af_heart,1.0,full_name/0420.mp3,created,,original
+421,term,취약점,취약점,windows-ko,Microsoft Heami Desktop,1.0,term/0421.mp3,created,,original
+421,full_name,Vulnerability,Vulnerability,kokoro,af_heart,1.0,full_name/0421.mp3,created,,original
+422,term,CVE,C V E,kokoro,af_heart,1.0,term/0422.mp3,created,,original
+422,full_name,Common Vulnerabilities and Exposures,Common Vulnerabilities and Exposures,kokoro,af_heart,1.0,full_name/0422.mp3,created,,original
+423,term,Patch,Patch,kokoro,af_heart,1.0,term/0423.mp3,created,,original
+424,term,Exploit,Exploit,kokoro,af_heart,1.0,term/0424.mp3,created,,original
+425,term,Zero-day,Zero-day,kokoro,af_heart,1.0,term/0425.mp3,created,,original
+426,term,악성코드,악성코드,windows-ko,Microsoft Heami Desktop,1.0,term/0426.mp3,created,,original
+426,full_name,Malicious Software,Malicious Software,kokoro,af_heart,1.0,full_name/0426.mp3,created,,original
+427,term,Ransomware,Ransomware,kokoro,af_heart,1.0,term/0427.mp3,created,,original
+428,term,Phishing,Phishing,kokoro,af_heart,1.0,term/0428.mp3,created,,original
+429,term,브루트포스 공격,브루트포스 공격,windows-ko,Microsoft Heami Desktop,1.0,term/0429.mp3,created,,original
+429,full_name,Brute-force Attack,Brute-force Attack,kokoro,af_heart,1.0,full_name/0429.mp3,created,,original
+430,term,OWASP Top 10,ˈO wɑsp tɑp tɛn,kokoro,af_heart,1.0,term/0430.mp3,created,,retry_v2
+430,full_name,Open Worldwide Application Security Project Top 10,Open Worldwide Application Security Project Top 10,kokoro,af_heart,1.0,full_name/0430.mp3,created,,original
+431,term,XSS,X S S,kokoro,af_heart,1.0,term/0431.mp3,created,,original
+431,full_name,Cross-Site Scripting,Cross-Site Scripting,kokoro,af_heart,1.0,full_name/0431.mp3,created,,original
+432,term,CSRF,C S R F,kokoro,af_heart,1.0,term/0432.mp3,created,,original
+432,full_name,Cross-Site Request Forgery,Cross-Site Request Forgery,kokoro,af_heart,1.0,full_name/0432.mp3,created,,original
+433,term,SSRF,S S R F,kokoro,af_heart,1.0,term/0433.mp3,created,,original
+433,full_name,Server-Side Request Forgery,Server-Side Request Forgery,kokoro,af_heart,1.0,full_name/0433.mp3,created,,original
+434,term,WAF,waff,kokoro,af_heart,1.0,term/0434.mp3,created,,original
+434,full_name,Web Application Firewall,Web Application Firewall,kokoro,af_heart,1.0,full_name/0434.mp3,created,,original
+435,term,Web Server,Web Server,kokoro,af_heart,1.0,term/0435.mp3,created,,original
+436,term,Nginx,engine x,kokoro,af_heart,1.0,term/0436.mp3,skipped,,original
+437,term,Apache,Apache,kokoro,af_heart,1.0,term/0437.mp3,created,,original
+437,full_name,Apache HTTP Server,Apache H T T P Server,kokoro,af_heart,1.0,full_name/0437.mp3,created,,original
+438,term,Proxy,Proxy,kokoro,af_heart,1.0,term/0438.mp3,created,,original
+439,term,Reverse Proxy,Reverse Proxy,kokoro,af_heart,1.0,term/0439.mp3,created,,original
+440,term,Load Balancer,Load Balancer,kokoro,af_heart,1.0,term/0440.mp3,created,,original
+441,term,Cache,Cache,kokoro,af_heart,1.0,term/0441.mp3,created,,original
+442,term,CDN,C D N,kokoro,af_heart,1.0,term/0442.mp3,created,,original
+442,full_name,Content Delivery Network,Content Delivery Network,kokoro,af_heart,1.0,full_name/0442.mp3,created,,original
+443,term,버전 관리,버전 관리,windows-ko,Microsoft Heami Desktop,1.0,term/0443.mp3,created,,original
+443,full_name,Version Control,Version Control,kokoro,af_heart,1.0,full_name/0443.mp3,created,,original
+444,term,Git,Git,kokoro,af_heart,1.0,term/0444.mp3,created,,original
+445,term,Codebase,Codebase,kokoro,af_heart,1.0,term/0445.mp3,created,,original
+446,term,Repository,Repository,kokoro,af_heart,1.0,term/0446.mp3,created,,original
+447,term,GitHub,GitHub,kokoro,af_heart,1.0,term/0447.mp3,created,,original
+448,term,GitLab,GitLab,kokoro,af_heart,1.0,term/0448.mp3,created,,original
+449,term,README,read me,kokoro,af_heart,1.0,term/0449.mp3,created,,original
+450,term,.gitignore,dot git ignore,kokoro,af_heart,1.0,term/0450.mp3,created,,original
+451,term,git clone,git clone,kokoro,af_heart,1.0,term/0451.mp3,created,,original
+452,term,Commit,Commit,kokoro,af_heart,1.0,term/0452.mp3,created,,original
+453,term,git status,git status,kokoro,af_heart,1.0,term/0453.mp3,created,,original
+454,term,git add,git add,kokoro,af_heart,1.0,term/0454.mp3,created,,original
+455,term,Branch,Branch,kokoro,af_heart,1.0,term/0455.mp3,created,,original
+456,term,HEAD,HEAD,kokoro,af_heart,1.0,term/0456.mp3,created,,original
+457,term,git remote,git remote,kokoro,af_heart,1.0,term/0457.mp3,created,,original
+458,term,git push,git push,kokoro,af_heart,1.0,term/0458.mp3,created,,original
+459,term,git pull,git pull,kokoro,af_heart,1.0,term/0459.mp3,created,,original
+460,term,Fork,Fork,kokoro,af_heart,1.0,term/0460.mp3,created,,original
+461,term,git checkout,git checkout,kokoro,af_heart,1.0,term/0461.mp3,created,,original
+462,term,Merge,Merge,kokoro,af_heart,1.0,term/0462.mp3,created,,original
+463,term,Merge Conflict,Merge Conflict,kokoro,af_heart,1.0,term/0463.mp3,created,,original
+464,term,PR,P R,kokoro,af_heart,1.0,term/0464.mp3,created,,original
+464,full_name,Pull Request,Pull Request,kokoro,af_heart,1.0,full_name/0464.mp3,created,,original
+465,term,Code Review,Code Review,kokoro,af_heart,1.0,term/0465.mp3,created,,original
+466,term,브랜치 보호,브랜치 보호,windows-ko,Microsoft Heami Desktop,1.0,term/0466.mp3,created,,original
+466,full_name,Branch Protection,Branch Protection,kokoro,af_heart,1.0,full_name/0466.mp3,created,,original
+467,term,PAT,pi ei ti,kokoro,af_heart,1.0,term/0467.mp3,created,,retry_live
+467,full_name,Personal Access Token,Personal Access Token,kokoro,af_heart,1.0,full_name/0467.mp3,created,,original
+468,term,GitHub Pages,GitHub Pages,kokoro,af_heart,1.0,term/0468.mp3,created,,original
+469,term,문법,문법,windows-ko,Microsoft Heami Desktop,1.0,term/0469.mp3,created,,original
+469,full_name,Syntax,Syntax,kokoro,af_heart,1.0,full_name/0469.mp3,created,,original
+470,term,Compiler,Compiler,kokoro,af_heart,1.0,term/0470.mp3,created,,original
+471,term,Interpreter,Interpreter,kokoro,af_heart,1.0,term/0471.mp3,created,,original
+472,term,Runtime,Runtime,kokoro,af_heart,1.0,term/0472.mp3,created,,original
+473,term,Bug,Bug,kokoro,af_heart,1.0,term/0473.mp3,created,,original
+474,term,Debugging,Debugging,kokoro,af_heart,1.0,term/0474.mp3,created,,original
+475,term,Stack Trace,Stack Trace,kokoro,af_heart,1.0,term/0475.mp3,created,,original
+476,term,Troubleshooting,Troubleshooting,kokoro,af_heart,1.0,term/0476.mp3,created,,original
+477,term,IDE,I D E,kokoro,af_heart,1.0,term/0477.mp3,created,,original
+477,full_name,Integrated Development Environment,Integrated Development Environment,kokoro,af_heart,1.0,full_name/0477.mp3,created,,original
+478,term,VS Code,V S Code,kokoro,af_heart,1.0,term/0478.mp3,created,,original
+478,full_name,Visual Studio Code,Visual Studio Code,kokoro,af_heart,1.0,full_name/0478.mp3,created,,original
+479,term,Workspace,Workspace,kokoro,af_heart,1.0,term/0479.mp3,created,,original
+480,term,Coding Agent,Coding Agent,kokoro,af_heart,1.0,term/0480.mp3,created,,original
+481,term,GitHub Copilot,GitHub Copilot,kokoro,af_heart,1.0,term/0481.mp3,created,,original
+482,term,Cursor,Cursor,kokoro,af_heart,1.0,term/0482.mp3,created,,original
+483,term,Python,Python,kokoro,af_heart,1.0,term/0483.mp3,created,,original
+484,term,python3,Python three,kokoro,af_heart,1.0,term/0484.mp3,created,,original
+485,term,venv,venv,kokoro,af_heart,1.0,term/0485.mp3,created,,retry_live
+485,full_name,Virtual Environment,Virtual Environment,kokoro,af_heart,1.0,full_name/0485.mp3,created,,original
+486,term,python -m venv .venv,"Python dash M, venv, dot venv",kokoro,af_heart,1.0,term/0486.mp3,created,,retry_live
+487,term,pip,pip,kokoro,af_heart,1.0,term/0487.mp3,created,,original
+487,full_name,Pip Installs Packages,Pip Installs Packages,kokoro,af_heart,1.0,full_name/0487.mp3,created,,original
+488,term,requirements.txt,requirements dot text,kokoro,af_heart,1.0,term/0488.mp3,created,,original
+489,term,uv,U V,kokoro,af_heart,1.0,term/0489.mp3,created,,original
+490,term,.env,dot env,kokoro,af_heart,1.0,term/0490.mp3,created,,original
+490,full_name,Environment,Environment,kokoro,af_heart,1.0,full_name/0490.mp3,created,,original
+491,term,Script,Script,kokoro,af_heart,1.0,term/0491.mp3,created,,original
+492,term,Indent,Indent,kokoro,af_heart,1.0,term/0492.mp3,created,,original
+493,term,Algorithm,Algorithm,kokoro,af_heart,1.0,term/0493.mp3,created,,original
+494,term,변수,변수,windows-ko,Microsoft Heami Desktop,1.0,term/0494.mp3,created,,original
+494,full_name,Variable,Variable,kokoro,af_heart,1.0,full_name/0494.mp3,created,,original
+495,term,Type,Type,kokoro,af_heart,1.0,term/0495.mp3,created,,original
+496,term,Boolean,Boolean,kokoro,af_heart,1.0,term/0496.mp3,created,,original
+497,term,String,String,kokoro,af_heart,1.0,term/0497.mp3,created,,original
+498,term,정수형,정수형,windows-ko,Microsoft Heami Desktop,1.0,term/0498.mp3,created,,original
+498,full_name,Integer,Integer,kokoro,af_heart,1.0,full_name/0498.mp3,created,,original
+499,term,Float,Float,kokoro,af_heart,1.0,term/0499.mp3,created,,original
+499,full_name,Floating-Point,Floating-Point,kokoro,af_heart,1.0,full_name/0499.mp3,created,,original
+500,term,None,None,kokoro,af_heart,1.0,term/0500.mp3,created,,original
+501,term,자료구조,자료구조,windows-ko,Microsoft Heami Desktop,1.0,term/0501.mp3,created,,original
+501,full_name,Data Structure,Data Structure,kokoro,af_heart,1.0,full_name/0501.mp3,created,,original
+502,term,배열,배열,windows-ko,Microsoft Heami Desktop,1.0,term/0502.mp3,created,,original
+502,full_name,Array,Array,kokoro,af_heart,1.0,full_name/0502.mp3,created,,original
+503,term,List,List,kokoro,af_heart,1.0,term/0503.mp3,created,,original
+504,term,Tuple,Tuple,kokoro,af_heart,1.0,term/0504.mp3,created,,original
+505,term,Key-Value,Key-Value,kokoro,af_heart,1.0,term/0505.mp3,created,,original
+506,term,Dictionary,Dictionary,kokoro,af_heart,1.0,term/0506.mp3,created,,original
+507,term,Set,Set,kokoro,af_heart,1.0,term/0507.mp3,created,,original
+508,term,Index,Index,kokoro,af_heart,1.0,term/0508.mp3,created,,original
+509,term,연산자,연산자,windows-ko,Microsoft Heami Desktop,1.0,term/0509.mp3,created,,original
+509,full_name,Operator,Operator,kokoro,af_heart,1.0,full_name/0509.mp3,created,,original
+510,term,Mutable,Mutable,kokoro,af_heart,1.0,term/0510.mp3,created,,original
+511,term,if,if,kokoro,af_heart,1.0,term/0511.mp3,created,,original
+512,term,Loop,Loop,kokoro,af_heart,1.0,term/0512.mp3,created,,original
+513,term,for,for,kokoro,af_heart,1.0,term/0513.mp3,created,,original
+514,term,while,while,kokoro,af_heart,1.0,term/0514.mp3,created,,original
+515,term,break,break,kokoro,af_heart,1.0,term/0515.mp3,created,,original
+516,term,Slicing,Slicing,kokoro,af_heart,1.0,term/0516.mp3,created,,original
+517,term,Iterable,Iterable,kokoro,af_heart,1.0,term/0517.mp3,created,,original
+518,term,List Comprehension,List Comprehension,kokoro,af_heart,1.0,term/0518.mp3,created,,original
+519,term,함수,함수,windows-ko,Microsoft Heami Desktop,1.0,term/0519.mp3,created,,original
+519,full_name,Function,Function,kokoro,af_heart,1.0,full_name/0519.mp3,created,,original
+520,term,def,def,kokoro,af_heart,1.0,term/0520.mp3,created,,original
+520,full_name,Define,Define,kokoro,af_heart,1.0,full_name/0520.mp3,created,,original
+521,term,함수 호출,함수 호출,windows-ko,Microsoft Heami Desktop,1.0,term/0521.mp3,created,,original
+521,full_name,Function Call,Function Call,kokoro,af_heart,1.0,full_name/0521.mp3,created,,original
+522,term,Parameter,Parameter,kokoro,af_heart,1.0,term/0522.mp3,created,,original
+523,term,return,return,kokoro,af_heart,1.0,term/0523.mp3,created,,original
+524,term,반환값,반환값,windows-ko,Microsoft Heami Desktop,1.0,term/0524.mp3,created,,original
+524,full_name,Return Value,Return Value,kokoro,af_heart,1.0,full_name/0524.mp3,created,,original
+525,term,Scope,Scope,kokoro,af_heart,1.0,term/0525.mp3,created,,original
+526,term,lambda,lambda,kokoro,af_heart,1.0,term/0526.mp3,created,,original
+527,term,*args,star args,kokoro,af_heart,1.0,term/0527.mp3,created,,original
+527,full_name,Arguments,Arguments,kokoro,af_heart,1.0,full_name/0527.mp3,created,,original
+528,term,**kwargs,double star keyword args,kokoro,af_heart,1.0,term/0528.mp3,created,,original
+528,full_name,Keyword Arguments,Keyword Arguments,kokoro,af_heart,1.0,full_name/0528.mp3,created,,original
+529,term,f-string,F string,kokoro,af_heart,1.0,term/0529.mp3,created,,original
+529,full_name,Formatted String Literal,Formatted String Literal,kokoro,af_heart,1.0,full_name/0529.mp3,created,,original
+530,term,Module,Module,kokoro,af_heart,1.0,term/0530.mp3,created,,original
+531,term,import,import,kokoro,af_heart,1.0,term/0531.mp3,created,,original
+532,term,OOP,O O P,kokoro,af_heart,1.0,term/0532.mp3,created,,original
+532,full_name,Object-Oriented Programming,Object-Oriented Programming,kokoro,af_heart,1.0,full_name/0532.mp3,created,,original
+533,term,Object,Object,kokoro,af_heart,1.0,term/0533.mp3,created,,original
+534,term,class,class,kokoro,af_heart,1.0,term/0534.mp3,created,,original
+535,term,self,self,kokoro,af_heart,1.0,term/0535.mp3,created,,original
+536,term,생성자,생성자,windows-ko,Microsoft Heami Desktop,1.0,term/0536.mp3,created,,original
+536,full_name,Constructor,Constructor,kokoro,af_heart,1.0,full_name/0536.mp3,created,,original
+537,term,__init__,dunder init,kokoro,af_heart,1.0,term/0537.mp3,created,,original
+537,full_name,Initialize,Initialize,kokoro,af_heart,1.0,full_name/0537.mp3,created,,original
+538,term,Method,Method,kokoro,af_heart,1.0,term/0538.mp3,created,,original
+539,term,Attribute,Attribute,kokoro,af_heart,1.0,term/0539.mp3,created,,original
+540,term,상속,상속,windows-ko,Microsoft Heami Desktop,1.0,term/0540.mp3,created,,original
+540,full_name,Inheritance,Inheritance,kokoro,af_heart,1.0,full_name/0540.mp3,created,,original
+541,term,파일 입출력,파일 입출력,windows-ko,Microsoft Heami Desktop,1.0,term/0541.mp3,created,,original
+541,full_name,File Input/Output,File Input Output,kokoro,af_heart,1.0,full_name/0541.mp3,created,,original
+542,term,Context Manager,Context Manager,kokoro,af_heart,1.0,term/0542.mp3,created,,original
+543,term,with,with,kokoro,af_heart,1.0,term/0543.mp3,created,,original
+544,term,__init__.py,dunder init dot pie,kokoro,af_heart,1.0,term/0544.mp3,created,,original
+545,term,예외,예외,windows-ko,Microsoft Heami Desktop,1.0,term/0545.mp3,created,,original
+545,full_name,Exception,Exception,kokoro,af_heart,1.0,full_name/0545.mp3,created,,original
+546,term,예외 처리,예외 처리,windows-ko,Microsoft Heami Desktop,1.0,term/0546.mp3,created,,original
+546,full_name,Exception Handling,Exception Handling,kokoro,af_heart,1.0,full_name/0546.mp3,created,,original
+547,term,try/except,try except,kokoro,af_heart,1.0,term/0547.mp3,created,,original
+548,term,Traceback,Traceback,kokoro,af_heart,1.0,term/0548.mp3,created,,original
+549,term,Type Hint,Type Hint,kokoro,af_heart,1.0,term/0549.mp3,created,,original
+550,term,Decorator,Decorator,kokoro,af_heart,1.0,term/0550.mp3,created,,original
+551,term,Java,Java,kokoro,af_heart,1.0,term/0551.mp3,created,,original
+552,term,JVM,J V M,kokoro,af_heart,1.0,term/0552.mp3,created,,original
+552,full_name,Java Virtual Machine,Java Virtual Machine,kokoro,af_heart,1.0,full_name/0552.mp3,created,,original
+553,term,Kotlin,Kotlin,kokoro,af_heart,1.0,term/0553.mp3,created,,original
+554,term,C,C,kokoro,af_heart,1.0,term/0554.mp3,created,,original
+555,term,C++,C plus plus,kokoro,af_heart,1.0,term/0555.mp3,created,,original
+556,term,C#,C sharp,kokoro,af_heart,1.0,term/0556.mp3,created,,original
+557,term,.NET,dot net,kokoro,af_heart,1.0,term/0557.mp3,created,,original
+557,full_name,Microsoft .NET,Microsoft dot net,kokoro,af_heart,1.0,full_name/0557.mp3,created,,original
+558,term,Go,Go,kokoro,af_heart,1.0,term/0558.mp3,created,,original
+559,term,Stack,Stack,kokoro,af_heart,1.0,term/0559.mp3,created,,original
+560,term,Heap,Heap,kokoro,af_heart,1.0,term/0560.mp3,created,,original
+561,term,GC,G C,kokoro,af_heart,1.0,term/0561.mp3,created,,original
+561,full_name,Garbage Collection,Garbage Collection,kokoro,af_heart,1.0,full_name/0561.mp3,created,,original
+562,term,Queue,Queue,kokoro,af_heart,1.0,term/0562.mp3,created,,original
+563,term,동기,동기,windows-ko,Microsoft Heami Desktop,1.0,term/0563.mp3,created,,original
+563,full_name,Synchronous,Synchronous,kokoro,af_heart,1.0,full_name/0563.mp3,created,,original
+564,term,비동기,비동기,windows-ko,Microsoft Heami Desktop,1.0,term/0564.mp3,created,,original
+564,full_name,Asynchronous,Asynchronous,kokoro,af_heart,1.0,full_name/0564.mp3,created,,original
+565,term,Blocking,Blocking,kokoro,af_heart,1.0,term/0565.mp3,created,,original
+566,term,동시성,동시성,windows-ko,Microsoft Heami Desktop,1.0,term/0566.mp3,created,,original
+566,full_name,Concurrency,Concurrency,kokoro,af_heart,1.0,full_name/0566.mp3,created,,original
+567,term,병렬성,병렬성,windows-ko,Microsoft Heami Desktop,1.0,term/0567.mp3,created,,original
+567,full_name,Parallelism,Parallelism,kokoro,af_heart,1.0,full_name/0567.mp3,created,,original
+568,term,Race Condition,Race Condition,kokoro,af_heart,1.0,term/0568.mp3,created,,original
+569,term,Event Loop,Event Loop,kokoro,af_heart,1.0,term/0569.mp3,created,,original
+570,term,Coroutine,Coroutine,kokoro,af_heart,1.0,term/0570.mp3,created,,original
+571,term,await,await,kokoro,af_heart,1.0,term/0571.mp3,created,,original
+572,term,Plugin,Plugin,kokoro,af_heart,1.0,term/0572.mp3,created,,original
+573,term,Deprecated,Deprecated,kokoro,af_heart,1.0,term/0573.mp3,created,,original
+574,term,Legacy,Legacy,kokoro,af_heart,1.0,term/0574.mp3,created,,original
+575,term,연동,연동,windows-ko,Microsoft Heami Desktop,1.0,term/0575.mp3,created,,original
+575,full_name,Integration,Integration,kokoro,af_heart,1.0,full_name/0575.mp3,created,,original
+576,term,SDK,S D K,kokoro,af_heart,1.0,term/0576.mp3,created,,original
+576,full_name,Software Development Kit,Software Development Kit,kokoro,af_heart,1.0,full_name/0576.mp3,created,,original
+577,term,Library,Library,kokoro,af_heart,1.0,term/0577.mp3,created,,original
+578,term,Framework,Framework,kokoro,af_heart,1.0,term/0578.mp3,created,,original
+579,term,JS,J S,kokoro,af_heart,1.0,term/0579.mp3,created,,original
+579,full_name,JavaScript,JavaScript,kokoro,af_heart,1.0,full_name/0579.mp3,created,,original
+580,term,DOM,dom,kokoro,af_heart,1.0,term/0580.mp3,created,,original
+580,full_name,Document Object Model,Document Object Model,kokoro,af_heart,1.0,full_name/0580.mp3,created,,original
+581,term,let,let,kokoro,af_heart,1.0,term/0581.mp3,created,,original
+582,term,const,const,kokoro,af_heart,1.0,term/0582.mp3,created,,original
+582,full_name,Constant,Constant,kokoro,af_heart,1.0,full_name/0582.mp3,created,,original
+583,term,TS,T S,kokoro,af_heart,1.0,term/0583.mp3,created,,original
+583,full_name,TypeScript,TypeScript,kokoro,af_heart,1.0,full_name/0583.mp3,created,,original
+584,term,Node.js,Node J S,kokoro,af_heart,1.0,term/0584.mp3,created,,original
+585,term,Promise,Promise,kokoro,af_heart,1.0,term/0585.mp3,created,,original
+586,term,npm,N P M,kokoro,af_heart,1.0,term/0586.mp3,created,,original
+586,full_name,npm Is Not an Acronym,N P M Is Not an Acronym,kokoro,af_heart,1.0,full_name/0586.mp3,created,,original
+587,term,package.json,package dot Jason,kokoro,af_heart,1.0,term/0587.mp3,created,,original
+588,term,npx,N P X,kokoro,af_heart,1.0,term/0588.mp3,created,,original
+589,term,React,React,kokoro,af_heart,1.0,term/0589.mp3,created,,original
+590,term,Next.js,Next J S,kokoro,af_heart,1.0,term/0590.mp3,created,,original
+591,term,Vue.js,view J S,kokoro,af_heart,1.0,term/0591.mp3,created,,original
+592,term,Angular,Angular,kokoro,af_heart,1.0,term/0592.mp3,created,,original
+593,term,Express,Express,kokoro,af_heart,1.0,term/0593.mp3,created,,original
+594,term,기술 스택,기술 스택,windows-ko,Microsoft Heami Desktop,1.0,term/0594.mp3,created,,original
+594,full_name,Technology Stack,Technology Stack,kokoro,af_heart,1.0,full_name/0594.mp3,created,,original
+595,term,Architecture,Architecture,kokoro,af_heart,1.0,term/0595.mp3,created,,original
+596,term,Component,Component,kokoro,af_heart,1.0,term/0596.mp3,created,,original
+597,term,Monolith,Monolith,kokoro,af_heart,1.0,term/0597.mp3,created,,original
+598,term,Microservice,Microservice,kokoro,af_heart,1.0,term/0598.mp3,created,,original
+599,term,requests,requests,kokoro,af_heart,1.0,term/0599.mp3,created,,original
+600,term,pandas,pandas,kokoro,af_heart,1.0,term/0600.mp3,created,,original
+601,term,DataFrame,Data Frame,kokoro,af_heart,1.0,term/0601.mp3,created,,original
+602,term,NumPy,num pie,kokoro,af_heart,1.0,term/0602.mp3,created,,original
+602,full_name,Numerical Python,Numerical Python,kokoro,af_heart,1.0,full_name/0602.mp3,created,,original
+603,term,ndarray,N D array,kokoro,af_heart,1.0,term/0603.mp3,created,,original
+603,full_name,N-dimensional Array,N dimensional Array,kokoro,af_heart,1.0,full_name/0603.mp3,created,,original
+604,term,Tensor,Tensor,kokoro,af_heart,1.0,term/0604.mp3,created,,original
+605,term,dtype,D type,kokoro,af_heart,1.0,term/0605.mp3,created,,original
+605,full_name,Data Type,Data Type,kokoro,af_heart,1.0,full_name/0605.mp3,created,,original
+606,term,Shape (배열·텐서),Shape,kokoro,af_heart,1.0,term/0606.mp3,created,,original
+607,term,Axis (배열·텐서),Axis,kokoro,af_heart,1.0,term/0607.mp3,created,,original
+608,term,Broadcasting (배열 연산),Broadcasting,kokoro,af_heart,1.0,term/0608.mp3,created,,original
+609,term,벡터화 (배열 연산),벡터화 (배열 연산),windows-ko,Microsoft Heami Desktop,1.0,term/0609.mp3,created,,original
+609,full_name,Vectorization,Vectorization,kokoro,af_heart,1.0,full_name/0609.mp3,created,,original
+610,term,시각화,시각화,windows-ko,Microsoft Heami Desktop,1.0,term/0610.mp3,created,,original
+610,full_name,Visualization,Visualization,kokoro,af_heart,1.0,full_name/0610.mp3,created,,original
+611,term,Matplotlib,mat plot lib.,kokoro,af_heart,1.0,term/0611.mp3,created,,retry_v1
+612,term,FastAPI,fæst ei ai pi,kokoro,af_heart,1.0,term/0612.mp3,created,,retry_live
+613,term,Django,Jango,kokoro,af_heart,1.0,term/0613.mp3,created,,original
+614,term,Flask,Flask,kokoro,af_heart,1.0,term/0614.mp3,created,,original
+615,term,ASGI,ei es ʤi ai,kokoro,af_heart,1.0,term/0615.mp3,created,,retry_live
+615,full_name,Asynchronous Server Gateway Interface,Asynchronous Server Gateway Interface,kokoro,af_heart,1.0,full_name/0615.mp3,created,,original
+616,term,Uvicorn,you vih corn,kokoro,af_heart,1.0,term/0616.mp3,created,,original
+617,term,Schema,Schema,kokoro,af_heart,1.0,term/0617.mp3,created,,original
+618,term,Validation,Validation,kokoro,af_heart,1.0,term/0618.mp3,created,,original
+619,term,Pydantic,pie dantic,kokoro,af_heart,1.0,term/0619.mp3,created,,original
+620,term,OpenAPI,oupən ei pi ai,kokoro,af_heart,1.0,term/0620.mp3,created,,retry_live
+620,full_name,OpenAPI Specification,oupən ei pi ai spˌɛsəfəkˈAʃən,kokoro,af_heart,1.0,full_name/0620.mp3,created,,retry_live
+621,term,Swagger UI,Swagger U I,kokoro,af_heart,1.0,term/0621.mp3,created,,original
+622,term,의존성 주입,의존성 주입,windows-ko,Microsoft Heami Desktop,1.0,term/0622.mp3,created,,original
+622,full_name,Dependency Injection,Dependency Injection,kokoro,af_heart,1.0,full_name/0622.mp3,created,,original
+623,term,Middleware,Middleware,kokoro,af_heart,1.0,term/0623.mp3,created,,original
+624,term,QA,Q A,kokoro,af_heart,1.0,term/0624.mp3,created,,original
+624,full_name,Quality Assurance,Quality Assurance,kokoro,af_heart,1.0,full_name/0624.mp3,created,,original
+625,term,Unit Test,Unit Test,kokoro,af_heart,1.0,term/0625.mp3,created,,original
+626,term,통합 테스트,통합 테스트,windows-ko,Microsoft Heami Desktop,1.0,term/0626.mp3,created,,original
+626,full_name,Integration Test,Integration Test,kokoro,af_heart,1.0,full_name/0626.mp3,created,,original
+627,term,E2E,i tu i,kokoro,af_heart,1.0,term/0627.mp3,created,,retry_v2
+627,full_name,End-to-End,End-to-End,kokoro,af_heart,1.0,full_name/0627.mp3,created,,original
+628,term,회귀 테스트,회귀 테스트,windows-ko,Microsoft Heami Desktop,1.0,term/0628.mp3,created,,original
+628,full_name,Regression Test,Regression Test,kokoro,af_heart,1.0,full_name/0628.mp3,created,,original
+629,term,Test Coverage,Test Coverage,kokoro,af_heart,1.0,term/0629.mp3,created,,original
+630,term,pytest,pie test,kokoro,af_heart,1.0,term/0630.mp3,created,,original
+631,term,Refactoring,Refactoring,kokoro,af_heart,1.0,term/0631.mp3,created,,original
+632,term,기술 부채,기술 부채,windows-ko,Microsoft Heami Desktop,1.0,term/0632.mp3,created,,original
+632,full_name,Technical Debt,Technical Debt,kokoro,af_heart,1.0,full_name/0632.mp3,created,,original
+633,term,Lint / Linter,Lint Linter,kokoro,af_heart,1.0,term/0633.mp3,created,,original
+634,term,Dataset,Dataset,kokoro,af_heart,1.0,term/0634.mp3,created,,original
+635,term,Feature,Feature,kokoro,af_heart,1.0,term/0635.mp3,created,,original
+636,term,특징 추출,특징 추출,windows-ko,Microsoft Heami Desktop,1.0,term/0636.mp3,created,,original
+636,full_name,Feature Extraction,Feature Extraction,kokoro,af_heart,1.0,full_name/0636.mp3,created,,original
+637,term,데이터 분할,데이터 분할,windows-ko,Microsoft Heami Desktop,1.0,term/0637.mp3,created,,original
+637,full_name,Train / Validation / Test Split,"Train, Validation, Test Split",kokoro,af_heart,1.0,full_name/0637.mp3,created,,original
+638,term,데이터 정규화,데이터 정규화,windows-ko,Microsoft Heami Desktop,1.0,term/0638.mp3,created,,original
+638,full_name,Normalization,Normalization,kokoro,af_heart,1.0,full_name/0638.mp3,created,,original
+639,term,데이터 증강,데이터 증강,windows-ko,Microsoft Heami Desktop,1.0,term/0639.mp3,created,,original
+639,full_name,Data Augmentation,Data Augmentation,kokoro,af_heart,1.0,full_name/0639.mp3,created,,original
+640,term,Training,Training,kokoro,af_heart,1.0,term/0640.mp3,created,,original
+641,term,과적합,과적합,windows-ko,Microsoft Heami Desktop,1.0,term/0641.mp3,created,,original
+641,full_name,Overfitting,Overfitting,kokoro,af_heart,1.0,full_name/0641.mp3,created,,original
+642,term,신경망,신경망,windows-ko,Microsoft Heami Desktop,1.0,term/0642.mp3,created,,original
+642,full_name,Neural Network,Neural Network,kokoro,af_heart,1.0,full_name/0642.mp3,created,,original
+643,term,Neuron,Neuron,kokoro,af_heart,1.0,term/0643.mp3,created,,original
+644,term,입력층,입력층,windows-ko,Microsoft Heami Desktop,1.0,term/0644.mp3,created,,original
+644,full_name,Input Layer,Input Layer,kokoro,af_heart,1.0,full_name/0644.mp3,created,,original
+645,term,은닉층,은닉층,windows-ko,Microsoft Heami Desktop,1.0,term/0645.mp3,created,,original
+645,full_name,Hidden Layer,Hidden Layer,kokoro,af_heart,1.0,full_name/0645.mp3,created,,original
+646,term,출력층,출력층,windows-ko,Microsoft Heami Desktop,1.0,term/0646.mp3,created,,original
+646,full_name,Output Layer,Output Layer,kokoro,af_heart,1.0,full_name/0646.mp3,created,,original
+647,term,활성화 함수,활성화 함수,windows-ko,Microsoft Heami Desktop,1.0,term/0647.mp3,created,,original
+647,full_name,Activation Function,Activation Function,kokoro,af_heart,1.0,full_name/0647.mp3,created,,original
+648,term,ReLU,rel loo,kokoro,af_heart,1.0,term/0648.mp3,created,,original
+648,full_name,Rectified Linear Unit,Rectified Linear Unit,kokoro,af_heart,1.0,full_name/0648.mp3,created,,original
+649,term,Sigmoid,Sigmoid,kokoro,af_heart,1.0,term/0649.mp3,created,,original
+650,term,Logits,Logits,kokoro,af_heart,1.0,term/0650.mp3,created,,original
+651,term,Softmax,Softmax,kokoro,af_heart,1.0,term/0651.mp3,created,,original
+652,term,DL,D L,kokoro,af_heart,1.0,term/0652.mp3,created,,original
+652,full_name,Deep Learning,Deep Learning,kokoro,af_heart,1.0,full_name/0652.mp3,created,,original
+653,term,CUDA,coo duh,kokoro,af_heart,1.0,term/0653.mp3,created,,original
+653,full_name,Compute Unified Device Architecture,Compute Unified Device Architecture,kokoro,af_heart,1.0,full_name/0653.mp3,created,,original
+654,term,scikit-learn,sigh kit learn,kokoro,af_heart,1.0,term/0654.mp3,created,,original
+655,term,PyTorch,pie torch,kokoro,af_heart,1.0,term/0655.mp3,created,,original
+656,term,TensorFlow,TensorFlow,kokoro,af_heart,1.0,term/0656.mp3,created,,original
+657,term,순전파,순전파,windows-ko,Microsoft Heami Desktop,1.0,term/0657.mp3,created,,original
+657,full_name,Forward Propagation,Forward Propagation,kokoro,af_heart,1.0,full_name/0657.mp3,created,,original
+658,term,모델 가중치,모델 가중치,windows-ko,Microsoft Heami Desktop,1.0,term/0658.mp3,created,,original
+658,full_name,Model Weights,Model Weights,kokoro,af_heart,1.0,full_name/0658.mp3,created,,original
+659,term,편향 (신경망),편향 (신경망),windows-ko,Microsoft Heami Desktop,1.0,term/0659.mp3,created,,original
+659,full_name,Bias,Bias,kokoro,af_heart,1.0,full_name/0659.mp3,created,,original
+660,term,모델 매개변수,모델 매개변수,windows-ko,Microsoft Heami Desktop,1.0,term/0660.mp3,created,,original
+660,full_name,Model Parameter,Model Parameter,kokoro,af_heart,1.0,full_name/0660.mp3,created,,original
+661,term,Hyperparameter,Hyperparameter,kokoro,af_heart,1.0,term/0661.mp3,created,,original
+662,term,Batch,Batch,kokoro,af_heart,1.0,term/0662.mp3,created,,original
+663,term,배치 크기,배치 크기,windows-ko,Microsoft Heami Desktop,1.0,term/0663.mp3,created,,original
+663,full_name,Batch Size,Batch Size,kokoro,af_heart,1.0,full_name/0663.mp3,created,,original
+664,term,Epoch,ˈɛpək,kokoro,af_heart,1.0,term/0664.mp3,created,,retry_v2
+665,term,학습률,학습률,windows-ko,Microsoft Heami Desktop,1.0,term/0665.mp3,created,,original
+665,full_name,Learning Rate,Learning Rate,kokoro,af_heart,1.0,full_name/0665.mp3,created,,original
+666,term,손실 함수,손실 함수,windows-ko,Microsoft Heami Desktop,1.0,term/0666.mp3,created,,original
+666,full_name,Loss Function,Loss Function,kokoro,af_heart,1.0,full_name/0666.mp3,created,,original
+667,term,손실값,손실값,windows-ko,Microsoft Heami Desktop,1.0,term/0667.mp3,created,,original
+667,full_name,Loss,Loss,kokoro,af_heart,1.0,full_name/0667.mp3,created,,original
+668,term,역전파,역전파,windows-ko,Microsoft Heami Desktop,1.0,term/0668.mp3,created,,original
+668,full_name,Backpropagation,Backpropagation,kokoro,af_heart,1.0,full_name/0668.mp3,created,,original
+669,term,기울기 (머신러닝),기울기 (머신러닝),windows-ko,Microsoft Heami Desktop,1.0,term/0669.mp3,created,,original
+669,full_name,Gradient,Gradient,kokoro,af_heart,1.0,full_name/0669.mp3,created,,original
+670,term,경사하강법,경사하강법,windows-ko,Microsoft Heami Desktop,1.0,term/0670.mp3,created,,original
+670,full_name,Gradient Descent,Gradient Descent,kokoro,af_heart,1.0,full_name/0670.mp3,created,,original
+671,term,Optimizer,Optimizer,kokoro,af_heart,1.0,term/0671.mp3,created,,original
+672,term,Foundation Model,Foundation Model,kokoro,af_heart,1.0,term/0672.mp3,created,,original
+673,term,사전학습 모델,사전학습 모델,windows-ko,Microsoft Heami Desktop,1.0,term/0673.mp3,created,,original
+673,full_name,Pretrained Model,Pretrained Model,kokoro,af_heart,1.0,full_name/0673.mp3,created,,original
+674,term,전이학습,전이학습,windows-ko,Microsoft Heami Desktop,1.0,term/0674.mp3,created,,original
+674,full_name,Transfer Learning,Transfer Learning,kokoro,af_heart,1.0,full_name/0674.mp3,created,,original
+675,term,가중치 고정,가중치 고정,windows-ko,Microsoft Heami Desktop,1.0,term/0675.mp3,created,,original
+675,full_name,Parameter Freezing,Parameter Freezing,kokoro,af_heart,1.0,full_name/0675.mp3,created,,original
+676,term,Fine-tuning,Fine-tuning,kokoro,af_heart,1.0,term/0676.mp3,created,,original
+677,term,Checkpoint (모델),Checkpoint,kokoro,af_heart,1.0,term/0677.mp3,created,,original
+678,term,Inference,Inference,kokoro,af_heart,1.0,term/0678.mp3,created,,original
+679,term,Model Serving,Model Serving,kokoro,af_heart,1.0,term/0679.mp3,created,,original
+680,term,Computer Vision,Computer Vision,kokoro,af_heart,1.0,term/0680.mp3,created,,original
+681,term,CNN,C N N,kokoro,af_heart,1.0,term/0681.mp3,created,,original
+681,full_name,Convolutional Neural Network,Convolutional Neural Network,kokoro,af_heart,1.0,full_name/0681.mp3,created,,original
+682,term,합성곱,합성곱,windows-ko,Microsoft Heami Desktop,1.0,term/0682.mp3,created,,original
+682,full_name,Convolution,Convolution,kokoro,af_heart,1.0,full_name/0682.mp3,created,,original
+683,term,Pooling,Pooling,kokoro,af_heart,1.0,term/0683.mp3,created,,original
+684,term,객체 탐지,객체 탐지,windows-ko,Microsoft Heami Desktop,1.0,term/0684.mp3,created,,original
+684,full_name,Object Detection,Object Detection,kokoro,af_heart,1.0,full_name/0684.mp3,created,,original
+685,term,이미지 분류,이미지 분류,windows-ko,Microsoft Heami Desktop,1.0,term/0685.mp3,created,,original
+685,full_name,Image Classification,Image Classification,kokoro,af_heart,1.0,full_name/0685.mp3,created,,original
+686,term,OCR,O C R,kokoro,af_heart,1.0,term/0686.mp3,created,,original
+686,full_name,Optical Character Recognition,Optical Character Recognition,kokoro,af_heart,1.0,full_name/0686.mp3,created,,original
+687,term,BGR,B G R,kokoro,af_heart,1.0,term/0687.mp3,created,,original
+687,full_name,"Blue, Green, Red","Blue, Green, Red",kokoro,af_heart,1.0,full_name/0687.mp3,created,,original
+688,term,OpenCV,Open C V,kokoro,af_heart,1.0,term/0688.mp3,created,,original
+688,full_name,Open Source Computer Vision Library,Open Source Computer Vision Library,kokoro,af_heart,1.0,full_name/0688.mp3,created,,original
+689,term,Annotation (데이터 라벨링),Annotation,kokoro,af_heart,1.0,term/0689.mp3,created,,original
+690,term,CVAT,C V A T,kokoro,af_heart,1.0,term/0690.mp3,created,,original
+690,full_name,Computer Vision Annotation Tool,Computer Vision Annotation Tool,kokoro,af_heart,1.0,full_name/0690.mp3,created,,original
+691,term,Class Label,Class Label,kokoro,af_heart,1.0,term/0691.mp3,created,,original
+692,term,Ground Truth,Ground Truth,kokoro,af_heart,1.0,term/0692.mp3,created,,original
+693,term,Bounding Box,Bounding Box,kokoro,af_heart,1.0,term/0693.mp3,created,,original
+694,term,YOLO,yo low,kokoro,af_heart,1.0,term/0694.mp3,created,,original
+694,full_name,You Only Look Once,You Only Look Once,kokoro,af_heart,1.0,full_name/0694.mp3,created,,original
+695,term,Ultralytics,Ultralytics,kokoro,af_heart,1.0,term/0695.mp3,created,,original
+696,term,신뢰도 점수,신뢰도 점수,windows-ko,Microsoft Heami Desktop,1.0,term/0696.mp3,created,,original
+696,full_name,Confidence Score,Confidence Score,kokoro,af_heart,1.0,full_name/0696.mp3,created,,original
+697,term,IoU,I O U,kokoro,af_heart,1.0,term/0697.mp3,created,,original
+697,full_name,Intersection over Union,Intersection over Union,kokoro,af_heart,1.0,full_name/0697.mp3,created,,original
+698,term,NMS,N M S,kokoro,af_heart,1.0,term/0698.mp3,created,,original
+698,full_name,Non-Maximum Suppression,Non-Maximum Suppression,kokoro,af_heart,1.0,full_name/0698.mp3,created,,original
+699,term,mAP,M A P,kokoro,af_heart,1.0,term/0699.mp3,created,,original
+699,full_name,Mean Average Precision,Mean Average Precision,kokoro,af_heart,1.0,full_name/0699.mp3,created,,original
+700,term,정확도,정확도,windows-ko,Microsoft Heami Desktop,1.0,term/0700.mp3,created,,original
+700,full_name,Accuracy,Accuracy,kokoro,af_heart,1.0,full_name/0700.mp3,created,,original
+701,term,NLP,N L P,kokoro,af_heart,1.0,term/0701.mp3,created,,original
+701,full_name,Natural Language Processing,Natural Language Processing,kokoro,af_heart,1.0,full_name/0701.mp3,created,,original
+702,term,TTS,T T S,kokoro,af_heart,1.0,term/0702.mp3,created,,original
+702,full_name,Text-to-Speech,Text-to-Speech,kokoro,af_heart,1.0,full_name/0702.mp3,created,,original
+703,term,STT,S T T,kokoro,af_heart,1.0,term/0703.mp3,created,,original
+703,full_name,Speech-to-Text,Speech-to-Text,kokoro,af_heart,1.0,full_name/0703.mp3,created,,original
+704,term,Transformer,Transformer,kokoro,af_heart,1.0,term/0704.mp3,created,,original
+705,term,토큰화,토큰화,windows-ko,Microsoft Heami Desktop,1.0,term/0705.mp3,created,,original
+705,full_name,Tokenization,Tokenization,kokoro,af_heart,1.0,full_name/0705.mp3,created,,original
+706,term,Tokenizer,Tokenizer,kokoro,af_heart,1.0,term/0706.mp3,created,,original
+707,term,Hugging Face,Hugging Face,kokoro,af_heart,1.0,term/0707.mp3,created,,original
+708,term,Hugging Face Hub,Hugging Face Hub,kokoro,af_heart,1.0,term/0708.mp3,created,,original
+709,term,Transformers (Hugging Face),Transformers,kokoro,af_heart,1.0,term/0709.mp3,created,,original
+710,term,Model Card,Model Card,kokoro,af_heart,1.0,term/0710.mp3,created,,original
+711,term,요구사항,요구사항,windows-ko,Microsoft Heami Desktop,1.0,term/0711.mp3,created,,original
+711,full_name,Requirement,Requirement,kokoro,af_heart,1.0,full_name/0711.mp3,created,,original
+712,term,PoC,P O C,kokoro,af_heart,1.0,term/0712.mp3,created,,original
+712,full_name,Proof of Concept,Proof of Concept,kokoro,af_heart,1.0,full_name/0712.mp3,created,,original
+713,term,MVP,M V P,kokoro,af_heart,1.0,term/0713.mp3,created,,original
+713,full_name,Minimum Viable Product,Minimum Viable Product,kokoro,af_heart,1.0,full_name/0713.mp3,created,,original
+714,term,Issue,Issue,kokoro,af_heart,1.0,term/0714.mp3,created,,original
+715,term,Ticket,Ticket,kokoro,af_heart,1.0,term/0715.mp3,created,,original
+716,term,Agile,Agile,kokoro,af_heart,1.0,term/0716.mp3,created,,original
+717,term,Scrum,Scrum,kokoro,af_heart,1.0,term/0717.mp3,created,,original
+718,term,Sprint,Sprint,kokoro,af_heart,1.0,term/0718.mp3,created,,original
+719,term,Backlog,Backlog,kokoro,af_heart,1.0,term/0719.mp3,created,,original
+720,term,Kanban,Kanban,kokoro,af_heart,1.0,term/0720.mp3,created,,original
+721,term,Jira,Jeera,kokoro,af_heart,1.0,term/0721.mp3,created,,original
+722,term,Slack,Slack,kokoro,af_heart,1.0,term/0722.mp3,created,,original
+722,full_name,Searchable Log of All Communication and Knowledge,Searchable Log of All Communication and Knowledge,kokoro,af_heart,1.0,full_name/0722.mp3,created,,original
+723,term,DB,D B,kokoro,af_heart,1.0,term/0723.mp3,created,,original
+723,full_name,Database,Database,kokoro,af_heart,1.0,full_name/0723.mp3,created,,original
+724,term,DBMS,D B M S,kokoro,af_heart,1.0,term/0724.mp3,created,,original
+724,full_name,Database Management System,Database Management System,kokoro,af_heart,1.0,full_name/0724.mp3,created,,original
+725,term,관계형 데이터베이스,관계형 데이터베이스,windows-ko,Microsoft Heami Desktop,1.0,term/0725.mp3,created,,original
+725,full_name,Relational Database,Relational Database,kokoro,af_heart,1.0,full_name/0725.mp3,created,,original
+726,term,RDBMS,R D B M S,kokoro,af_heart,1.0,term/0726.mp3,created,,original
+726,full_name,Relational Database Management System,Relational Database Management System,kokoro,af_heart,1.0,full_name/0726.mp3,created,,original
+727,term,SQL,S Q L,kokoro,af_heart,1.0,term/0727.mp3,skipped,,original
+727,full_name,Structured Query Language,Structured Query Language,kokoro,af_heart,1.0,full_name/0727.mp3,skipped,,original
+728,term,PostgreSQL,Postgres Q L,kokoro,af_heart,1.0,term/0728.mp3,created,,original
+729,term,MySQL,My S Q L,kokoro,af_heart,1.0,term/0729.mp3,created,,original
+730,term,MariaDB,Maria D B,kokoro,af_heart,1.0,term/0730.mp3,created,,original
+731,term,Microsoft SQL Server,Microsoft sequel Server,kokoro,af_heart,1.0,term/0731.mp3,created,,original
+732,term,Oracle Database,Oracle Database,kokoro,af_heart,1.0,term/0732.mp3,created,,original
+733,term,SQLite,S Q L lite,kokoro,af_heart,1.0,term/0733.mp3,created,,original
+734,term,Table,Table,kokoro,af_heart,1.0,term/0734.mp3,created,,original
+735,term,Row,Row,kokoro,af_heart,1.0,term/0735.mp3,created,,original
+736,term,Column,Column,kokoro,af_heart,1.0,term/0736.mp3,created,,original
+737,term,PK,P K,kokoro,af_heart,1.0,term/0737.mp3,created,,original
+737,full_name,Primary Key,Primary Key,kokoro,af_heart,1.0,full_name/0737.mp3,created,,original
+738,term,FK,F K,kokoro,af_heart,1.0,term/0738.mp3,created,,original
+738,full_name,Foreign Key,Foreign Key,kokoro,af_heart,1.0,full_name/0738.mp3,created,,original
+739,term,복합키,복합키,windows-ko,Microsoft Heami Desktop,1.0,term/0739.mp3,created,,original
+739,full_name,Composite Key,Composite Key,kokoro,af_heart,1.0,full_name/0739.mp3,created,,original
+740,term,Data Source,Data Source,kokoro,af_heart,1.0,term/0740.mp3,created,,original
+741,term,CRUD,crud,kokoro,af_heart,1.0,term/0741.mp3,created,,original
+741,full_name,"Create, Read, Update, Delete","Create, Read, Update, Delete",kokoro,af_heart,1.0,full_name/0741.mp3,created,,original
+742,term,Query,Query,kokoro,af_heart,1.0,term/0742.mp3,created,,original
+743,term,SELECT,SELECT,kokoro,af_heart,1.0,term/0743.mp3,created,,original
+744,term,DISTINCT,DISTINCT,kokoro,af_heart,1.0,term/0744.mp3,created,,original
+745,term,Alias,Alias,kokoro,af_heart,1.0,term/0745.mp3,created,,original
+746,term,WHERE,WHERE,kokoro,af_heart,1.0,term/0746.mp3,created,,original
+747,term,NULL,NULL,kokoro,af_heart,1.0,term/0747.mp3,created,,original
+748,term,LIKE,LIKE,kokoro,af_heart,1.0,term/0748.mp3,created,,original
+749,term,ORDER BY,ORDER BY,kokoro,af_heart,1.0,term/0749.mp3,created,,original
+750,term,집계 함수,집계 함수,windows-ko,Microsoft Heami Desktop,1.0,term/0750.mp3,created,,original
+750,full_name,Aggregate Function,Aggregate Function,kokoro,af_heart,1.0,full_name/0750.mp3,created,,original
+751,term,GROUP BY,GROUP BY,kokoro,af_heart,1.0,term/0751.mp3,created,,original
+752,term,JOIN,JOIN,kokoro,af_heart,1.0,term/0752.mp3,created,,original
+753,term,Subquery,Subquery,kokoro,af_heart,1.0,term/0753.mp3,created,,original
+754,term,INSERT,INSERT,kokoro,af_heart,1.0,term/0754.mp3,created,,original
+755,term,DDL,D D L,kokoro,af_heart,1.0,term/0755.mp3,created,,original
+755,full_name,Data Definition Language,Data Definition Language,kokoro,af_heart,1.0,full_name/0755.mp3,created,,original
+756,term,DML,D M L,kokoro,af_heart,1.0,term/0756.mp3,created,,original
+756,full_name,Data Manipulation Language,Data Manipulation Language,kokoro,af_heart,1.0,full_name/0756.mp3,created,,original
+757,term,CREATE TABLE,CREATE TABLE,kokoro,af_heart,1.0,term/0757.mp3,created,,original
+758,term,VARCHAR,var char,kokoro,af_heart,1.0,term/0758.mp3,created,,original
+758,full_name,Character Varying,Character Varying,kokoro,af_heart,1.0,full_name/0758.mp3,created,,original
+759,term,TEXT,TEXT,kokoro,af_heart,1.0,term/0759.mp3,created,,original
+760,term,DECIMAL,DECIMAL,kokoro,af_heart,1.0,term/0760.mp3,created,,original
+761,term,TIMESTAMP,TIMESTAMP,kokoro,af_heart,1.0,term/0761.mp3,created,,original
+762,term,제약 조건,제약 조건,windows-ko,Microsoft Heami Desktop,1.0,term/0762.mp3,created,,original
+762,full_name,Constraint,Constraint,kokoro,af_heart,1.0,full_name/0762.mp3,created,,original
+763,term,Entity,Entity,kokoro,af_heart,1.0,term/0763.mp3,created,,original
+764,term,관계,관계,windows-ko,Microsoft Heami Desktop,1.0,term/0764.mp3,created,,original
+764,full_name,Relationship,Relationship,kokoro,af_heart,1.0,full_name/0764.mp3,created,,original
+765,term,Cardinality,Cardinality,kokoro,af_heart,1.0,term/0765.mp3,created,,original
+766,term,중간 테이블,중간 테이블,windows-ko,Microsoft Heami Desktop,1.0,term/0766.mp3,created,,original
+766,full_name,Junction Table,Junction Table,kokoro,af_heart,1.0,full_name/0766.mp3,created,,original
+767,term,ERD,E R D,kokoro,af_heart,1.0,term/0767.mp3,created,,original
+767,full_name,Entity Relationship Diagram,Entity Relationship Diagram,kokoro,af_heart,1.0,full_name/0767.mp3,created,,original
+768,term,정규화,정규화,windows-ko,Microsoft Heami Desktop,1.0,term/0768.mp3,created,,original
+768,full_name,Normalization,Normalization,kokoro,af_heart,1.0,full_name/0768.mp3,created,,original
+769,term,Transaction,Transaction,kokoro,af_heart,1.0,term/0769.mp3,created,,original
+770,term,ACID,acid,kokoro,af_heart,1.0,term/0770.mp3,created,,original
+770,full_name,"Atomicity, Consistency, Isolation, Durability","Atomicity, Consistency, Isolation, Durability",kokoro,af_heart,1.0,full_name/0770.mp3,created,,original
+771,term,Database Lock,Database Lock,kokoro,af_heart,1.0,term/0771.mp3,created,,original
+772,term,Deadlock,Deadlock,kokoro,af_heart,1.0,term/0772.mp3,created,,original
+773,term,Database Index,Database Index,kokoro,af_heart,1.0,term/0773.mp3,created,,original
+774,term,SQL Injection,S Q L injection,kokoro,af_heart,1.0,term/0774.mp3,created,,original
+774,full_name,Structured Query Language Injection,Structured Query Language Injection,kokoro,af_heart,1.0,full_name/0774.mp3,created,,original
+775,term,Parameter Binding,Parameter Binding,kokoro,af_heart,1.0,term/0775.mp3,created,,original
+776,term,Connection String,Connection String,kokoro,af_heart,1.0,term/0776.mp3,created,,original
+777,term,Connection Pool,Connection Pool,kokoro,af_heart,1.0,term/0777.mp3,created,,original
+778,term,ORM,O R M,kokoro,af_heart,1.0,term/0778.mp3,created,,original
+778,full_name,Object-Relational Mapping,Object-Relational Mapping,kokoro,af_heart,1.0,full_name/0778.mp3,created,,original
+779,term,NoSQL,No S Q L,kokoro,af_heart,1.0,term/0779.mp3,created,,original
+779,full_name,Not Only SQL,Not Only S Q L,kokoro,af_heart,1.0,full_name/0779.mp3,created,,original
+780,term,MongoDB,Mongo D B,kokoro,af_heart,1.0,term/0780.mp3,created,,original
+780,full_name,Humongous Database,Humongous Database,kokoro,af_heart,1.0,full_name/0780.mp3,created,,original
+781,term,Collection,Collection,kokoro,af_heart,1.0,term/0781.mp3,created,,original
+782,term,Document,Document,kokoro,af_heart,1.0,term/0782.mp3,created,,original
+783,term,Redis,red us,kokoro,af_heart,1.0,term/0783.mp3,created,,original
+783,full_name,Remote Dictionary Server,Remote Dictionary Server,kokoro,af_heart,1.0,full_name/0783.mp3,created,,original
+784,term,Migration,Migration,kokoro,af_heart,1.0,term/0784.mp3,created,,original
+785,term,Backup,Backup,kokoro,af_heart,1.0,term/0785.mp3,created,,original
+786,term,Snapshot,Snapshot,kokoro,af_heart,1.0,term/0786.mp3,created,,original
+787,term,Provider,Provider,kokoro,af_heart,1.0,term/0787.mp3,created,,original
+788,term,Prompt Engineering,Prompt Engineering,kokoro,af_heart,1.0,term/0788.mp3,created,,original
+789,term,System Prompt,System Prompt,kokoro,af_heart,1.0,term/0789.mp3,created,,original
+790,term,Few-shot,Few-shot,kokoro,af_heart,1.0,term/0790.mp3,created,,original
+791,term,Prompt Template,Prompt Template,kokoro,af_heart,1.0,term/0791.mp3,created,,original
+792,term,Temperature,Temperature,kokoro,af_heart,1.0,term/0792.mp3,created,,original
+793,term,OpenAI API,OpenAI A P I,kokoro,af_heart,1.0,term/0793.mp3,created,,retry_live
+793,full_name,OpenAI Application Programming Interface,Open A I Application Programming Interface,kokoro,af_heart,1.0,full_name/0793.mp3,created,,original
+794,term,OpenAI SDK,Open A I S D K,kokoro,af_heart,1.0,term/0794.mp3,created,,retry_live
+794,full_name,OpenAI Software Development Kit,Open A I Software Development Kit,kokoro,af_heart,1.0,full_name/0794.mp3,created,,retry_live
+795,term,Responses API,ɹəspˈɑnsᵻz ei pi ai,kokoro,af_heart,1.0,term/0795.mp3,created,,retry_live
+795,full_name,Responses Application Programming Interface,Responses Application Programming Interface,kokoro,af_heart,1.0,full_name/0795.mp3,created,,original
+796,term,Streaming,Streaming,kokoro,af_heart,1.0,term/0796.mp3,created,,original
+797,term,구조화된 출력,구조화된 출력,windows-ko,Microsoft Heami Desktop,1.0,term/0797.mp3,created,,original
+797,full_name,Structured Output,Structured Output,kokoro,af_heart,1.0,full_name/0797.mp3,created,,original
+798,term,Ollama,Ollama,kokoro,af_heart,1.0,term/0798.mp3,created,,original
+799,term,Vector,Vector,kokoro,af_heart,1.0,term/0799.mp3,created,,original
+800,term,Embedding,Embedding,kokoro,af_heart,1.0,term/0800.mp3,created,,original
+801,term,Embedding Model,Embedding Model,kokoro,af_heart,1.0,term/0801.mp3,created,,original
+802,term,코사인 유사도,코사인 유사도,windows-ko,Microsoft Heami Desktop,1.0,term/0802.mp3,created,,original
+802,full_name,Cosine Similarity,Cosine Similarity,kokoro,af_heart,1.0,full_name/0802.mp3,created,,original
+803,term,시맨틱 검색,시맨틱 검색,windows-ko,Microsoft Heami Desktop,1.0,term/0803.mp3,created,,original
+803,full_name,Semantic Search,Semantic Search,kokoro,af_heart,1.0,full_name/0803.mp3,created,,original
+804,term,하이브리드 검색,하이브리드 검색,windows-ko,Microsoft Heami Desktop,1.0,term/0804.mp3,created,,original
+804,full_name,Hybrid Search,Hybrid Search,kokoro,af_heart,1.0,full_name/0804.mp3,created,,original
+805,term,Vector Database,Vector Database,kokoro,af_heart,1.0,term/0805.mp3,created,,original
+806,term,ChromaDB,Chroma D B,kokoro,af_heart,1.0,term/0806.mp3,created,,original
+807,term,Pinecone,Pinecone,kokoro,af_heart,1.0,term/0807.mp3,created,,original
+808,term,Vector Store,Vector Store,kokoro,af_heart,1.0,term/0808.mp3,created,,original
+809,term,지식 베이스,지식 베이스,windows-ko,Microsoft Heami Desktop,1.0,term/0809.mp3,created,,original
+809,full_name,Knowledge Base,Knowledge Base,kokoro,af_heart,1.0,full_name/0809.mp3,created,,original
+810,term,RAG,ˈɑɹ ei ʤˈi,kokoro,af_heart,1.0,term/0810.mp3,created,,retry_live
+810,full_name,Retrieval-Augmented Generation,Retrieval-Augmented Generation,kokoro,af_heart,1.0,full_name/0810.mp3,created,,original
+811,term,Grounding,Grounding,kokoro,af_heart,1.0,term/0811.mp3,created,,original
+812,term,Retrieval,Retrieval,kokoro,af_heart,1.0,term/0812.mp3,created,,original
+813,term,Retriever,Retriever,kokoro,af_heart,1.0,term/0813.mp3,created,,original
+814,term,Top-k,top K,kokoro,af_heart,1.0,term/0814.mp3,created,,original
+815,term,Reranking,Reranking,kokoro,af_heart,1.0,term/0815.mp3,created,,original
+816,term,LangChain,LangChain,kokoro,af_heart,1.0,term/0816.mp3,created,,original
+817,term,Chunk,Chunk,kokoro,af_heart,1.0,term/0817.mp3,created,,original
+818,term,Chunking,Chunking,kokoro,af_heart,1.0,term/0818.mp3,created,,original
+819,term,Precision,Precision,kokoro,af_heart,1.0,term/0819.mp3,created,,original
+820,term,Recall,Recall,kokoro,af_heart,1.0,term/0820.mp3,created,,original
+821,term,AI Agent,ˈA ˈI ˈAdʒənt,kokoro,af_heart,1.0,term/0821.mp3,created,,retry_v2
+821,full_name,Artificial Intelligence Agent,Artificial Intelligence Agent,kokoro,af_heart,1.0,full_name/0821.mp3,created,,original
+822,term,Agent Loop,Agent Loop,kokoro,af_heart,1.0,term/0822.mp3,created,,original
+823,term,ReAct,ReAct,kokoro,af_heart,1.0,term/0823.mp3,created,,original
+823,full_name,Reasoning and Acting,Reasoning and Acting,kokoro,af_heart,1.0,full_name/0823.mp3,created,,original
+824,term,Tool,Tool,kokoro,af_heart,1.0,term/0824.mp3,created,,original
+825,term,Tool Calling,Tool Calling,kokoro,af_heart,1.0,term/0825.mp3,created,,original
+826,term,에이전트 상태,에이전트 상태,windows-ko,Microsoft Heami Desktop,1.0,term/0826.mp3,created,,original
+826,full_name,Agent State,Agent State,kokoro,af_heart,1.0,full_name/0826.mp3,created,,original
+827,term,Agent Memory,Agent Memory,kokoro,af_heart,1.0,term/0827.mp3,created,,original
+828,term,LangGraph,LangGraph,kokoro,af_heart,1.0,term/0828.mp3,created,,original
+829,term,HITL,H I T L,kokoro,af_heart,1.0,term/0829.mp3,created,,original
+829,full_name,Human in the Loop,Human in the Loop,kokoro,af_heart,1.0,full_name/0829.mp3,created,,original
+830,term,Prompt Injection,Prompt Injection,kokoro,af_heart,1.0,term/0830.mp3,created,,original
+831,term,Guardrails,Guardrails,kokoro,af_heart,1.0,term/0831.mp3,created,,original
+832,term,MCP,M C P,kokoro,af_heart,1.0,term/0832.mp3,created,,original
+832,full_name,Model Context Protocol,Model Context Protocol,kokoro,af_heart,1.0,full_name/0832.mp3,created,,original
+833,term,MCP Host,M C P Host,kokoro,af_heart,1.0,term/0833.mp3,created,,original
+833,full_name,Model Context Protocol Host,Model Context Protocol Host,kokoro,af_heart,1.0,full_name/0833.mp3,created,,original
+834,term,MCP Client,M C P Client,kokoro,af_heart,1.0,term/0834.mp3,created,,original
+834,full_name,Model Context Protocol Client,Model Context Protocol Client,kokoro,af_heart,1.0,full_name/0834.mp3,created,,original
+835,term,MCP Server,M C P Server,kokoro,af_heart,1.0,term/0835.mp3,created,,original
+835,full_name,Model Context Protocol Server,Model Context Protocol Server,kokoro,af_heart,1.0,full_name/0835.mp3,created,,original
+836,term,Multi-Agent,Multi-Agent,kokoro,af_heart,1.0,term/0836.mp3,created,,original
+837,term,Hypervisor,Hypervisor,kokoro,af_heart,1.0,term/0837.mp3,created,,original
+838,term,VMware,V M ware,kokoro,af_heart,1.0,term/0838.mp3,created,,original
+839,term,Hyper-V,Hyper-V,kokoro,af_heart,1.0,term/0839.mp3,created,,original
+839,full_name,Microsoft Hyper-V,Microsoft Hyper-V,kokoro,af_heart,1.0,full_name/0839.mp3,created,,original
+840,term,Host Machine,Host Machine,kokoro,af_heart,1.0,term/0840.mp3,created,,original
+841,term,Guest VM,Guest V M,kokoro,af_heart,1.0,term/0841.mp3,created,,original
+841,full_name,Guest Virtual Machine,Guest Virtual Machine,kokoro,af_heart,1.0,full_name/0841.mp3,created,,original
+842,term,vCPU,V C P U,kokoro,af_heart,1.0,term/0842.mp3,created,,original
+842,full_name,Virtual Central Processing Unit,Virtual Central Processing Unit,kokoro,af_heart,1.0,full_name/0842.mp3,created,,original
+843,term,Instance,Instance,kokoro,af_heart,1.0,term/0843.mp3,created,,original
+844,term,DevOps,DevOps,kokoro,af_heart,1.0,term/0844.mp3,created,,original
+844,full_name,Development and Operations,Development and Operations,kokoro,af_heart,1.0,full_name/0844.mp3,created,,original
+845,term,Build,Build,kokoro,af_heart,1.0,term/0845.mp3,created,,original
+846,term,Artifact,Artifact,kokoro,af_heart,1.0,term/0846.mp3,created,,original
+847,term,Release,Release,kokoro,af_heart,1.0,term/0847.mp3,created,,original
+848,term,SemVer,sem ver,kokoro,af_heart,1.0,term/0848.mp3,created,,original
+848,full_name,Semantic Versioning,Semantic Versioning,kokoro,af_heart,1.0,full_name/0848.mp3,created,,original
+849,term,환경,환경,windows-ko,Microsoft Heami Desktop,1.0,term/0849.mp3,created,,original
+849,full_name,Environment,Environment,kokoro,af_heart,1.0,full_name/0849.mp3,created,,original
+850,term,Production,Production,kokoro,af_heart,1.0,term/0850.mp3,created,,original
+851,term,Staging,Staging,kokoro,af_heart,1.0,term/0851.mp3,created,,original
+852,term,배포,배포,windows-ko,Microsoft Heami Desktop,1.0,term/0852.mp3,created,,original
+852,full_name,Deploy,Deploy,kokoro,af_heart,1.0,full_name/0852.mp3,created,,original
+853,term,Rollback,Rollback,kokoro,af_heart,1.0,term/0853.mp3,created,,original
+854,term,Feature Flag,Feature Flag,kokoro,af_heart,1.0,term/0854.mp3,created,,original
+855,term,Container,Container,kokoro,af_heart,1.0,term/0855.mp3,created,,original
+856,term,Docker,Docker,kokoro,af_heart,1.0,term/0856.mp3,created,,original
+857,term,Docker Desktop,Docker Desktop,kokoro,af_heart,1.0,term/0857.mp3,created,,original
+858,term,Docker Engine,Docker Engine,kokoro,af_heart,1.0,term/0858.mp3,created,,original
+859,term,Docker Image,Docker Image,kokoro,af_heart,1.0,term/0859.mp3,created,,original
+860,term,Base Image,Base Image,kokoro,af_heart,1.0,term/0860.mp3,created,,original
+861,term,Image Layer,Image Layer,kokoro,af_heart,1.0,term/0861.mp3,created,,original
+862,term,Container Registry,Container Registry,kokoro,af_heart,1.0,term/0862.mp3,created,,original
+863,term,Pull,Pull,kokoro,af_heart,1.0,term/0863.mp3,created,,original
+864,term,Lifecycle,Lifecycle,kokoro,af_heart,1.0,term/0864.mp3,created,,original
+865,term,docker run,docker run,kokoro,af_heart,1.0,term/0865.mp3,created,,original
+866,term,docker ps,Docker P S,kokoro,af_heart,1.0,term/0866.mp3,created,,original
+866,full_name,Docker Process Status,Docker Process Status,kokoro,af_heart,1.0,full_name/0866.mp3,created,,original
+867,term,Port Mapping,Port Mapping,kokoro,af_heart,1.0,term/0867.mp3,created,,original
+868,term,Volume,Volume,kokoro,af_heart,1.0,term/0868.mp3,created,,original
+869,term,Bind Mount,Bind Mount,kokoro,af_heart,1.0,term/0869.mp3,created,,original
+870,term,Health Check,Health Check,kokoro,af_heart,1.0,term/0870.mp3,created,,original
+871,term,Dockerfile,Dockerfile,kokoro,af_heart,1.0,term/0871.mp3,created,,original
+872,term,ENTRYPOINT,ENTRYPOINT,kokoro,af_heart,1.0,term/0872.mp3,created,,original
+873,term,Docker Compose,Docker Compose,kokoro,af_heart,1.0,term/0873.mp3,created,,original
+874,term,compose.yaml,compose dot yammel,kokoro,af_heart,1.0,term/0874.mp3,created,,original
+875,term,docker compose up,docker compose up,kokoro,af_heart,1.0,term/0875.mp3,created,,original
+876,term,Event,Event,kokoro,af_heart,1.0,term/0876.mp3,created,,original
+877,term,Workflow,Workflow,kokoro,af_heart,1.0,term/0877.mp3,created,,original
+878,term,Trigger,Trigger,kokoro,af_heart,1.0,term/0878.mp3,created,,original
+879,term,Action,Action,kokoro,af_heart,1.0,term/0879.mp3,created,,original
+880,term,CI/CD,C I C D,kokoro,af_heart,1.0,term/0880.mp3,created,,original
+880,full_name,Continuous Integration / Continuous Delivery (or Continuous Deployment),"Continuous Integration, Continuous Delivery, or Continuous Deployment",kokoro,af_heart,1.0,full_name/0880.mp3,created,,original
+881,term,GitHub Actions,GitHub Actions,kokoro,af_heart,1.0,term/0881.mp3,created,,original
+882,term,Job,Job,kokoro,af_heart,1.0,term/0882.mp3,created,,original
+883,term,Runner,Runner,kokoro,af_heart,1.0,term/0883.mp3,created,,original
+884,term,Jenkins,Jenkins,kokoro,af_heart,1.0,term/0884.mp3,created,,original
+885,term,GitLab CI/CD,GitLab C I C D,kokoro,af_heart,1.0,term/0885.mp3,created,,original
+885,full_name,GitLab Continuous Integration/Continuous Delivery,"GitLab Continuous Integration, Continuous Delivery",kokoro,af_heart,1.0,full_name/0885.mp3,created,,original
+886,term,Webhook,Webhook,kokoro,af_heart,1.0,term/0886.mp3,created,,original
+887,term,Infra,Infra,kokoro,af_heart,1.0,term/0887.mp3,created,,original
+887,full_name,Infrastructure,Infrastructure,kokoro,af_heart,1.0,full_name/0887.mp3,created,,original
+888,term,Cloud,Cloud,kokoro,af_heart,1.0,term/0888.mp3,created,,original
+889,term,On-premises,On-premises,kokoro,af_heart,1.0,term/0889.mp3,created,,original
+890,term,Self-hosting,Self-hosting,kokoro,af_heart,1.0,term/0890.mp3,created,,original
+891,term,Data Center,Data Center,kokoro,af_heart,1.0,term/0891.mp3,created,,original
+892,term,IDC,I D C,kokoro,af_heart,1.0,term/0892.mp3,created,,original
+892,full_name,Internet Data Center,Internet Data Center,kokoro,af_heart,1.0,full_name/0892.mp3,created,,original
+893,term,Bare Metal,Bare Metal,kokoro,af_heart,1.0,term/0893.mp3,created,,original
+894,term,Public Cloud,Public Cloud,kokoro,af_heart,1.0,term/0894.mp3,created,,original
+895,term,Private Cloud,Private Cloud,kokoro,af_heart,1.0,term/0895.mp3,created,,original
+896,term,Hybrid Cloud,Hybrid Cloud,kokoro,af_heart,1.0,term/0896.mp3,created,,original
+897,term,Cloud Native,Cloud Native,kokoro,af_heart,1.0,term/0897.mp3,created,,original
+898,term,Managed Service,Managed Service,kokoro,af_heart,1.0,term/0898.mp3,created,,original
+899,term,Serverless,Serverless,kokoro,af_heart,1.0,term/0899.mp3,created,,original
+900,term,IaaS,eye ass,kokoro,af_heart,1.0,term/0900.mp3,skipped,,original
+900,full_name,Infrastructure as a Service,Infrastructure as a Service,kokoro,af_heart,1.0,full_name/0900.mp3,skipped,,original
+901,term,PaaS,pass,kokoro,af_heart,1.0,term/0901.mp3,created,,original
+901,full_name,Platform as a Service,Platform as a Service,kokoro,af_heart,1.0,full_name/0901.mp3,created,,original
+902,term,SaaS,sass,kokoro,af_heart,1.0,term/0902.mp3,created,,original
+902,full_name,Software as a Service,Software as a Service,kokoro,af_heart,1.0,full_name/0902.mp3,created,,original
+903,term,AWS,ei dˈʌbᵊlju ˈɛs,kokoro,af_heart,1.0,term/0903.mp3,created,,retry_live
+903,full_name,Amazon Web Services,Amazon Web Services,kokoro,af_heart,1.0,full_name/0903.mp3,created,,original
+904,term,Azure,Azure,kokoro,af_heart,1.0,term/0904.mp3,created,,original
+904,full_name,Microsoft Azure,Microsoft Azure,kokoro,af_heart,1.0,full_name/0904.mp3,created,,original
+905,term,GCP,G C P,kokoro,af_heart,1.0,term/0905.mp3,created,,original
+905,full_name,Google Cloud Platform,Google Cloud Platform,kokoro,af_heart,1.0,full_name/0905.mp3,created,,original
+906,term,Resource,Resource,kokoro,af_heart,1.0,term/0906.mp3,created,,original
+907,term,Provisioning,Provisioning,kokoro,af_heart,1.0,term/0907.mp3,created,,original
+908,term,Billing,Billing,kokoro,af_heart,1.0,term/0908.mp3,created,,original
+909,term,종량제,종량제,windows-ko,Microsoft Heami Desktop,1.0,term/0909.mp3,created,,original
+909,full_name,Pay-as-you-go,Pay-as-you-go,kokoro,af_heart,1.0,full_name/0909.mp3,created,,original
+910,term,AWS 계정,A W S 계정,windows-ko,Microsoft Heami Desktop,1.0,term/0910.mp3,created,,original
+910,full_name,Amazon Web Services Account,Amazon Web Services Account,kokoro,af_heart,1.0,full_name/0910.mp3,created,,original
+911,term,Free Tier,Free Tier,kokoro,af_heart,1.0,term/0911.mp3,created,,original
+911,full_name,Amazon Web Services Free Tier,Amazon Web Services Free Tier,kokoro,af_heart,1.0,full_name/0911.mp3,created,,original
+912,term,루트 사용자,루트 사용자,windows-ko,Microsoft Heami Desktop,1.0,term/0912.mp3,created,,original
+912,full_name,Amazon Web Services Root User,Amazon Web Services Root User,kokoro,af_heart,1.0,full_name/0912.mp3,created,,original
+913,term,Region,Region,kokoro,af_heart,1.0,term/0913.mp3,created,,original
+913,full_name,Amazon Web Services Region,Amazon Web Services Region,kokoro,af_heart,1.0,full_name/0913.mp3,created,,original
+914,term,AZ,ei zˈi,kokoro,af_heart,1.0,term/0914.mp3,created,,retry_live
+914,full_name,Availability Zone,Availability Zone,kokoro,af_heart,1.0,full_name/0914.mp3,created,,original
+915,term,ARN,ˈA ˈɑɹ ˈɛn,kokoro,af_heart,1.0,term/0915.mp3,created,,retry_v2
+915,full_name,Amazon Resource Name,Amazon Resource Name,kokoro,af_heart,1.0,full_name/0915.mp3,created,,original
+916,term,IAM,ˈI ˈA ˈɛm,kokoro,af_heart,1.0,term/0916.mp3,created,,retry_v2
+916,full_name,Identity and Access Management,Identity and Access Management,kokoro,af_heart,1.0,full_name/0916.mp3,created,,original
+917,term,보안 주체,보안 주체,windows-ko,Microsoft Heami Desktop,1.0,term/0917.mp3,created,,original
+917,full_name,Principal,Principal,kokoro,af_heart,1.0,full_name/0917.mp3,created,,original
+918,term,Access Key,Access Key,kokoro,af_heart,1.0,term/0918.mp3,created,,original
+918,full_name,Amazon Web Services Access Key,Amazon Web Services Access Key,kokoro,af_heart,1.0,full_name/0918.mp3,created,,original
+919,term,Profile,Profile,kokoro,af_heart,1.0,term/0919.mp3,created,,original
+920,term,Secrets Manager,Secrets Manager,kokoro,af_heart,1.0,term/0920.mp3,created,,original
+920,full_name,Amazon Web Services Secrets Manager,Amazon Web Services Secrets Manager,kokoro,af_heart,1.0,full_name/0920.mp3,created,,original
+921,term,KMS,K M S,kokoro,af_heart,1.0,term/0921.mp3,created,,original
+921,full_name,AWS Key Management Service,ei dˈʌbᵊlju ˈɛs kˈi mˈænɪʤmənt sˈɜɹvəs,kokoro,af_heart,1.0,full_name/0921.mp3,created,,retry_live
+922,term,VPC,V P C,kokoro,af_heart,1.0,term/0922.mp3,created,,original
+922,full_name,Virtual Private Cloud,Virtual Private Cloud,kokoro,af_heart,1.0,full_name/0922.mp3,created,,original
+923,term,Private Subnet,Private Subnet,kokoro,af_heart,1.0,term/0923.mp3,created,,original
+923,full_name,Private Subnetwork,Private Subnetwork,kokoro,af_heart,1.0,full_name/0923.mp3,created,,original
+924,term,IGW,I G W,kokoro,af_heart,1.0,term/0924.mp3,created,,original
+924,full_name,Internet Gateway,Internet Gateway,kokoro,af_heart,1.0,full_name/0924.mp3,created,,original
+925,term,NAT Gateway,nat gateway,kokoro,af_heart,1.0,term/0925.mp3,created,,original
+925,full_name,Network Address Translation Gateway,Network Address Translation Gateway,kokoro,af_heart,1.0,full_name/0925.mp3,created,,original
+926,term,Security Group,Security Group,kokoro,af_heart,1.0,term/0926.mp3,created,,original
+926,full_name,Amazon Web Services Security Group,Amazon Web Services Security Group,kokoro,af_heart,1.0,full_name/0926.mp3,created,,original
+927,term,EC2,E C two,kokoro,af_heart,1.0,term/0927.mp3,created,,original
+927,full_name,Amazon Elastic Compute Cloud,Amazon Elastic Compute Cloud,kokoro,af_heart,1.0,full_name/0927.mp3,created,,original
+928,term,AMI,ah mee,kokoro,af_heart,1.0,term/0928.mp3,created,,original
+928,full_name,Amazon Machine Image,Amazon Machine Image,kokoro,af_heart,1.0,full_name/0928.mp3,created,,original
+929,term,Instance Type,Instance Type,kokoro,af_heart,1.0,term/0929.mp3,created,,original
+930,term,Key Pair,Key Pair,kokoro,af_heart,1.0,term/0930.mp3,created,,original
+931,term,EIP,E I P,kokoro,af_heart,1.0,term/0931.mp3,created,,original
+931,full_name,Elastic IP Address,Elastic I P Address,kokoro,af_heart,1.0,full_name/0931.mp3,created,,original
+932,term,NAS,nass,kokoro,af_heart,1.0,term/0932.mp3,created,,original
+932,full_name,Network Attached Storage,Network Attached Storage,kokoro,af_heart,1.0,full_name/0932.mp3,created,,original
+933,term,Block Storage,Block Storage,kokoro,af_heart,1.0,term/0933.mp3,created,,original
+934,term,EBS,E B S,kokoro,af_heart,1.0,term/0934.mp3,created,,original
+934,full_name,Amazon Elastic Block Store,Amazon Elastic Block Store,kokoro,af_heart,1.0,full_name/0934.mp3,created,,original
+935,term,File Storage,File Storage,kokoro,af_heart,1.0,term/0935.mp3,created,,original
+936,term,Object Storage,Object Storage,kokoro,af_heart,1.0,term/0936.mp3,created,,original
+937,term,S3,S three,kokoro,af_heart,1.0,term/0937.mp3,created,,original
+937,full_name,Amazon Simple Storage Service,Amazon Simple Storage Service,kokoro,af_heart,1.0,full_name/0937.mp3,created,,original
+938,term,Bucket,Bucket,kokoro,af_heart,1.0,term/0938.mp3,created,,original
+939,term,S3 Versioning,S three Versioning,kokoro,af_heart,1.0,term/0939.mp3,created,,original
+939,full_name,Amazon Simple Storage Service Versioning,Amazon Simple Storage Service Versioning,kokoro,af_heart,1.0,full_name/0939.mp3,created,,original
+940,term,ELB,E L B,kokoro,af_heart,1.0,term/0940.mp3,created,,original
+940,full_name,Elastic Load Balancing,Elastic Load Balancing,kokoro,af_heart,1.0,full_name/0940.mp3,created,,original
+941,term,ALB,ˈɛi ˈɛl bˈi,kokoro,af_heart,1.0,term/0941.mp3,created,,retry_live
+941,full_name,Application Load Balancer,Application Load Balancer,kokoro,af_heart,1.0,full_name/0941.mp3,created,,original
+942,term,NLB,N L B,kokoro,af_heart,1.0,term/0942.mp3,created,,original
+942,full_name,Network Load Balancer,Network Load Balancer,kokoro,af_heart,1.0,full_name/0942.mp3,created,,original
+943,term,확장성,확장성,windows-ko,Microsoft Heami Desktop,1.0,term/0943.mp3,created,,original
+943,full_name,Scalability,Scalability,kokoro,af_heart,1.0,full_name/0943.mp3,created,,original
+944,term,Scale-out,Scale-out,kokoro,af_heart,1.0,term/0944.mp3,created,,original
+945,term,Auto Scaling,Auto Scaling,kokoro,af_heart,1.0,term/0945.mp3,created,,original
+945,full_name,Automatic Scaling,Automatic Scaling,kokoro,af_heart,1.0,full_name/0945.mp3,created,,original
+946,term,ASG,ˈɛi ˈɛs ʤˈi,kokoro,af_heart,1.0,term/0946.mp3,created,,retry_live
+946,full_name,Auto Scaling Group,Auto Scaling Group,kokoro,af_heart,1.0,full_name/0946.mp3,created,,original
+947,term,Route 53,Route fifty three,kokoro,af_heart,1.0,term/0947.mp3,created,,original
+947,full_name,Amazon Route 53,Amazon Route 53,kokoro,af_heart,1.0,full_name/0947.mp3,created,,original
+948,term,CloudFront,Cloud Front,kokoro,af_heart,1.0,term/0948.mp3,created,,original
+948,full_name,Amazon CloudFront,Amazon CloudFront,kokoro,af_heart,1.0,full_name/0948.mp3,created,,original
+949,term,API Gateway,ˈɛi pˈi ˌI ɡˈAtwˌA,kokoro,af_heart,1.0,term/0949.mp3,created,,retry_live
+949,full_name,Application Programming Interface Gateway,Application Programming Interface Gateway,kokoro,af_heart,1.0,full_name/0949.mp3,created,,original
+950,term,Lambda,Lambda,kokoro,af_heart,1.0,term/0950.mp3,created,,original
+950,full_name,Amazon Web Services Lambda,Amazon Web Services Lambda,kokoro,af_heart,1.0,full_name/0950.mp3,created,,original
+951,term,RDS,R D S,kokoro,af_heart,1.0,term/0951.mp3,created,,original
+951,full_name,Amazon Relational Database Service,Amazon Relational Database Service,kokoro,af_heart,1.0,full_name/0951.mp3,created,,original
+952,term,ECR,E C R,kokoro,af_heart,1.0,term/0952.mp3,created,,original
+952,full_name,Amazon Elastic Container Registry,Amazon Elastic Container Registry,kokoro,af_heart,1.0,full_name/0952.mp3,created,,original
+953,term,ECS,E C S,kokoro,af_heart,1.0,term/0953.mp3,created,,original
+953,full_name,Amazon Elastic Container Service,Amazon Elastic Container Service,kokoro,af_heart,1.0,full_name/0953.mp3,created,,original
+954,term,Fargate,Fargate,kokoro,af_heart,1.0,term/0954.mp3,created,,original
+954,full_name,Amazon Web Services Fargate,Amazon Web Services Fargate,kokoro,af_heart,1.0,full_name/0954.mp3,created,,original
+955,term,CloudWatch,Cloud Watch,kokoro,af_heart,1.0,term/0955.mp3,created,,original
+955,full_name,Amazon CloudWatch,Amazon CloudWatch,kokoro,af_heart,1.0,full_name/0955.mp3,created,,original
+956,term,CloudTrail,Cloud Trail,kokoro,af_heart,1.0,term/0956.mp3,created,,original
+956,full_name,Amazon Web Services CloudTrail,Amazon Web Services CloudTrail,kokoro,af_heart,1.0,full_name/0956.mp3,created,,original
+957,term,분산 시스템,분산 시스템,windows-ko,Microsoft Heami Desktop,1.0,term/0957.mp3,created,,original
+957,full_name,Distributed System,Distributed System,kokoro,af_heart,1.0,full_name/0957.mp3,created,,original
+958,term,Sharding,Sharding,kokoro,af_heart,1.0,term/0958.mp3,created,,original
+959,term,최종 일관성,최종 일관성,windows-ko,Microsoft Heami Desktop,1.0,term/0959.mp3,created,,original
+959,full_name,Eventual Consistency,Eventual Consistency,kokoro,af_heart,1.0,full_name/0959.mp3,created,,original
+960,term,Message Queue,Message Queue,kokoro,af_heart,1.0,term/0960.mp3,created,,original
+961,term,Worker,Worker,kokoro,af_heart,1.0,term/0961.mp3,created,,original
+962,term,Message Broker,Message Broker,kokoro,af_heart,1.0,term/0962.mp3,created,,original
+963,term,Pub/Sub,pub sub.,kokoro,af_heart,1.0,term/0963.mp3,created,,retry_live
+963,full_name,Publish/Subscribe,Publish Subscribe,kokoro,af_heart,1.0,full_name/0963.mp3,created,,original
+964,term,Producer,Producer,kokoro,af_heart,1.0,term/0964.mp3,created,,original
+965,term,Consumer,Consumer,kokoro,af_heart,1.0,term/0965.mp3,created,,original
+966,term,Kafka,Kafka,kokoro,af_heart,1.0,term/0966.mp3,created,,original
+966,full_name,Apache Kafka,Apache Kafka,kokoro,af_heart,1.0,full_name/0966.mp3,created,,original
+967,term,DLQ,D L Q,kokoro,af_heart,1.0,term/0967.mp3,created,,original
+967,full_name,Dead-Letter Queue,Dead-Letter Queue,kokoro,af_heart,1.0,full_name/0967.mp3,created,,original
+968,term,RabbitMQ,Rabbit M Q,kokoro,af_heart,1.0,term/0968.mp3,created,,original
+969,term,Orchestration,Orchestration,kokoro,af_heart,1.0,term/0969.mp3,created,,original
+970,term,Cluster,Cluster,kokoro,af_heart,1.0,term/0970.mp3,created,,original
+971,term,Kubernetes,Kubernetes,kokoro,af_heart,1.0,term/0971.mp3,created,,retry_v1
+972,term,K3s,K three S,kokoro,af_heart,1.0,term/0972.mp3,created,,original
+973,term,Node,Node,kokoro,af_heart,1.0,term/0973.mp3,created,,original
+974,term,Node (Kubernetes),Node,kokoro,af_heart,1.0,term/0974.mp3,created,,original
+975,term,Control Plane,Control Plane,kokoro,af_heart,1.0,term/0975.mp3,created,,original
+976,term,Controller,Controller,kokoro,af_heart,1.0,term/0976.mp3,created,,original
+977,term,Pod (Kubernetes),Pod,kokoro,af_heart,1.0,term/0977.mp3,created,,original
+978,term,Replica,Replica,kokoro,af_heart,1.0,term/0978.mp3,created,,original
+979,term,Deployment,Deployment,kokoro,af_heart,1.0,term/0979.mp3,created,,original
+980,term,선언형,선언형,windows-ko,Microsoft Heami Desktop,1.0,term/0980.mp3,created,,original
+980,full_name,Declarative,Declarative,kokoro,af_heart,1.0,full_name/0980.mp3,created,,original
+981,term,Manifest,Manifest,kokoro,af_heart,1.0,term/0981.mp3,created,,original
+982,term,Label,Label,kokoro,af_heart,1.0,term/0982.mp3,created,,original
+983,term,Selector,Selector,kokoro,af_heart,1.0,term/0983.mp3,created,,original
+984,term,Namespace,Namespace,kokoro,af_heart,1.0,term/0984.mp3,created,,original
+985,term,kubeconfig,cube config,kokoro,af_heart,1.0,term/0985.mp3,created,,original
+985,full_name,Kubernetes Configuration,Kubernetes Configuration,kokoro,af_heart,1.0,full_name/0985.mp3,created,,retry_v1
+986,term,kubectl,cube control,kokoro,af_heart,1.0,term/0986.mp3,skipped,,original
+986,full_name,Kubernetes Control,Kubernetes Control,kokoro,af_heart,1.0,full_name/0986.mp3,created,,retry_v1
+987,term,Service (Kubernetes),Service,kokoro,af_heart,1.0,term/0987.mp3,created,,original
+988,term,ClusterIP,Cluster I P,kokoro,af_heart,1.0,term/0988.mp3,created,,original
+989,term,NodePort,Node Port,kokoro,af_heart,1.0,term/0989.mp3,created,,original
+990,term,Ingress,Ingress,kokoro,af_heart,1.0,term/0990.mp3,created,,original
+991,term,Limit,Limit,kokoro,af_heart,1.0,term/0991.mp3,created,,original
+992,term,OOMKilled,O O M killed,kokoro,af_heart,1.0,term/0992.mp3,created,,original
+992,full_name,Out of Memory Killed,Out of Memory Killed,kokoro,af_heart,1.0,full_name/0992.mp3,created,,original
+993,term,ImagePullBackOff,Image Pull Back Off,kokoro,af_heart,1.0,term/0993.mp3,created,,original
+994,term,CrashLoopBackOff,Crash Loop Back Off,kokoro,af_heart,1.0,term/0994.mp3,created,,original
+995,term,ConfigMap,Config Map,kokoro,af_heart,1.0,term/0995.mp3,created,,original
+995,full_name,Configuration Map,Configuration Map,kokoro,af_heart,1.0,full_name/0995.mp3,created,,original
+996,term,CronJob,Cron Job,kokoro,af_heart,1.0,term/0996.mp3,created,,original
+997,term,Helm,Helm,kokoro,af_heart,1.0,term/0997.mp3,created,,original
+998,term,IaC,ˌI ˈɛi sˈi,kokoro,af_heart,1.0,term/0998.mp3,created,,retry_live
+998,full_name,Infrastructure as Code,Infrastructure as Code,kokoro,af_heart,1.0,full_name/0998.mp3,created,,original
+999,term,Terraform,Terraform,kokoro,af_heart,1.0,term/0999.mp3,created,,original
+1000,term,terraform plan,terraform plan,kokoro,af_heart,1.0,term/1000.mp3,created,,original
+1001,term,terraform apply,terraform apply,kokoro,af_heart,1.0,term/1001.mp3,created,,original
+1002,term,Ansible,Ansible,kokoro,af_heart,1.0,term/1002.mp3,created,,original
+1003,term,Monitoring,Monitoring,kokoro,af_heart,1.0,term/1003.mp3,created,,original
+1004,term,Dashboard,Dashboard,kokoro,af_heart,1.0,term/1004.mp3,created,,original
+1005,term,Observability,Observability,kokoro,af_heart,1.0,term/1005.mp3,created,,original
+1006,term,APM,ˈɛi pˈi ˈɛm,kokoro,af_heart,1.0,term/1006.mp3,created,,retry_live
+1006,full_name,Application Performance Monitoring,Application Performance Monitoring,kokoro,af_heart,1.0,full_name/1006.mp3,created,,original
+1007,term,Telemetry,Telemetry,kokoro,af_heart,1.0,term/1007.mp3,created,,original
+1008,term,Trace,Trace,kokoro,af_heart,1.0,term/1008.mp3,created,,original
+1009,term,Alert,Alert,kokoro,af_heart,1.0,term/1009.mp3,created,,original
+1010,term,Metric,Metric,kokoro,af_heart,1.0,term/1010.mp3,created,,original
+1011,term,시계열,시계열,windows-ko,Microsoft Heami Desktop,1.0,term/1011.mp3,created,,original
+1011,full_name,Time Series,Time Series,kokoro,af_heart,1.0,full_name/1011.mp3,created,,original
+1012,term,Prometheus,Prometheus,kokoro,af_heart,1.0,term/1012.mp3,created,,original
+1013,term,Grafana,Grafana,kokoro,af_heart,1.0,term/1013.mp3,created,,original
+1014,term,OTel,O tell,kokoro,af_heart,1.0,term/1014.mp3,created,,original
+1014,full_name,OpenTelemetry,OpenTelemetry,kokoro,af_heart,1.0,full_name/1014.mp3,created,,original
+1015,term,ELK Stack,elk stack,kokoro,af_heart,1.0,term/1015.mp3,created,,original
+1015,full_name,"Elasticsearch, Logstash, Kibana","Elasticsearch, Logstash, Kibana",kokoro,af_heart,1.0,full_name/1015.mp3,created,,original
+1016,term,SPOF,S. P. O. F.,kokoro,af_heart,1.0,term/1016.mp3,created,,retry_v1
+1016,full_name,Single Point of Failure,Single Point of Failure,kokoro,af_heart,1.0,full_name/1016.mp3,created,,original
+1017,term,HA,H A,kokoro,af_heart,1.0,term/1017.mp3,created,,original
+1017,full_name,High Availability,High Availability,kokoro,af_heart,1.0,full_name/1017.mp3,created,,original
+1018,term,내결함성,내결함성,windows-ko,Microsoft Heami Desktop,1.0,term/1018.mp3,created,,original
+1018,full_name,Fault Tolerance,Fault Tolerance,kokoro,af_heart,1.0,full_name/1018.mp3,created,,original
+1019,term,이중화,이중화,windows-ko,Microsoft Heami Desktop,1.0,term/1019.mp3,created,,original
+1019,full_name,Redundancy,Redundancy,kokoro,af_heart,1.0,full_name/1019.mp3,created,,original
+1020,term,Failover,Failover,kokoro,af_heart,1.0,term/1020.mp3,created,,original
+1021,term,DR,D R,kokoro,af_heart,1.0,term/1021.mp3,created,,original
+1021,full_name,Disaster Recovery,Disaster Recovery,kokoro,af_heart,1.0,full_name/1021.mp3,created,,original
+1022,term,RTO,R T O,kokoro,af_heart,1.0,term/1022.mp3,created,,original
+1022,full_name,Recovery Time Objective,Recovery Time Objective,kokoro,af_heart,1.0,full_name/1022.mp3,created,,original
+1023,term,RPO,R P O,kokoro,af_heart,1.0,term/1023.mp3,created,,original
+1023,full_name,Recovery Point Objective,Recovery Point Objective,kokoro,af_heart,1.0,full_name/1023.mp3,created,,original
+1024,term,SLA,S L A,kokoro,af_heart,1.0,term/1024.mp3,created,,original
+1024,full_name,Service Level Agreement,Service Level Agreement,kokoro,af_heart,1.0,full_name/1024.mp3,created,,original
+1025,term,SLI,S L I,kokoro,af_heart,1.0,term/1025.mp3,created,,original
+1025,full_name,Service Level Indicator,Service Level Indicator,kokoro,af_heart,1.0,full_name/1025.mp3,created,,original
+1026,term,SLO,S L O,kokoro,af_heart,1.0,term/1026.mp3,created,,original
+1026,full_name,Service Level Objective,Service Level Objective,kokoro,af_heart,1.0,full_name/1026.mp3,created,,original
+1027,term,SRE,S R E,kokoro,af_heart,1.0,term/1027.mp3,created,,original
+1027,full_name,Site Reliability Engineering,Site Reliability Engineering,kokoro,af_heart,1.0,full_name/1027.mp3,created,,original
+1028,term,Incident,Incident,kokoro,af_heart,1.0,term/1028.mp3,created,,original
+1029,term,장애,장애,windows-ko,Microsoft Heami Desktop,1.0,term/1029.mp3,created,,original
+1029,full_name,Outage,Outage,kokoro,af_heart,1.0,full_name/1029.mp3,created,,original
+1030,term,심각도,심각도,windows-ko,Microsoft Heami Desktop,1.0,term/1030.mp3,created,,original
+1030,full_name,Severity,Severity,kokoro,af_heart,1.0,full_name/1030.mp3,created,,original
+1031,term,On-call,On-call,kokoro,af_heart,1.0,term/1031.mp3,created,,original
+1032,term,Runbook,Runbook,kokoro,af_heart,1.0,term/1032.mp3,created,,original
+1033,term,Postmortem,Postmortem,kokoro,af_heart,1.0,term/1033.mp3,created,,original
+1034,term,RCA,R C A,kokoro,af_heart,1.0,term/1034.mp3,created,,original
+1034,full_name,Root Cause Analysis,Root Cause Analysis,kokoro,af_heart,1.0,full_name/1034.mp3,created,,original
+1035,term,No-Code,No-Code,kokoro,af_heart,1.0,term/1035.mp3,created,,original
+1036,term,Low-Code,Low-Code,kokoro,af_heart,1.0,term/1036.mp3,created,,original
+1037,term,n8n,N eight N,kokoro,af_heart,1.0,term/1037.mp3,created,,original
+1037,full_name,nodemation,nodemation,kokoro,af_heart,1.0,full_name/1037.mp3,created,,original
+1038,term,Flowise,Flowise,kokoro,af_heart,1.0,term/1038.mp3,created,,original
+1039,term,Langflow,Langflow,kokoro,af_heart,1.0,term/1039.mp3,created,,original
+1040,term,ETL,E T L,kokoro,af_heart,1.0,term/1040.mp3,created,,original
+1040,full_name,"Extract, Transform, Load","Extract, Transform, Load",kokoro,af_heart,1.0,full_name/1040.mp3,created,,original
+1041,term,Data Warehouse,Data Warehouse,kokoro,af_heart,1.0,term/1041.mp3,created,,original
+1042,term,Data Lake,Data Lake,kokoro,af_heart,1.0,term/1042.mp3,created,,original
+1043,term,DAG,dag,kokoro,af_heart,1.0,term/1043.mp3,created,,original
+1043,full_name,Directed Acyclic Graph,Directed Acyclic Graph,kokoro,af_heart,1.0,full_name/1043.mp3,created,,original
+1044,term,Airflow,Airflow,kokoro,af_heart,1.0,term/1044.mp3,created,,original
+1044,full_name,Apache Airflow,Apache Airflow,kokoro,af_heart,1.0,full_name/1044.mp3,created,,original
+1045,term,MLOps,ˌɛmɛl ˈɑps,kokoro,af_heart,1.0,term/1045.mp3,created,,retry_live
+1045,full_name,Machine Learning Operations,Machine Learning Operations,kokoro,af_heart,1.0,full_name/1045.mp3,created,,original
+1046,term,실험 추적,실험 추적,windows-ko,Microsoft Heami Desktop,1.0,term/1046.mp3,created,,original
+1046,full_name,Experiment Tracking,Experiment Tracking,kokoro,af_heart,1.0,full_name/1046.mp3,created,,original
+1047,term,Model Registry,Model Registry,kokoro,af_heart,1.0,term/1047.mp3,created,,original
+1048,term,모델 버전 관리,모델 버전 관리,windows-ko,Microsoft Heami Desktop,1.0,term/1048.mp3,created,,original
+1048,full_name,Model Versioning,Model Versioning,kokoro,af_heart,1.0,full_name/1048.mp3,created,,original
+1049,term,Model Drift,Model Drift,kokoro,af_heart,1.0,term/1049.mp3,created,,original
