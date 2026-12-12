@@ -1,95 +1,162 @@
 # Connected IT Learning
 
-IT 용어의 이름과 뜻부터 시작해 개념 간 관계를 따라 학습하고, 기억 상태에 맞춰 복습하는 초보자용 학습 서비스다.
+IT 용어의 이름과 뜻부터 시작해 개념 간 관계를 따라 학습하고, 기억 상태에 맞춰 복습하는 초보자용 학습 서비스다. 용어를 처음 접한 학습자도 이름, 기능, 사용 맥락을 순서대로 연결할 수 있도록 3단계 학습과 관계 기반 신규 학습, FSRS 간격 반복을 결합했다.
 
-`cat`이라는 명령어를 예로 들면, 먼저 이름이 `concatenate`에서 왔다는 점을 이해한다. 그다음 표준 출력으로 내용을 내보낸다는 사실을 배우고, 파이프를 통해 다른 명령에 결과를 전달하는 개념으로 이어갈 수 있다. 용어를 처음 접한 학습자도 이름, 기능, 사용 맥락을 순서대로 연결할 수 있도록 설계했다.
+## 핵심 기능
 
-## 핵심 학습 흐름
-
-1. **학습 범위와 분량을 고른다.** 필수 용어와 전체 용어 중 하나를 선택하고 하루 신규 학습량을 설정한다.
-2. **신규 카드를 처음 한 번씩 학습한다.** 기본 순서는 원장의 `learning_order`를 따른다. 학습 범위 안에 강하게 연결된 신규 용어가 있으면 가까운 시점에 학습할 수 있도록 순서를 구성한다.
-3. **학습 단계에 맞춰 내용을 확장한다.** 처음에는 이름과 기본 의미를 익히고, 다음 단계에서 IT 정의와 맥락, 핵심 내용과 실제 사용 예시를 학습한다.
-4. **기억 상태에 맞춰 복습한다.** 당일 신규 카드를 각각 한 번씩 본 뒤 복습을 시작한다. `다시 / 보통 / 쉬움` 평가를 `py-fsrs`에 반영해 다음 복습 시점을 계산한다. 개념 관계는 신규 학습 순서에 사용하며, 복습 순서는 FSRS 일정에 따른다.
-
-학습이 진행되면 카드에 표시할 정보와 글자 크기를 조정하고 해금한 학습용 폰트를 선택할 수 있다. 카드에서는 분류와 도메인 태그를 확인하고 연결된 개념으로 이동할 수 있다.
+1. **학습 범위와 분량 선택** — 필수 용어 또는 전체 용어를 선택하고 하루 신규 학습량을 설정한다.
+2. **관계 기반 신규 학습** — 기본 순서는 원장의 `learning_order`를 따르며, 학습 범위 안의 강한 관계를 활용해 연결된 신규 용어를 가까운 순서로 학습한다.
+3. **3단계 학습** — 이름과 정체 파악 → IT 개념과 맥락 이해 → 핵심 내용과 실제 사용 이해 순으로 정보 깊이를 확장한다.
+4. **FSRS 복습** — `다시 / 보통 / 쉬움` 평가를 `py-fsrs`에 반영해 다음 복습 시점을 계산한다. 신규 카드를 각각 최초 1회 학습한 뒤 복습을 진행한다.
+5. **개인화 화면** — 표시 정보, 글자 크기, 해금한 폰트를 사용자별로 설정한다.
+6. **발음 학습** — 미리 생성한 MP3를 제공해 학습 중 실시간 TTS 호출 없이 발음을 재생한다.
+7. **학습 기록 및 시각화** — 통계, 학습 인증샷 PNG 저장, 크리스마스 이벤트 및 오너먼트 기능을 제공한다.
 
 ## 학습 데이터와 관계 그래프
 
-현재 작업 기준은 v239 Excel 원장이다. **전체 1,049개 용어 중 605개가 필수 학습 대상**이다. 용어별 영구 `term_id`를 기준으로 Excel을 PostgreSQL에 동기화한다. 원장을 수정해도 같은 `term_id`에 연결된 학습 상태, 평가 기록, 복습 일정을 이어갈 수 있다.
+현재 기준 원장은 v239 Excel이다.
 
-관계 후보는 Gemini Embedding 2 벡터 검색과 BM25 검색을 RRF로 결합해 구성했다. Gemini, OpenAI `text-embedding-3-large`, `multilingual-e5-large`를 같은 검색 조건에서 비교했고, Recall@20과 기존 후보 생성 코드의 호환성을 기준으로 Gemini Embedding 2를 선정했다.
+| 항목 | 수량 |
+| --- | ---: |
+| 전체 용어 | 1,049개 |
+| 필수 용어 | 605개 |
+| 최종 채택 관계 | 11,112쌍 |
+| TTS 용어 음원 | 1,049개 |
+| TTS 풀네임 음원 | 494개 |
+| MP3 합계 | 1,543개 |
 
-전체 13,663쌍을 1차 판정한 뒤, 제외된 2,586쌍을 모두 재검토했다. 그중 35쌍은 관계를 복원하기로 했다.
+용어별 영구 `term_id`를 사용한다. Excel 원장의 ID를 PostgreSQL `glossary.term_id`에 그대로 적용하므로 원장 수정 시에도 동일 용어의 학습 상태와 복습 기록을 이어갈 수 있다.
 
-| 항목 | 1차 판정 파일 | 35쌍 복원 반영 기준 |
-| --- | ---: | ---: |
-| 전체 판정 | 13,663쌍 | 13,663쌍 |
-| 채택 | 11,077쌍 | 11,112쌍 |
-| 제외 | 2,586쌍 | 2,551쌍 |
-| 채택 중 약한 관계 | 723쌍 | 735쌍 |
+관계 후보 생성에는 Gemini Embedding 2 벡터 검색과 BM25를 사용하고 RRF로 순위를 결합했다. Gemini Embedding 2, OpenAI `text-embedding-3-large`, `multilingual-e5-large`를 동일한 검색 조건에서 비교해 Gemini Embedding 2를 선정했다. 전체 13,663쌍을 판정하고 제외 후보 2,586쌍을 재검토해 35쌍을 복원했다. 최종 채택 관계는 11,112쌍이다. 관계 그래프 검증에서 오류와 경고 각 0건을 확인했다.
 
-1차 판정 파일에서 미판정·중복은 각각 0쌍이었다. 35쌍을 포함한 그래프도 별도로 검증해 오류·경고가 각각 0건인 것을 확인했다. 복원 결과의 판정 파일 반영, 서비스에 사용할 관계 강도 범위 확정, PostgreSQL 적재는 후속 단계다.
+관계 데이터 11,112행은 부트캠프 로컬 PostgreSQL 적재를 확인했다. 원장과 관계 데이터의 운영 RDS 적재 및 배포 환경 검증은 별도 작업이다.
 
-판정 중 실행 환경을 전환하며 최신 파일에 접근할 수 없었던 문제는 실제 셸 출력으로 재현했다. 기존 판정 13,584쌍을 확보한 뒤, 누락 79쌍만 추가 처리했다. [작업 환경 불일치 분석 및 데이터 복구](docs/troubleshooting/ai-workspace-persistence.md)
+## 발음 음원
 
-## 현재 진행 상태
+서비스는 Kokoro 0.3.1 및 Misaki 0.6.3을 사용해 사전 생성한 MP3를 제공한다. 일반 텍스트 합성과 직접 음소 합성을 병행하고, IT 약어·명령어 등 발음 오류가 있는 항목은 청취 검수 후 보정·재합성했다.
 
-| 영역 | 확인된 상태 |
-| --- | --- |
-| 로컬 MVP | 사용자 선택, 3단계 카드 학습, FSRS 복습, 사용자별 표시 설정 구현 |
-| 용어 원장 | v239 작업본을 로컬 PostgreSQL에 적재하고 기본 동작을 확인한 기록이 있음 |
-| 관계 데이터 | 전체 1차 판정과 제외 건 재검토 완료. 35쌍 복원 반영, 적재 범위 확정, PostgreSQL 적재 및 실제 학습 경로 확인 예정 |
-| 서비스 검증 | 실제 오디오 재생, 최종 화면 및 실제 데이터 기준 전체 학습 흐름 검증이 남아 있음 |
-| 배포 | AWS EC2 + Private RDS 및 Terraform 구축 방식 확정. 실제 배포 및 외부 접속 검증 예정 |
-| CI | GitHub Actions에서 회귀 테스트 실행. [확인한 실행 결과](https://github.com/heyun17/connected-it-learning/actions/runs/48233535716) |
+- 용어 음원 1,049개, 풀네임 음원 494개
+- 파일은 영구 `term_id` 기준으로 관리
+- `audio_manifest.csv`로 음원 경로와 메타데이터 관리
+- 한글 또는 한글·영어 혼용 용어 중 부자연스러운 TTS 항목은 재생 대상에서 제외
+- 음원 파일은 `backend/server/static/audio/`에 저장
 
-## 로컬 실행
-
-Docker Compose가 설치된 환경에서 저장소 루트의 `.env.example`을 `.env`로 복사한다. `POSTGRES_PASSWORD`와 `DATABASE_URL`의 비밀번호를 같은 값으로 맞추고 `SESSION_SECRET`을 로컬 실행용 값으로 설정한다.
-
-```bash
-docker compose up --build -d
-curl -fsS http://localhost:8000/health
-```
-
-브라우저에서 [http://localhost:8000](http://localhost:8000)을 연다. 새 데이터베이스에서 실제 데이터로 학습하려면 v239 Excel 원장이 필요하다. 원장을 백엔드 컨테이너에 복사한 뒤 먼저 dry-run으로 변경 내역을 확인한다.
-
-```bash
-docker compose cp ./v239.xlsx backend:/tmp/v239.xlsx
-docker compose exec backend python -m server.db.content_sync /tmp/v239.xlsx --sheet Cards
-```
-
-명령의 `./v239.xlsx`는 갖고 있는 원장 경로에 맞춰 바꾼다. 변경 내역이 예상과 일치하면 마지막 명령에 `--apply`를 붙여 적재한다. [Excel 동기화와 관계 데이터 검증](docs/troubleshooting.md)
+세부 제작 과정은 [발음 음원 제작 및 품질 검증](docs/audio-production.md)을 참조한다.
 
 ## 기술 구성
 
-| 영역 | 기술 |
-| --- | --- |
-| 웹 및 API | FastAPI, Jinja2, HTML/CSS, Vanilla JavaScript, Fetch API |
-| 저장 및 복습 | PostgreSQL, FSRS (`py-fsrs`) |
-| 관계 후보 검색 | Gemini Embedding 2, 벡터 검색, BM25, RRF |
-| 로컬 실행 및 테스트 | Docker Compose, pytest, GitHub Actions |
-| 운영 DB | Amazon RDS for PostgreSQL |
-| 클라우드 | EC2, VPC, EBS, S3 |
-| 관리자 접근 | SSM, IAM, Security Group |
-| 모니터링 | CloudWatch, Prometheus, Grafana, Node Exporter, cAdvisor |
-| IaC | Terraform, S3 Remote Backend, Versioning, State Locking |
+| 영역 | 기술 | 사용 목적 |
+| --- | --- | --- |
+| Backend | Python, FastAPI | 페이지·API 및 학습 로직 |
+| Template | Jinja2 | 서버 렌더링 HTML |
+| Frontend | HTML, CSS, Vanilla JavaScript, Fetch API | 학습 UI와 브라우저 상호작용 |
+| Database | PostgreSQL | 용어, 관계, 사용자 학습 상태 및 기록 저장 |
+| Spaced repetition | FSRS (`py-fsrs`) | 기억 상태 기반 다음 복습 시점 계산 |
+| Hybrid retrieval | Gemini Embedding 2, BM25, RRF | 의미·키워드 기반 관계 후보 검색 |
+| TTS | Kokoro, Misaki | 사전 생성 발음 음원 |
+| Local runtime | Docker, Docker Compose | Backend와 PostgreSQL 실행 |
+| Test / CI | pytest, GitHub Actions | 회귀 테스트 자동화 |
+| IaC | Terraform | AWS 인프라 선언 및 변경 관리 |
+| Cloud | AWS EC2, RDS, VPC, EBS, S3 | 애플리케이션·DB·네트워크·백업 |
+| Access / security | IAM, SSM Session Manager, Security Groups, Secrets Manager | 최소 권한, 관리자 접속, 네트워크 및 비밀정보 관리 |
+| Monitoring | CloudWatch, Prometheus, Grafana, Node Exporter, cAdvisor | AWS·호스트·컨테이너 및 애플리케이션 지표 관측 |
 
-## 운영 배포 아키텍처
+## 아키텍처
 
-AWS 서울(ap-northeast-2), VPC 1개, 2 AZ, Public Subnet 2개 및 Private Subnet 2개. EC2 t3.medium (Ubuntu, EBS gp3 20GB) 1대와 Private RDS PostgreSQL db.t4g.micro (gp3 20GB, Single-AZ, Public Access Disabled)를 초기 동일 AZ에 배치한다. 두 Private Subnet은 DB Subnet Group에 포함한다. ALB, Auto Scaling, Multi-AZ, NAT Gateway는 도입하지 않는다. SSM Session Manager 및 IAM Role을 사용하고 SSH 22는 개방하지 않는다. RDS 5432는 EC2 Security Group에서만 허용한다. HTTPS 웹 포트만 외부 공개하고 Grafana는 SSM Port Forwarding으로 접근한다. CloudWatch와 Prometheus, Grafana, Node Exporter, cAdvisor를 병행한다. RDS 자동 백업 및 S3 논리 백업을 계획한다.
+### 로컬 개발 및 시연
 
-Terraform은 최초 인프라 구축부터 적용한다. CLI 및 AWS Provider는 무료이며 HCP Terraform/Enterprise는 사용하지 않는다. State 전용 S3 버킷과 DB 백업 버킷을 분리한다. State 버킷은 Versioning, SSE-S3, Public Access Block, IAM 최소 권한, S3 네이티브 locking(use_lockfile=true, DynamoDB 미사용)을 적용한다. infra/terraform/bootstrap에서 로컬 state로 버킷을 생성한 뒤 bootstrap state도 별도 key로 원격 이전한다. 서비스 구성은 infra/terraform/aws에서 별도 key를 사용한다. State 저장소는 서비스 인프라와 생명주기를 분리한다. state, secret, tfvars, plan 파일은 Git에서 제외하고 .terraform.lock.hcl과 변수 예시는 보존한다. 두 작업 PC에서 동일 backend를 참조한다. AWS Console은 상태 확인 및 운영 점검에 사용한다.
+```text
+Browser
+   │ HTTP
+   ▼
+FastAPI (Docker)
+   │
+   ▼
+PostgreSQL (Docker)
 
-실제 구축 및 검증은 진행 예정이다. 선정 근거는 [설계 결정](docs/decisions.md)을 참조한다.
+Static assets: HTML / CSS / JavaScript / Fonts / MP3
+```
+
+로컬 환경에서 Backend와 PostgreSQL을 Docker Compose로 실행한다. 최종 프론트엔드 디자인과 학습 흐름을 부트캠프 노트북에서 로컬 시연했다. 시연 계정의 학습 이력·연속 학습·이벤트 수량은 시연을 위해 구성한 데이터이므로 실제 학습 성과나 운영 정책으로 해석하면 안 된다.
+
+### AWS 운영 목표 구조
+
+```text
+Browser
+   │ HTTPS (운영 배포 단계)
+   ▼
+EC2 / Docker Compose
+   ├─ FastAPI
+   ├─ Prometheus
+   ├─ Grafana
+   ├─ Node Exporter
+   └─ cAdvisor
+   │ PostgreSQL 5432 (private)
+   ▼
+Private RDS for PostgreSQL
+
+Administrator ── SSM Session Manager ── EC2
+Terraform CLI ── S3 Remote State
+PostgreSQL logical backup ── private S3 backup bucket
+```
+
+AWS 리소스는 서울 리전(`ap-northeast-2`)에 구성했다. VPC 1개, 2개 AZ에 걸친 Public Subnet 2개와 Private Subnet 2개를 사용한다. EC2는 `t3.medium`, RDS는 PostgreSQL 16 계열 `db.t4g.micro`의 Single-AZ 구성이다. RDS는 Public Access를 비활성화하고 EC2 보안 그룹에서만 TCP 5432 접근을 허용한다. SSH 22 대신 SSM Session Manager를 관리자 접속 경로로 사용한다. ALB, NAT Gateway, Auto Scaling 및 RDS Multi-AZ는 초기 비용과 규모를 고려해 사용하지 않았다.
+
+## Terraform 및 인프라 구축 결과
+
+Terraform으로 AWS 인프라를 코드화하고 S3 Remote Backend를 사용한다.
+
+- Bootstrap State와 Production State를 별도 Key로 관리
+- S3 Versioning, SSE-S3, Public Access Block 적용
+- S3 네이티브 State Locking(`use_lockfile = true`) 사용
+- 두 작업 PC에서 동일한 Remote State에 연결
+- 운영 인프라 Terraform 적용 시 35개 리소스 생성
+- 재계획 결과 `No changes` 확인
+- EC2 `user_data` / cloud-init으로 Git, Docker, Compose, AWS CLI, PostgreSQL Client 설치 자동화
+- 초기 부팅 후 설치 완료까지 약 213초 소요된 기록 확인
+- 기본 EC2 환경을 AMI로 저장하고 로컬 파일로 내려받아 재업로드·복원·부팅·SSM 접속 검증
+
+위 결과는 **AWS 인프라 구축 및 EC2 초기화 검증**을 의미한다. 최종 애플리케이션의 EC2 배포, RDS 운영 연결, 외부 HTTPS 서비스, AWS 모니터링 및 운영 데이터 적재는 별도 배포 단계에서 완료 여부를 확인해야 한다. 최종 운영 AMI와 RDS 데이터 백업은 서비스 배포 후 다시 생성·검증할 계획이다.
+
+## 로컬 실행
+
+사전 준비: Git, Docker Desktop 및 Docker Compose.
+
+1. 저장소를 Clone한다.
+2. 저장소 루트의 `.env.example`을 `.env`로 복사한다.
+3. 로컬 DB 비밀번호와 `DATABASE_URL`을 일치시키고 `SESSION_SECRET`을 설정한다.
+4. 아래 명령으로 서비스를 실행한다.
+
+```powershell
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod http://localhost:8000/health
+```
+
+브라우저에서 [http://localhost:8000](http://localhost:8000)을 연다. 새 DB에 실제 원장을 적재할 때는 Excel 원장과 동기화 CLI의 dry-run 결과를 먼저 확인한 뒤 적용한다. 원장 동기화와 운영 데이터 준비 방법은 [배포 및 운영 문서](docs/deployment-operations.md)와 [문제 해결 가이드](docs/troubleshooting.md)를 참조한다.
 
 ## 프로젝트 문서
 
+### 제품 및 설계
 - [개발 계획](docs/plan.md)
 - [기능 명세](docs/feature-spec.md)
-- [시스템 구조](docs/architecture.md)
-- [설계 결정](docs/decisions.md)
+- [시스템 아키텍처](docs/architecture.md)
+- [설계 결정 기록](docs/decisions.md)
 - [데이터 모델](docs/data-model.md)
+- [디자인 인계 및 통합](docs/design-handoff-v4/README.md)
+
+### 데이터·음원
+- [발음 음원 제작 및 품질 검증](docs/audio-production.md)
+- [폰트 라이선스](docs/FONT_LICENSES.md)
+
+### 인프라·운영
+- [Terraform 구축 절차](infra/terraform/README.md)
+- [AWS 인프라 구축 및 검증 기록](docs/aws-infrastructure.md)
+- [AMI 백업 및 복원](docs/ami-backup-restore.md)
 - [배포 및 운영](docs/deployment-operations.md)
-- [운영 점검 가이드](docs/troubleshooting.md)
-- [프로젝트 개발 블로그](https://heyunctl.tistory.com/pages/connected-it-learning-%EA%B0%80%EC%B9%AD)
+- [문제 해결 가이드](docs/troubleshooting.md)
+
+### 시연 및 포트폴리오
+- [시연 가이드](docs/demo-guide.md) (작성 예정)
+- [포트폴리오 증거 자료 목록](docs/portfolio-evidence.md) (작성 예정)
+- [개발 기록 블로그](https://heyunctl.tistory.com/)
