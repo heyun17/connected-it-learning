@@ -1112,6 +1112,214 @@ Frontend 구성:
 - 필요한 부분만 갱신하고 학습 중 전체 페이지를 다시 로드하지 않음
 
 
+# 2026-12-12 — 기술 선택 근거 및 실제 구축 결과 정리
+
+이 절은 앞서 확정한 제품·데이터 정책을 다시 정의하지 않고, 프로젝트에서 사용한 주요 기술의 선정 이유와 실제 적용 범위를 요약한다. 과거 날짜별 의사결정 기록은 아래에 원문 그대로 보존한다.
+
+## 1. 기술 스택과 선정 이유
+
+| 기술 | 선정 이유 | 실제 적용 및 검증 범위 |
+| --- | --- | --- |
+| Python | 학습 스케줄링, 데이터 동기화, 임베딩·관계 처리 라이브러리를 한 언어로 통합 | FastAPI Backend, 콘텐츠 동기화 및 관계 처리 |
+| FastAPI | Python 학습 로직과 DB 접근을 같은 Backend에서 제공하고 API·페이지 라우팅을 분리하기 적합 | 페이지·학습 API·상태 확인 구현, 로컬 시연 |
+| PostgreSQL | 용어·관계·사용자별 학습 상태·평가 이력을 정합성 있게 저장하고 외래 키와 트랜잭션을 활용 | 로컬 PostgreSQL 사용, AWS RDS 인스턴스 별도 구축 |
+| FSRS / py-fsrs | Again·Good·Easy 평가를 기억 상태와 다음 복습 시점으로 계산하는 간격 반복 알고리즘 | 학습 상태 및 `due_at` 관리 구현 |
+| Docker | 개발·테스트·배포 환경에서 실행 환경과 패키지 구성을 일관되게 유지 | FastAPI 및 PostgreSQL 컨테이너 |
+| Docker Compose | 여러 컨테이너의 실행 순서, 네트워크, 볼륨, 환경변수를 한 설정으로 관리 | 로컬 개발·시연 및 운영 Compose 구성 |
+| Jinja2 | FastAPI와 통합된 서버 렌더링으로 별도 SPA 빌드·서버를 두지 않음 | 페이지 템플릿 |
+| HTML / CSS / Vanilla JavaScript | 학습 카드와 설정 UI에 필요한 브라우저 상호작용을 별도 프레임워크 없이 구현 | 디자인 핸드오프 v4 통합 |
+| Fetch API | 학습 카드·평가 결과 등 필요한 부분만 비동기로 갱신 | 학습 UI 및 API 통신 |
+| Gemini Embedding 2 | 동일 조건의 실제 IT 용어 데이터 비교에서 Recall@10 최고, Recall@20 공동 최고 | 관계 후보의 의미 기반 검색 |
+| BM25 | 명령어·약어·정확한 기술명 등 키워드 일치 신호를 벡터 검색에 보완 | Hybrid Retrieval |
+| RRF | 임베딩 검색과 BM25의 점수 척도가 다르므로 순위 기반으로 후보를 통합 | 관계 후보 순위 통합 |
+| Kokoro / Misaki | 대량 음원을 사전 생성하고 IT 전문 용어의 입력 발음을 보정할 수 있음 | 용어·풀네임 MP3 1,543개 생성 |
+| Terraform | AWS 리소스를 코드로 선언하고 plan으로 변경·교체·삭제를 사전 검토하며 재현 가능하게 관리 | Bootstrap 및 Production 인프라 |
+| AWS EC2 | 애플리케이션과 모니터링 컨테이너를 실행하는 컴퓨팅 환경 | t3.medium 인스턴스 구축 |
+| AWS RDS for PostgreSQL | 애플리케이션 서버와 DB를 분리하고 관리형 DB 백업·복구 기능 활용 | PostgreSQL 16.13, db.t4g.micro, Private, Single-AZ 인스턴스 구축 |
+| AWS SSM Session Manager | SSH 포트와 개인 키 배포 없이 IAM 기반으로 인스턴스에 관리 접속 | SSM Online 및 실제 세션 접속 확인 |
+| AWS IAM Role | EC2에 장기 Access Key를 저장하지 않고 필요한 AWS API 권한 부여 | SSM 및 백업 업로드 권한 구성 |
+| AWS S3 | Terraform State의 버전 보존·잠금과 DB 백업 파일 보관을 분리해 관리 | State 버킷 및 별도 백업 버킷 구축 |
+| cloud-init / user_data | EC2 최초 부팅 때 패키지 설치와 Docker 준비를 자동화해 수동 초기 설정 최소화 | 도구 설치 자동화, 약 213초 초기화 확인 |
+| AMI | 기본 서버 환경을 이미지로 보존하고 새 인스턴스로 복원할 수 있음 | 기본 환경 AMI 로컬 보관·재업로드·복원 및 SSM 접속 확인 |
+| CloudWatch | EC2·RDS 등 AWS 관리형 서비스의 인프라 지표와 로그 확인 | AWS 리소스에 연결, 운영 지표 수집 검증은 후속 |
+| Prometheus | 애플리케이션·호스트·컨테이너 메트릭을 수집하고 질의 | 운영 Compose 및 설정에 포함, AWS 운영 수집 검증 전 |
+| Grafana | Prometheus 메트릭을 대시보드로 시각화 | 운영 Compose 및 설정에 포함, AWS 운영 대시보드 검증 전 |
+| Node Exporter | Linux 호스트 CPU·메모리·파일시스템 메트릭 수집 | 운영 모니터링 구성에 포함 |
+| cAdvisor | 컨테이너별 자원 사용량 관측 | 운영 모니터링 구성에 포함 |
+
+기술이 저장소나 Terraform에 정의되어 있다는 사실과 AWS 운영 환경에서 실제 수집·동작을 검증했다는 사실은 구분한다. 특히 RDS는 인스턴스 구축까지 확인했으며, 최종 애플리케이션의 RDS 연결·데이터 적재·복원 검증은 별도 배포 작업이다.
+
+## 2. 관계 검색 기술 결정
+
+### 비교 대상과 평가 결과
+
+관계 후보 검색에 사용할 임베딩 모델은 모델 규모나 외부 벤치마크만으로 고르지 않고, 동일한 IT 용어 데이터와 동일한 BM25·RRF·Top-K 조건으로 비교했다.
+
+| 모델 | 차원 | Recall@5 | Recall@10 | Recall@20 |
+| --- | ---: | ---: | ---: | ---: |
+| multilingual-e5-large | 1024 | 54% | 76% | 87% |
+| Gemini Embedding 2 | 768 | 58% | 79% | 88% |
+| OpenAI text-embedding-3-large | 3072 | 61% | 78% | 88% |
+
+### 최종 선택: Gemini Embedding 2
+
+Gemini Embedding 2를 선택한 근거는 다음과 같다.
+
+- Recall@10에서 비교 모델 중 가장 높은 79%를 기록했다.
+- Recall@20에서 OpenAI 모델과 공동 최고인 88%를 기록했다.
+- 기존 관계 후보 생성 파이프라인과 호환되고 임베딩 캐시를 재사용할 수 있었다.
+- 임베딩 차원 수만으로 검색 품질을 판단하지 않고 실제 데이터의 Recall@K를 기준으로 결정했다.
+
+OpenAI 모델은 Recall@5에서 가장 높았지만, Top-10 및 Top-20 결과와 파이프라인 적용성을 함께 고려해 Gemini Embedding 2를 최종 선택했다.
+
+### BM25와 RRF를 함께 사용한 이유
+
+- 임베딩 검색은 표현이 달라도 의미가 가까운 용어를 찾는 데 사용한다.
+- BM25는 정확한 용어명, 약어, 명령어, 제품명 등 lexical match를 보완한다.
+- 두 검색 결과의 원점수는 서로 직접 비교하기 어려우므로 RRF로 순위를 통합한다.
+- 검색 점수나 RRF 순위는 관계의 강도(강함·보통·약함)를 뜻하지 않는다.
+- 검색은 후보 누락을 줄이는 역할이며 최종 관계 유형·방향·강도·설명은 별도 의미 판정과 그래프 검증을 거친다.
+
+최종 후보 13,663쌍을 판정하고 제외 후보 2,586쌍을 재검토해 35쌍을 복원했다. 최종 채택 11,112쌍, 제외 2,551쌍, 약한 관계 735쌍이며 그래프 검증 오류·경고는 각각 0건이다. 최종 관계 11,112행의 부트캠프 로컬 PostgreSQL 적재를 확인했다. AWS RDS 적재는 별도 검증 대상이다.
+
+## 3. TTS 기술 결정
+
+### Kokoro / Misaki 사전 생성 방식 채택
+
+학습 중 매번 외부 TTS API를 호출하는 방식 대신 Kokoro 0.3.1 및 Misaki 0.6.3으로 MP3를 미리 생성해 정적 파일로 제공한다.
+
+선정 이유:
+
+- 용어·풀네임 음원을 미리 생성해 반복 재생 시 발음의 일관성을 확보한다.
+- 서비스 실행 중 음성 합성 API 호출이나 네트워크 왕복에 의존하지 않는다.
+- IT 약어·명령어·전문 용어의 발음 입력을 개별 보정할 수 있다.
+- 생성 결과를 청취 검수하고 오류 항목만 재합성할 수 있다.
+- 음원 생성 비용과 서비스 운영 시점의 합성 의존성을 분리한다.
+
+최종 산출물:
+
+| 음원 종류 | 파일 수 |
+| --- | ---: |
+| 용어 | 1,049 |
+| 풀네임 | 494 |
+| 합계 | 1,543 |
+
+음원은 영구 `term_id`를 기준으로 관리하고 `audio_manifest.csv`에 경로를 기록한다. 일부 한글 및 한글·영어 혼용 용어 중 부자연스러운 항목은 재생 대상에서 제외했다. 자세한 생성·검수 과정은 `docs/audio-production.md`에 기록한다.
+
+## 4. AWS 아키텍처 결정
+
+### EC2와 Private RDS 분리
+
+단일 EC2 내부에 애플리케이션과 PostgreSQL을 함께 두는 구성보다 EC2와 관리형 RDS를 분리하는 구성을 선택했다.
+
+선정 이유:
+
+- 애플리케이션과 데이터베이스의 장애·자원 경계를 분리한다.
+- 관리형 PostgreSQL의 백업·스냅샷 기능을 활용한다.
+- DB를 Private Subnet에 두고 EC2 보안 그룹에서만 접근하도록 제한한다.
+- DB 운영과 애플리케이션 배포를 별도로 관리한다.
+- Private EC2용 NAT Gateway를 두는 대안보다 초기 비용을 낮춘다.
+
+실제 구축은 EC2 t3.medium과 PostgreSQL 16.13 RDS db.t4g.micro, gp3 20GB, Single-AZ, Public Access Disabled 구성이다. RDS는 EC2 안에 설치된 컨테이너가 아니라 같은 VPC 안에 있는 별도 관리형 AWS 리소스다.
+
+현재는 RDS 인스턴스 구축 및 보안 그룹 연결까지 확인했다. 최종 FastAPI 운영 배포, RDS 연결, 데이터 적재 및 복원은 완료 여부를 별도로 검증한다.
+
+### Single-AZ 선택
+
+초기 프로젝트의 예산과 단일 인스턴스 운영 범위를 고려해 RDS Multi-AZ 및 EC2 이중화를 적용하지 않았다. Public·Private Subnet은 두 AZ에 각각 만들었지만, 서브넷이 두 AZ에 존재한다는 사실이 EC2나 RDS의 고가용성을 의미하지 않는다. 현재 구성은 고가용성을 보장하지 않으며, 백업·복구와 재현성에 우선순위를 둔다.
+
+### SSM Session Manager와 IAM
+
+SSH 대신 SSM을 선택했다.
+
+- SSH 22번 인바운드 규칙 및 개인 키 배포·회수 부담을 없앤다.
+- IAM Role과 인스턴스 프로파일을 통해 EC2의 AWS 권한을 관리한다.
+- SSM 세션을 통한 서버 관리와 Port Forwarding을 사용할 수 있다.
+- EC2에 장기 AWS Access Key를 저장하지 않는다.
+
+실제 SSM Online 상태와 세션 접속을 확인했다. EC2 Role에는 SSM Managed Instance Core 정책과 필요한 백업 업로드 권한을 분리해 적용한다.
+
+## 5. Terraform 및 State 관리 결정
+
+### 최초 인프라부터 Terraform 적용
+
+AWS Console로 먼저 수동 구축한 뒤 코드를 작성하는 방식은 실제 리소스와 코드 사이의 차이 및 중복 작업을 만들 수 있다. 따라서 인프라를 처음 구성하는 단계부터 Terraform으로 선언하고 plan을 검토하는 방식을 선택했다.
+
+기대 효과:
+
+- 리소스 의존 관계와 설정을 코드로 관리
+- 적용 전 생성·변경·삭제·교체 계획 확인
+- 재구축과 구성 검토의 재현성 확보
+- 수동 Console 변경으로 인한 설정 편차 감소
+
+### Bootstrap / Production State 분리
+
+State 버킷 자체를 생성하는 Bootstrap과 서비스 인프라를 관리하는 Production을 별도 Terraform 루트와 별도 State Key로 관리한다. State 저장소의 생명주기를 운영 리소스와 분리해 서비스 인프라 정리 중 State 저장소가 함께 제거되는 위험을 줄인다.
+
+| 구분 | State Key |
+| --- | --- |
+| Bootstrap | `bootstrap/terraform.tfstate` |
+| Production | `production/terraform.tfstate` |
+
+State 전용 S3 버킷은 Versioning, SSE-S3, Public Access Block 및 S3 네이티브 Locking(`use_lockfile = true`)을 사용한다. DynamoDB Lock Table은 사용하지 않는다. 실제 버킷에서 Versioning 활성화와 두 State 객체 존재를 확인했다.
+
+### 두 작업 PC에서 동일 State 사용
+
+노트북과 데스크톱에서 동일한 S3 Backend와 State Key를 사용하도록 구성했다. 데스크톱에서 Bootstrap과 Production의 Remote State 연결 및 리소스 조회를 확인했다. Production에서는 기존 EC2 AMI를 명시적으로 고정한 뒤 `terraform validate`와 `terraform plan`에서 `No changes`를 확인했다.
+
+실제 관리 리소스는 Bootstrap 6개, Production 35개다. State 목록의 data source는 관리 리소스 개수와 별도로 계산한다.
+
+## 6. EC2 초기화 자동화 및 AMI 결정
+
+### cloud-init / user_data
+
+EC2 최초 부팅 시 Git, Docker Engine, Docker Compose Plugin, AWS CLI v2, PostgreSQL Client 16 및 기본 패키지를 설치하도록 Terraform `user_data`와 `bootstrap-ec2.sh`를 사용한다.
+
+수동 SSH 접속 후 매번 설치하는 대신 부팅 초기화를 자동화해 새 인스턴스의 기본 실행 환경을 재현하고, EIP 연결 지연이 있는 경우 네트워크 연결을 재시도하도록 했다.
+
+실제 검증에서 초기 부팅 후 도구 설치 완료까지 약 213초가 소요됐다. 이 수치는 AMI 생성 시간이나 Terraform 전체 실행 시간이 아니라 해당 EC2 초기화 완료 시간이다.
+
+### AMI 백업·복원
+
+기본 EC2 환경을 AMI로 보존하고 로컬 파일로 다운로드한 뒤 재업로드·복원 인스턴스의 부팅 및 SSM 접속을 확인했다. 이 작업은 기본 서버 환경의 복원 검증이며, 최종 애플리케이션과 운영 데이터가 반영된 서비스 AMI는 별도로 생성해야 한다.
+
+AMI에는 RDS 데이터가 포함되지 않으므로 DB 논리 백업 및 RDS 스냅샷을 별도 보존한다. 최종 AMI 생성 전 Deploy Key, 토큰, 개인 키, 운영 비밀정보가 이미지에 포함되지 않도록 점검·제거한다.
+
+## 7. 모니터링 기술 결정
+
+| 기술 | 선정 이유 | 책임 |
+| --- | --- | --- |
+| CloudWatch | AWS 관리형 인프라의 기본 지표와 로그를 확인 | EC2·RDS 인프라 관측 |
+| Prometheus | 서비스·호스트·컨테이너 메트릭을 한곳에서 수집·질의 | 시계열 메트릭 수집 |
+| Grafana | Prometheus 데이터를 대시보드로 시각화 | 운영 대시보드 |
+| Node Exporter | Linux 호스트의 CPU·메모리·파일시스템 상태 수집 | EC2 호스트 메트릭 |
+| cAdvisor | 컨테이너별 자원 사용량 수집 | Docker 컨테이너 메트릭 |
+
+CloudWatch만 사용하는 대안과 비교해 자체 모니터링을 병행하면 FastAPI 및 컨테이너 수준의 지표를 동일한 Prometheus·Grafana 흐름으로 관측할 수 있다. 자체 모니터링 자원 사용량을 고려해 EC2 초기 사양은 2GB에서 4GB 메모리로 상향했다.
+
+현재 운영 Compose에 모니터링 서비스 정의가 있으나 AWS에서 실제 메트릭 수집과 대시보드가 검증된 것으로 간주하지 않는다. 최종 배포 후 Prometheus Targets, Grafana Dashboard, CloudWatch 지표를 확인한다.
+
+## 8. 2026-12-12 기준 실제 구축·검증 상태
+
+| 영역 | 확인된 결과 | 아직 별도 검증할 사항 |
+| --- | --- | --- |
+| 학습 데이터 | v239 원장 1,049개, 필수 605개 로컬 DB 동기화 | 운영 RDS 최종 적재 |
+| 관계 데이터 | 11,112쌍 최종 판정, 로컬 PostgreSQL 11,112행 적재 | 운영 RDS 적재 및 실제 운영 학습 경로 |
+| TTS | MP3 1,543개 및 Manifest 확보, 로컬 재생 | AWS 배포 환경의 정적 파일 재생 |
+| Frontend | 디자인 v4 통합 및 로컬 시연 완료 | AWS 운영 URL에서 전체 화면 검증 |
+| AWS 인프라 | Terraform Bootstrap 6개, Production 35개 리소스 구축 | 애플리케이션 운영 배포 |
+| Terraform | 두 PC Remote State 연결, Bootstrap·Production No changes | 이후 인프라 변경 시 별도 plan 검토 |
+| EC2 초기화 | cloud-init 자동 설치, 약 213초 | 최종 서비스 배포 후 재검증 |
+| AMI | 기본 환경 AMI 로컬 보관·복원·SSM 접속 확인 | 최종 서비스 AMI 생성·보관·복원 |
+| RDS | Private PostgreSQL 16.13 인스턴스 available | FastAPI 연결, 데이터 백업·복원 |
+| 모니터링 | 운영 Compose 및 설정 정의 | AWS 운영 메트릭·대시보드 확인 |
+
+## 9. 남은 결정 및 확장
+
+현재 완료 조건에 포함하지 않는 장기 확장 항목은 기존 `미확정`, `보류 / 확장` 절에서 관리한다. AWS 운영 배포 과정에서 필요한 DB 연결·백업·HTTPS·모니터링 검증은 프로젝트 종료 전 필수 작업으로 `docs/plan.md`에서 관리한다.
+
+---
+
 ## 미확정
 
 - 대규모 복습 큐의 실제 사용자 체감 순서
