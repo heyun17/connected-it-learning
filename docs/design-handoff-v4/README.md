@@ -1,29 +1,59 @@
 # Connected IT Learning 디자인 인계
 
-디자인 기준 HTML 세 개와 적용 문서를 한 묶음으로 전달한다. 압축을 푼 후 아래 HTML을 브라우저에서 직접 열 수 있다.
+디자인 기준 HTML 세 개와 적용 문서를 한 묶음으로 전달한다. ZIP의 독립 HTML은 브라우저에서 직접 열어 시안의 레이아웃과 반응형 동작을 확인할 수 있다. 실제 서비스 실행은 ZIP 미리보기와 구분하며, 저장소의 FastAPI 애플리케이션과 PostgreSQL을 사용한다.
+
+## 디자인 원본
 
 | 파일 | 용도 |
 | --- | --- |
 | `connected-it-landing-editorial-v16.html` | 서비스 기본 대문. 중앙 소개와 로그인, 하단 학습·복습·인증 예시 |
 | `connected-it-learning-interior-v52.html` | 홈, 학습, 통계, 인증샷, 크리스마스 이벤트, 설정 디자인 |
-| `learning-scope-final-v12.html` | 최초 학습 범위 선택. 기존 v10의 필수·전체 구성을 내부 v52의 화면 틀과 메뉴로 조정 |
+| `learning-scope-final-v12.html` | 최초 학습 범위 선택. 필수·전체 2개 범위 구성 |
 | [화면과 상태](DESIGN.md) | 공통 규칙, 화면별 레이아웃, 반응형 및 상태 전환 |
-| [서비스 이식](INTEGRATION.md) | FastAPI/Jinja 연결, API 및 데이터 범위, 회귀 검증 |
-| [폰트와 의존 리소스](ASSETS.md) | 내장 및 별도 리소스, 굵기, 라이선스, 적용 방법 |
+| [서비스 이식](INTEGRATION.md) | FastAPI/Jinja 연결, API 및 데이터 범위, 통합·검증 결과 |
+| [폰트와 의존 리소스](ASSETS.md) | 내장 및 별도 리소스, 폰트, 라이선스, 적용 방법 |
 
-서비스의 기본 대문 `/`에는 Editorial v16을 적용한다. 최초 학습 범위 선택은 `learning-scope-final-v12.html`을 기준으로 서버의 `/scope` 템플릿에 적용한다. ZIP에서 선택 완료를 누르면 선택한 범위가 내부 화면의 홈에 표시된다.
+## 디자인 시안과 실제 서비스의 차이
 
-CSS·JavaScript·SVG·이미지·시안용 폰트의 대부분은 HTML에 내장되어 있다. Editorial v16, Interior v52, 범위 선택 v12에서 사용하는 공통 글꼴은 `fonts/fonts.css`로 연결했다. `fonts/`를 HTML과 같은 위치에 유지하면 세 화면 모두 인터넷 연결 없이 볼 수 있다.
+- **디자인 ZIP**: 독립 HTML로 화면 레이아웃, 시각 상태 및 반응형 구성을 확인한다. ZIP 안의 샘플 데이터와 화면 전환은 시안 확인용이며 실제 사용자 데이터나 서버 API를 사용하지 않는다.
+- **GitHub 서비스 구현**: 기존 FastAPI 페이지 라우트, Jinja2 템플릿, 세션, PostgreSQL 및 API에 디자인을 통합한다.
+- **로컬 실행**: Docker Compose로 FastAPI와 로컬 PostgreSQL을 실행해 실제 로그인·학습·저장 흐름을 검증한다.
+- **AWS 운영 환경**: 인프라 구축과 애플리케이션 배포는 별도 상태다. AWS 애플리케이션의 RDS 연결 및 운영 기능 검증은 배포 단계에서 수행한다.
 
-서비스에 이식할 때는 HTML을 레이아웃·상태·컴포넌트 기준으로 사용한다. 세션, 권한, 학습 큐, FSRS, 기록, 설정 저장은 기존 FastAPI와 PostgreSQL이 담당한다. ZIP에는 서비스 백엔드 변경분이 없으며 GitHub에는 반영하지 않았다.
-
+ZIP의 독립 범위 선택 화면은 시안 내 상태를 표시한다. 실제 서비스에서는 선택 결과를 서버 API로 저장한 후 홈으로 이동한다.
 
 ## 저장소 적용 위치
 
-대문과 최초 범위 선택은 FastAPI 템플릿에, 내부 화면 전체는
-`backend/server/templates/design_v4.html`에 적용했다. 원본 리소스와 인증샷
-렌더러는 `backend/server/static/design-v4/`에 있다. 위의 파일명과 동작 설명은
-디자인 ZIP 원본의 구성을 기록한다.
+디자인 v4를 적용한 실제 서비스 파일은 다음과 같다.
 
-이벤트는 서울 기준 2026년 12월 10일부터 31일까지 참여할 수 있다. 실제 학습
-기록과 당일 목표 달성 기록을 사용하며 장착 위치와 디자인은 계정에 저장된다.
+```text
+backend/server/
+├─ templates/
+│  ├─ login.html
+│  ├─ scope.html
+│  ├─ design_v4.html
+│  └─ design_v4_tree.html
+└─ static/
+   └─ design-v4/
+      ├─ fonts/
+      ├─ interior.js
+      ├─ poster.html
+      └─ 기타 이미지·폰트 리소스
+```
+
+- 대문: `/` → `templates/login.html`
+- 최초 학습 범위: `/scope` → `templates/scope.html`
+- 내부 화면: `/home`, `/learn`, `/stats`, `/shot`, `/settings`, `/event` → 공통 내부 템플릿과 디자인 v4 스크립트
+
+원본 디자인 HTML과 실제 서비스 템플릿은 목적이 다르므로 같은 파일로 취급하지 않는다. 실제 API, 사용자 세션, 학습 큐, FSRS, 기록 및 설정 저장은 FastAPI와 PostgreSQL이 담당한다.
+
+## 이벤트
+
+크리스마스 이벤트는 서울 기준 2026년 12월 10일부터 31일까지 운영하도록 구현했다. 실제 학습 기록과 당일 목표 달성 기록을 사용하며, 오너먼트 장착 위치와 디자인은 사용자별 해금 데이터로 저장한다. 로컬 시연용으로 별도 주입한 계정 데이터는 실제 획득 이력과 구분한다.
+
+## 관련 문서
+
+- [디자인 통합 결과](INTEGRATION.md)
+- [기능 명세](../feature-spec.md)
+- [시스템 아키텍처](../architecture.md)
+- [폰트 라이선스](../FONT_LICENSES.md)
