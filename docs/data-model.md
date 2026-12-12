@@ -101,7 +101,7 @@ review_logs
 
 다만 용어의 성격상 해당 정보가 존재하지 않는 경우에는 값을 비워둘 수 있다.
 
-`common_usage`, `usage_example`, `visual_material`처럼 여러 값을 가질 수 있는 필드의 PostgreSQL 내부 저장 방식은 구현 시 확정한다.
+`common_usage`, `usage_example`, `visual_material`은 SQLAlchemy `JSON` 컬럼으로 저장하며 Python에서는 문자열 배열(list)로 다룬다. PostgreSQL JSONB가 아니라 JSON 타입을 사용한다.
 
 ### 학습 콘텐츠 작성 제약
 
@@ -173,20 +173,19 @@ full_name: Concatenate
 
 발음 음원과 시각 자료의 파일 자체는 PostgreSQL에 저장하지 않는다.
 
-초기 버전에서는 프로젝트 내부의 `static/` 디렉터리에 파일을 저장하고 PostgreSQL에는 파일 경로를 기록한다.
+프로젝트 내부의 `backend/server/static/` 디렉터리에 파일을 저장하고 PostgreSQL에는 파일 경로 또는 URL을 기록한다.
 
 ```text
-static/
+backend/server/static/
 ├─ audio/
-└─ images/
+│  ├─ term/
+│  └─ full_name/
+├─ css/
+├─ js/
+└─ design-v4/
 ```
 
-예:
-
-```text
-/static/audio/cat.mp3
-/static/images/pipe-flow.png
-```
+음원은 용어 발음과 풀네임 발음을 분리한다. 최종 제작·확인된 음원은 용어 1,049개, 풀네임 494개로 총 1,543개이며 `audio_manifest.csv`에서 경로와 메타데이터를 관리한다. 한글 또는 한글·영어 혼용 용어 중 부자연스러운 발음은 API 응답에서 음원 경로를 제외해 재생하지 않는다. 파일 자체를 PostgreSQL에 저장하지 않는다.
 
 향후 Cloud Object Storage를 사용할 경우 같은 필드에 URL을 저장할 수 있도록 한다.
 
@@ -366,17 +365,18 @@ ssh ↔ Security
 
 실제 용어와 용어 사이의 관계를 저장한다.
 
-기본적으로 다음 정보를 저장한다.
+실제 SQLAlchemy 모델은 다음 컬럼을 저장한다.
 
 ```text
+link_id
 source_term_id
 target_term_id
 relation_type_id
-관계 강도
-관계 설명
+strength
+description
 ```
 
-관계 강도와 관계 설명의 실제 컬럼명은 구현 시 확정한다.
+실제 SQLAlchemy 모델의 컬럼명은 `strength`와 `description`이다.
 
 참조 관계:
 
@@ -536,10 +536,7 @@ created_at
 신규 사용자가 아직 최초 학습 범위를 선택하지 않은 경우에는
 `NULL`을 허용한다.
 
-신규 UI와 API에서는 `1 / 2 / NULL`만 사용한다.
-기존 개발 DB에 과거 `3` 값이 남아 있는 사용자는 다음 접속 시
-범위 선택 화면에서 필수 또는 전체를 다시 선택하며,
-기존 학습 상태와 Review Log, FSRS 일정은 그대로 유지한다.
+최종 사용자 정책과 신규 UI에서는 `1 / 2 / NULL`만 사용한다. 다만 현재 SQLAlchemy 모델의 CheckConstraint는 `1 / 2 / 3 / NULL`을 허용한다. 애플리케이션의 최종 정책과 물리 DB 모델의 허용 범위가 완전히 일치하지 않으며, 기존 값 3을 정리하고 제약조건을 좁히는 DB 마이그레이션은 별도 검토 대상이다.
 
 
 ### daily_new_limit
@@ -580,7 +577,7 @@ updated_at
 | `font_scale_percent` | 글자 크기 비율, 기본값 100 |
 | `updated_at` | 마지막 설정 변경 시점 |
 
-`field_visibility`에는 실제 용어 내용을 저장하지 않는다.
+`field_visibility`는 SQLAlchemy `JSON` 컬럼이다. PostgreSQL JSONB가 아니라 JSON 타입을 사용한다. 실제 용어 내용을 저장하지 않는다.
 예를 들어 IT 정의를 표시할지 여부 같은 선택만 저장하며,
 실제 IT 정의 텍스트는 계속 `glossary.it_definition`에만 존재한다.
 
@@ -758,24 +755,63 @@ next_due_at
 Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 학습 기록을 유지할 수 있도록 보존한다.
 
 
+## 최근 평가 수정 상태
+
+### last_ratings
+
+사용자가 가장 최근에 제출한 평가를 수정할 수 있도록 직전 학습 상태와 큐 정보를 보관하는 사용자별 스냅샷 참조 테이블이다.
+
+실제 SQLAlchemy 모델 기준 구조:
+
+```text
+user_id
+review_id
+revision
+snapshot
+```
+
+| 필드 | 자료형 및 제약 | 역할 |
+| --- | --- | --- |
+| `user_id` | Integer, Primary Key, users FK | 사용자별 최근 평가 스냅샷 식별 |
+| `review_id` | Integer, NOT NULL, review_logs FK | 수정 대상 평가 기록 |
+| `revision` | Integer, NOT NULL | 평가 수정 버전 |
+| `snapshot` | JSON, NOT NULL | 수정 전 복원에 필요한 상태 |
+
+`snapshot`은 Pydantic `RatingSnapshot` 구조를 JSON으로 저장한다.
+
+- `progress`: 학습 단계, FSRS 상태·step·stability·difficulty, `due_at`, `last_reviewed_at`, `updated_at`
+- `phase`: 당시 학습 단계가 신규 학습인지 복습인지
+- `new_position`, `new_total`: 신규 큐 위치와 전체 수량
+- `due_override`: 세션 큐에서 사용한 임시 복습 시점 조정
+- `promoted`: 해금 시 승격된 학습 상태 목록
+- `unlock_keys`: 평가 처리로 추가된 해금 키
+
+이 테이블은 사용자별 가장 최근 평가를 되돌리거나 수정하는 데 필요한 스냅샷을 보관한다. 전체 평가 이력의 원본은 계속 `review_logs`이며, `last_ratings`가 Review Log를 대체하지 않는다.
+
 ## 주요 제약조건
 
 | 대상 | 제약 |
 | --- | --- |
 | `glossary.term_id` | Primary Key |
 | `glossary.category_id` | `categories` 참조 |
-| `glossary.priority_level` | `1 / 2 / 3`만 허용 |
+| `glossary.priority_level` | CheckConstraint: `1 / 2 / 3` 허용. 최종 사용자 원장 정책은 `1 / 2` |
 | `glossary.learning_order` | 기본 학습 순서를 나타내며 중복되지 않음 |
 | `users.user_id` | Primary Key |
-| `users.username` | 대소문자를 구분하지 않는 기준으로 중복 금지 |
+| `users.learning_scope` | CheckConstraint: `NULL / 1 / 2 / 3` 허용. 최종 UI 정책은 `NULL / 1 / 2` |
+| `users.username` | `lower(username)` 기반 Unique Index로 대소문자 무시 중복 방지 |
 | `term_tags` | 동일한 `term_id + tag_id` 중복 금지 |
 | `glossary_links` | 동일한 `source_term_id + target_term_id + relation_type_id` 중복 금지 |
 | `glossary_links` | 자기 자신과 관계 생성 금지 |
 | 양방향 관계 | 작은 `term_id`를 `source_term_id`로 저장 |
 | 관계가 있는 용어 | 관계 데이터 정리 후 삭제 |
-| `user_term_progress` | `user_id + term_id` UNIQUE |
+| `user_term_progress` | `user_id + term_id` UNIQUE, learning_stage `1 / 2 / 3` |
+| `user_display_settings` | user_id PK/FK, font_scale_percent > 0 |
+| `user_unlocks` | `user_id + unlock_key` 복합 Primary Key |
+| `review_logs` | rating `1 / 3 / 4`, learning_stage `1 / 2 / 3` |
+| `last_ratings` | user_id Primary Key, review_id FK, snapshot JSON NOT NULL |
 | 미학습 용어 | `user_term_progress` 행을 미리 생성하지 않음 |
 | `review_logs` | 학습 결과 이벤트를 각각 저장 |
+| `last_ratings` | 사용자별 가장 최근 평가 수정용 스냅샷 |
 
 
 ## 데이터별 역할
@@ -800,7 +836,6 @@ Review Log는 이후 스케줄링 로직이 변경되더라도 과거의 원본 
 
 다음 항목은 구현 또는 관련 기능 확정 시 결정한다.
 
-- `common_usage`의 다중값 저장 방식
-- `usage_example`의 다중값 저장 방식
-- `visual_material`의 다중값 저장 방식
 - 공개 서비스 단계의 실제 사용자 인증 구조
+- PostgreSQL 운영 DB에서 실제 생성된 JSON 타입 및 마이그레이션 이력
+- 최종 사용자 정책의 priority_level / learning_scope 허용 범위(1·2)와 현재 모델 CheckConstraint의 1·2·3 허용 범위 차이 해소
