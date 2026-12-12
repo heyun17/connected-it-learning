@@ -536,7 +536,12 @@ created_at
 신규 사용자가 아직 최초 학습 범위를 선택하지 않은 경우에는
 `NULL`을 허용한다.
 
-최종 사용자 정책과 신규 UI에서는 `1 / 2 / NULL`만 사용한다. 다만 현재 SQLAlchemy 모델의 CheckConstraint는 `1 / 2 / 3 / NULL`을 허용한다. 애플리케이션의 최종 정책과 물리 DB 모델의 허용 범위가 완전히 일치하지 않으며, 기존 값 3을 정리하고 제약조건을 좁히는 DB 마이그레이션은 별도 검토 대상이다.
+초기에는 약 1,800개의 후보 용어를 대상으로 학습 범위를 3단계로 나누는 방안을 검토했다. 이후 중복·불필요 항목을 정리하고 실제 학습 대상으로 선별한 결과 용어 수가 1,049개로 줄어들어, 최초 로그인 시 선택하는 학습 범위도 **3단계에서 필수 / 전체 2단계로 단순화**했다.
+
+- `1 = 필수`: 핵심 용어 605개
+- `2 = 전체`: 필수 용어를 포함한 전체 1,049개
+
+이 변경은 최초 로그인 시 선택하는 학습 범위의 단계 수에 관한 것이다. 용어 카드의 1·2·3단계 학습 체계와는 별개다.
 
 
 ### daily_new_limit
@@ -797,7 +802,7 @@ snapshot
 | `glossary.priority_level` | CheckConstraint: `1 / 2 / 3` 허용. 최종 사용자 원장 정책은 `1 / 2` |
 | `glossary.learning_order` | 기본 학습 순서를 나타내며 중복되지 않음 |
 | `users.user_id` | Primary Key |
-| `users.learning_scope` | CheckConstraint: `NULL / 1 / 2 / 3` 허용. 최종 UI 정책은 `NULL / 1 / 2` |
+| `users.learning_scope` | 최초 로그인 시 선택하는 학습 범위: `NULL / 1 / 2` (미선택 / 필수 / 전체) |
 | `users.username` | `lower(username)` 기반 Unique Index로 대소문자 무시 중복 방지 |
 | `term_tags` | 동일한 `term_id + tag_id` 중복 금지 |
 | `glossary_links` | 동일한 `source_term_id + target_term_id + relation_type_id` 중복 금지 |
@@ -838,4 +843,3 @@ snapshot
 
 - 공개 서비스 단계의 실제 사용자 인증 구조
 - PostgreSQL 운영 DB에서 실제 생성된 JSON 타입 및 마이그레이션 이력
-- 최종 사용자 정책의 priority_level / learning_scope 허용 범위(1·2)와 현재 모델 CheckConstraint의 1·2·3 허용 범위 차이 해소
