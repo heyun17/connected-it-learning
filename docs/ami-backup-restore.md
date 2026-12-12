@@ -2,11 +2,16 @@
 
 ## 목적과 범위
 
-EC2 기본 운영 환경을 AWS AMI Store and Restore 기능으로 S3에 저장하고 로컬 PC에 보관한다. 실습 종료 후 AWS 저장본을 삭제해 장기 저장 비용을 없애고 필요할 때 복원한다. .bin은 AWS 전용 복원 파일이며 일반 VM 디스크가 아니다. RDS 데이터, VPC, IAM, EIP 및 Terraform state는 별도 관리한다.
+EC2 기본 서버 환경을 AMI로 보존하고, AWS S3를 경유해 로컬 PC에 내려받은 뒤 다시 업로드하여 AMI와 임시 EC2로 복원하는 절차를 설명한다. AMI Store and Restore의 .bin 파일은 AWS EC2 이미지 복원용 파일이며 일반 VM 디스크가 아니다. RDS 데이터, VPC·Subnet·Route Table, Security Group, IAM, Elastic IP, Terraform Remote State는 AMI에 포함되지 않으며 각각 별도로 보존해야 한다.
+
+| 구분 | 목적 | 상태 |
+|---|---|---|
+| 기본 환경 AMI | Ubuntu 및 초기 서버 도구가 설치된 EC2 환경 보존 | 2026-12-10 백업·복원 검증 완료 |
+| 최종 서비스 AMI | 최종 애플리케이션 배포 후 서버 상태 보존 | AWS 앱 배포 후 생성 예정 |
 
 ## 준비 및 보안
 
-로컬 PowerShell에서 AWS CLI 인증 및 대상 계정을 확인한다. EC2 이미지 생성/등록 해제, EBS, S3, Store/Restore 및 필요한 KMS 권한이 필요하다. 운영 서버의 Deploy Key는 GitHub에서 폐기하고 서버의 개인키와 공개키를 제거한 후 이미지화한다. 운영 비밀번호, 환경변수, 토큰 및 기타 자격 증명도 이미지에 포함하지 않는다. 삭제된 파일의 잔존 가능성이 있으므로 자격 증명 폐기가 중요하다. 이미지 자체는 민감 자료로 취급하고 로컬 암호화 저장소와 별도 백업에 보관한다.
+로컬 PowerShell에서 AWS CLI 인증 및 대상 계정을 확인한다. EC2 이미지 생성/등록 해제, EBS, S3, Store/Restore 및 필요한 KMS 권한이 필요하다. AMI에 비밀정보가 남지 않도록 이미지 생성 전에 GitHub Deploy Key를 GitHub에서 폐기하고 서버의 개인키·공개키를 제거한다. 운영 비밀번호, 토큰, 개인 키, .env, shell history, 로그 및 임시 자격 증명도 점검한다. 파일 삭제만으로 이미지 블록에 남은 과거 데이터까지 제거된다고 보장할 수 없으므로 노출 가능성이 있는 자격 증명은 이미지 생성 전에 폐기·회전한다. AMI 파일과 체크섬은 민감 자료로 취급하고 로컬 암호화 저장소에 보관한다.
 
 ## 1. 이미지 생성
 
@@ -124,3 +129,86 @@ describe-volumes, describe-snapshots, list-buckets로 삭제를 확인한다. �
 현재 Terraform AMI 조회는 Canonical 소유 이미지로 제한되어 있으므로 복원한 자체 AMI를 사용하려면 별도 AMI 입력/조회 로직을 수정하고 plan을 검토해야 한다. 현재 코드를 그대로 두고 ubuntu_ami_id만 바꾸는 것으로는 충분하지 않다. 대안으로 기본 Ubuntu AMI와 bootstrap-ec2.sh를 사용한다. RDS 논리 백업, 소스 및 설정 템플릿은 별도 복원한다. 로컬 파일 자체에는 AWS 저장 비용이 없지만 업로드, 복원 및 실행 시 비용이 발생한다.
 
 참고: [AWS AMI Store and Restore](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-store-restore.html), [Terraform 구축 절차](../infra/terraform/README.md).
+
+
+## 8. 최종 서비스 AMI 생성 절차
+
+기본 환경 AMI와 최종 서비스 AMI는 목적이 다르다. 최종 서비스 AMI는 최신 FastAPI 애플리케이션과 정적 리소스를 EC2에 배포하고, RDS 연결 및 핵심 서비스 검증을 마친 후 별도로 생성한다.
+
+### 8.1 생성 전 확인
+
+- [ ] 운영 EC2에 최종 애플리케이션 버전 배포
+- [ ] 운영 Compose와 Private RDS 연결 검증
+- [ ] 로그인·학습·복습·FSRS·음원·인증샷·이벤트 핵심 흐름 검증
+- [ ] 운영 로그 및 설정에 비밀정보가 남지 않았는지 확인
+- [ ] GitHub Deploy Key 개인키와 기타 자격 증명 폐기 또는 제거
+- [ ] AMI 생성 시점과 Git commit SHA, Terraform commit SHA 기록
+- [ ] 서비스 중단 또는 재부팅 영향 확인 후 AMI 생성
+
+### 8.2 로컬 보관 및 복원
+
+기본 AMI 절차의 2~5단계를 반복한다. 최종 서비스 AMI 파일에는 생성 시점, AMI ID, 연결 Snapshot ID, Git commit SHA를 함께 기록한다.
+
+- [ ] Store Image Task 완료
+- [ ] 로컬 다운로드 및 파일 크기 확인
+- [ ] SHA-256 생성 및 별도 보관
+- [ ] S3 재업로드 및 Restore Image Task 완료
+- [ ] 복원 AMI로 임시 EC2 부팅
+- [ ] SSM 접속 및 Docker 서비스 확인
+- [ ] 애플리케이션 컨테이너와 정적 파일 확인
+- [ ] 운영 RDS 연결 및 Health Check 확인
+- [ ] 테스트 완료 후 임시 인스턴스·AMI·Snapshot·임시 S3 정리
+
+AMI는 EC2 서버 환경만 보존한다. RDS 데이터는 별도 백업 절차를 수행한다.
+
+## 9. AWS 삭제 전 데이터 및 포트폴리오 자료 보존
+
+AWS 리소스를 삭제하기 전에 다음 자료를 로컬 암호화 저장소와 GitHub 등 적절한 보관 위치에 확보한다. DB 덤프, Terraform State 및 AMI에는 민감정보가 포함될 수 있으므로 공개 저장소에 올리지 않는다.
+
+| 보존 대상 | 확보 방법 | 보존 확인 |
+|---|---|---|
+| 최종 서비스 AMI | S3 Store Image Task 후 로컬 다운로드 | 파일 크기 및 SHA-256 |
+| AMI 복원 검증 | 로컬 파일 재업로드 후 Restore 및 임시 EC2 부팅 | SSM 접속·Docker·앱 확인 |
+| RDS 최종 상태 | AWS RDS 최종 스냅샷 | Snapshot 상태 및 식별자 |
+| RDS 논리 백업 | PostgreSQL `pg_dump -Fc` | 파일 크기·SHA-256·별도 DB 복원 |
+| Terraform State | S3 Versioning 및 State 객체 백업 | Bootstrap·Production 두 Key 확인 |
+| Terraform 코드 | GitHub 저장소 | 최종 커밋 SHA 및 Plan 결과 |
+| Terraform 출력 | `terraform output` 및 AWS 리소스 목록 | 민감 출력 제외 후 기록 |
+| 학습 데이터 원장 | 최종 Excel 원본 | 파일 크기·SHA-256 |
+| 관계 데이터 | 최종 관계 판정 원장 및 검증 결과 | 최종 채택 11,112쌍 및 검증 보고서 |
+| 음원 | MP3 1,543개 | 용어 1,049개·풀네임 494개·무결성 |
+| 음원 Manifest | `audio_manifest.csv` | 경로·파일 대응 확인 |
+| 시연 데이터 | 필요한 사용자·학습·해금 데이터 SQL Dump | 테스트 DB 복원 및 사용자별 집계 확인 |
+| 인프라 증거 | Terraform Plan, State 리소스 목록, AWS CLI 출력 | 계정 ID·비밀정보 마스킹 |
+| 시연·포트폴리오 | 화면 캡처, 아키텍처, 배포·검증 로그 | 파일명·날짜·설명 정리 |
+
+### 9.1 RDS 논리 백업 예시
+
+운영 DB 연결 정보는 명령행에 비밀번호로 직접 입력하지 않는다. Secrets Manager 또는 안전하게 주입한 환경변수를 사용한다.
+
+```bash
+pg_dump --format=custom --no-owner --no-acl \\
+  --host "$DB_HOST" \\
+  --username "$DB_USER" \\
+  --dbname "$DB_NAME" \\
+  --file connected-it-learning-final.dump
+
+sha256sum connected-it-learning-final.dump \\
+  > connected-it-learning-final.dump.sha256
+```
+
+백업 파일은 별도 테스트 PostgreSQL에 복원해 테이블 수, glossary 행 수, 관계 행 수, 사용자별 학습 기록 및 애플리케이션 readiness를 확인한다. 파일 생성만으로 백업 성공으로 처리하지 않는다.
+
+### 9.2 Terraform State 보존
+
+Bootstrap과 Production State Key가 모두 존재하는지 확인하고 필요한 버전과 최종 커밋 SHA를 기록한다. State에는 리소스 식별자 및 민감한 출력이 들어갈 수 있으므로 접근을 제한하고 공개 저장소에는 올리지 않는다. AWS 리소스를 삭제하기 전에 State와 코드 및 최종 Plan 기록을 먼저 보존한다.
+
+### 9.3 삭제 순서 원칙
+
+1. 포트폴리오·운영 기록 및 민감정보를 제외한 증거 자료 확보
+2. RDS 논리 백업 및 최종 Snapshot 생성
+3. 최종 서비스 AMI 생성·로컬 다운로드·복원 검증
+4. Terraform State 및 코드·출력 기록 보존
+5. 백업 파일 체크섬과 별도 복원 확인
+6. 필요한 자료가 모두 확보된 뒤 승인된 순서로 운영 리소스 정리
+7. State 버킷과 백업 버킷은 다른 자료가 보존되었는지 확인하기 전 삭제하지 않음
