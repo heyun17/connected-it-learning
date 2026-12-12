@@ -1,15 +1,17 @@
 # 개발 계획
 
-## 현재 진행 상태 · 2026-12-11
+## 현재 진행 상태 · 2026-12-12
 
-10월 31일 마감을 목표로 진행했으나 SQLD 시험 준비로 일정이 밀리면서 마지막 주의 데이터 통합, 배포, 마감 작업을 이월했다. 현재 단기 목표는 **12월 11일 금요일 오전까지 실제 데이터로 학습을 시연할 수 있는 배포 환경을 확보**하는 것이다.
+기존 10월 말 마감 계획에서 데이터 통합과 배포 작업이 이월되었다. 12월 11일 실제 데이터와 최종 디자인을 적용한 로컬 시연을 완료했다. 현재 목표는 **AWS 운영 배포와 검증을 마치고, 프로젝트 종료 전에 재현·복구·포트폴리오에 필요한 자료를 로컬에 보존한 뒤 AWS 리소스를 안전하게 정리하는 것**이다.
 
 | 기간 | 진행 내용 |
 | --- | --- |
-| 11월 ~ 12/7 | SQLD 시험 준비와 학습 데이터 정비를 병행 |
-| 12/8 | v239 원장 로컬 적재, 임베딩 모델 비교, 관계 후보 생성 및 의미 판정 진행 |
-| 12/9 | 기존 판정 13,584쌍 복구, 나머지 79쌍 판정 및 전체 그래프 검증 |
-| 12/9 | 제외 2,586쌍 재검토 후 35쌍 복원 결정, AWS 서울 EC2 + Private RDS + 자체 모니터링 및 Terraform/S3 Remote Backend 결정 |
+| 12/8 | v239 원장 적재, 임베딩 모델 비교, 관계 후보 생성 및 의미 판정 |
+| 12/9 | 관계 판정 복구·검증, 제외 후보 재검토 및 35쌍 복원, AWS 아키텍처 확정 |
+| 12/10 | Terraform 운영 인프라 구축, EC2 초기화 자동화, 기본 AMI 백업·복원 검증 |
+| 12/11 | 최종 MP3 연결, 디자인 핸드오프 v4 통합, 인증샷·이벤트 수정 및 로컬 시연 |
+| 12/12 | 데스크톱 개발 환경 복원, AWS CLI·Terraform 설치, 두 Terraform Remote State 연결 및 No changes 확인 |
+| 12/12~15 | 문서화, AWS 애플리케이션 배포, 운영 검증, 포트폴리오 자료 수집, 최종 AMI·DB 백업 및 AWS 정리 예정 |
 
 ### 실제 학습 데이터
 
@@ -18,6 +20,7 @@
 - [x] 애플리케이션 시작 시 자동 데모 시드 적재 제거
 - [x] 실제 데이터 변경 시 증분 동기화 검증
 - [x] 실제 데이터 기준 로그인 및 기본 학습 동작 확인
+- [x] 오디오 경로를 반영한 최종 원장 파일 및 Manifest 확보
 
 ### 관계 데이터
 
@@ -26,48 +29,168 @@
 - [x] 채택 11,077쌍·제외 2,586쌍인 1차 판정 파일 검증
 - [x] 기존 제외 2,586쌍 전수 재검토 및 35쌍 복원 결정
 - [x] 복원 포함 조합 11,112쌍의 그래프 검증. 오류·경고 각 0건
-- [x] 부트캠프 PostgreSQL 관계 11,112행 적재 확인.
-- [ ] 최종 판정 파일의 복원 35쌍 및 강도별 구성과 DB 일치 여부 확인.
+- [x] 부트캠프 PostgreSQL 관계 11,112행 적재 확인
+- [ ] 최종 판정 파일의 복원 35쌍 및 강도별 구성과 DB 일치 여부 재확인
 
-### 운영 인프라 설계
+### 발음 음원
 
-- [x] AWS 서울(ap-northeast-2), VPC 1개, 2 AZ, Public Subnet 2개 및 Private Subnet 2개. EC2 t3.medium (Ubuntu, EBS gp3 20GB) 1대와 Private RDS PostgreSQL db.t4g.micro (gp3 20GB, Single-AZ, Public Access Disabled)를 초기 동일 AZ에 배치한다. 두 Private Subnet은 DB Subnet Group에 포함한다. ALB, Auto Scaling, Multi-AZ, NAT Gateway는 도입하지 않는다. SSM Session Manager 및 IAM Role을 사용하고 SSH 22는 개방하지 않는다. RDS 5432는 EC2 Security Group에서만 허용한다. HTTPS 웹 포트만 외부 공개하고 Grafana는 SSM Port Forwarding으로 접근한다. CloudWatch와 Prometheus, Grafana, Node Exporter, cAdvisor를 병행한다. RDS 자동 백업 및 S3 논리 백업을 계획한다.
-- [x] 최초 Terraform 구축 및 S3 Remote Backend 결정
+- [x] Kokoro 기반 용어·풀네임 음원 생성 및 청취 검수
+- [x] 최종 MP3 1,543개 확정: 용어 1,049개, 풀네임 494개
+- [x] Manifest 경로 누락·중복 및 빈 파일 0건 확인
+- [x] 로컬 정적 파일 경로 연결 및 MP3 재생 확인
+- [x] 부자연스러운 한글·한영 혼용 TTS 항목을 재생 대상에서 제외
+- [ ] AWS 배포 환경에서 전체 음원 경로와 단계별 재생 규칙 검증
 
-## 12월 11일 오전까지 확인할 항목
+### 프론트엔드 및 로컬 시연
 
-- [ ] 적재된 관계 11,112쌍을 최종 판정 파일과 대조하고 필수 / 전체 범위에서 강한 관계 기반 신규 카드 선택을 확인한다.
-- [ ] 실제 데이터로 로그인 → 신규 학습 → 평가 저장 → FSRS 복습 흐름을 검증한다.
-- [x] Bootstrap Terraform으로 State 전용 S3 버킷 생성, Versioning, SSE-S3, Public Access Block, IAM, use_lockfile 설정 및 bootstrap state 원격 이전.
-- [x] infra/terraform/aws에서 VPC, Subnet 4개, Route Table, IGW, Security Group, IAM, EC2/EBS, RDS/DB Subnet Group, 백업 S3 정의. state/secret Git 제외 및 init/fmt/validate/plan/apply 검증.
-- [x] SSM 접속 및 RDS available / 비공개 / 암호화 / 삭제 보호 확인.
-- [ ] EC2에서 실제 RDS 연결 검증. 운영 Compose에서 DB 컨테이너와 의존성 제거, RDS DATABASE_URL 및 환경변수 예시 갱신.
-- [ ] FastAPI 및 자체 모니터링 기동, 실제 용어·관계 RDS 적재, CloudWatch 및 Grafana SSM 포워딩 검증.
-- [ ] 외부에서 서비스 URL과 `/health`에 접속하고 실제 학습을 시연한다. 재접속 및 백엔드 컨테이너 재기동 후에도 학습 기록이 유지되는지 확인한다.
-- [ ] 회귀 테스트와 배포 구성을 확인하고 시연용 화면과 실행 방법을 정리한다.
+- [x] 디자인 핸드오프 v4의 대문, 범위 선택, 내부 화면 디자인 통합
+- [x] 기존 FastAPI 세션·학습 API와 디자인 연결
+- [x] 홈·학습·통계·인증샷·이벤트·설정 화면 통합
+- [x] 인증샷 날짜 자동 설정 및 레이아웃·비율 수정
+- [x] 크리스마스 이벤트 및 오너먼트 화면 구현
+- [x] 로컬 시연용 1단계·2단계·3단계 계정 구성
+- [x] 2026-12-11 로컬 시연 완료
+- [ ] 전체 로컬 학습 흐름 및 자동 회귀 테스트 최종 재실행
+- [ ] 데모 계정의 가상 학습·연속 학습·이벤트 데이터가 운영 데이터와 분리되어 있는지 최종 확인
 
-## 12월 10~11일 추가 작업
+### AWS 인프라 및 Terraform
 
-- [x] Terraform 운영 리소스 35개 생성, 재계획 No changes 확인 및 GitHub 반영 (94157b4).
-- [x] EC2 Docker/Compose/AWS CLI/PostgreSQL Client 설치, SSM 및 GitHub Deploy Key 인증 확인.
-- [x] 기본 AMI 로컬 .bin 백업, 재업로드 및 실제 EC2 부팅 검증, 임시 리소스 삭제.
-- [x] Cloud-init 자동 설치 및 EIP 지연 연결 재시도 검증.
-- [x] [AMI 백업·복원](ami-backup-restore.md) 및 [AWS 인프라 구축 기록](aws-infrastructure.md) 문서화.
-- [x] 최종 MP3 1,543개 (용어 1,049 / 풀네임 494) 생성·수정본 확정, manifest 경로 누락·중복·빈 파일 0건 확인.
-- [x] 발음 보정 원장 별도 파일 작성 및 최종 음원/manifest/review.json OneDrive 복사 (집 PC).
-- [x] 부트캠프 PC에서 최종 원장 확보, 음원 1,543개 배치, DB 경로 연결 및 정적 MP3 재생 확인. GitHub 반영 (5edd53c).
-- [x] 재사용 가능한 audio_sync CLI 작성 (a63cb99).
-- [ ] audio_sync CLI 실행 결과 및 단계별 학습 화면 재생 검증.
-- [ ] 대문 및 내부 화면 최종 디자인 인계, 기존 기능 유지하며 통합 및 회귀 테스트.
+- [x] AWS 서울(ap-northeast-2), VPC 1개, 2 AZ, Public Subnet 2개 및 Private Subnet 2개 구성
+- [x] EC2 t3.medium, Ubuntu 24.04, EBS gp3 20GB 구성
+- [x] Private RDS PostgreSQL 16 계열 db.t4g.micro, Single-AZ, Public Access Disabled 구성
+- [x] RDS 5432를 EC2 보안 그룹에서만 허용하고 SSH 22 미개방, SSM Session Manager 사용
+- [x] Bootstrap Terraform으로 State 전용 S3 버킷 생성 및 Versioning·SSE-S3·Public Access Block·S3 네이티브 Locking 구성
+- [x] 운영 Terraform 리소스 35개 생성 및 GitHub 반영
+- [x] EC2 초기화 user_data/cloud-init 자동화: Git, Docker, Compose, AWS CLI, PostgreSQL Client 설치
+- [x] 초기 부팅 후 도구 설치 완료까지 약 213초 소요 확인
+- [x] EIP 연결 지연 시 네트워크 재시도 동작 확인
+- [x] 기본 EC2 환경의 AMI 로컬 백업, 재업로드, 복원 인스턴스 부팅 및 SSM 접속 확인
+- [x] 데스크톱에서 AWS CLI 인증 및 Terraform 1.17.3 설치
+- [x] 데스크톱에서 Bootstrap·Production Remote State에 연결
+- [x] 두 Terraform 구성의 validate 및 plan 확인. Bootstrap과 Production 모두 No changes
+- [ ] 최종 애플리케이션 배포 후 운영 EC2의 AMI 재생성 및 로컬 보관
+- [ ] 최종 AMI 재업로드·복원·부팅·SSM 접속 재검증
+
+## 최종 배포 및 프로젝트 보존 · 2026-12-12~15
+
+아래 항목은 이번 최종 작업 계획이다. AWS 리소스 삭제는 백업 파일의 로컬 보관과 복원 검증, 포트폴리오 자료 확보가 모두 끝난 뒤 진행한다.
+
+### 1. Git 및 문서화
+
+- [ ] 로컬 Git 변경사항과 미추적 파일 분류
+- [ ] 시연 전용 코드·데이터와 운영 코드를 구분하고 운영 코드에서 시연 우회 제거
+- [ ] README 및 개발 계획 갱신
+- [ ] 기능 명세·아키텍처·설계 결정·데이터 모델 문서 갱신
+- [ ] 발음 음원 제작 문서 및 디자인 통합 문서 갱신
+- [ ] AWS 인프라·AMI·배포·문제 해결 문서 갱신
+- [ ] 로컬 시연 가이드 작성
+- [ ] 포트폴리오 증거 자료 목록 작성
+- [ ] 문서 변경 내용 검토 후 승인받아 Git commit 및 push
+
+### 2. AWS 애플리케이션 배포
+
+- [ ] EC2 IAM Role 및 Secrets Manager 접근 권한 확인
+- [ ] 애플리케이션 전용 PostgreSQL 계정 생성 및 권한 최소화
+- [ ] EC2에서 Private RDS 연결 및 TLS 인증 검증
+- [ ] 운영 환경변수와 비밀정보 구성. 비밀정보는 Git에 포함하지 않음
+- [ ] 운영 Docker Compose에서 로컬 PostgreSQL 서비스 및 의존성 제거
+- [ ] 최신 FastAPI 애플리케이션을 EC2에 배포
+- [ ] 용어·분류·태그·관계 데이터를 RDS에 적재하고 행 수 검증
+- [ ] MP3·폰트·정적 파일 배포 및 접근 확인
+- [ ] 도메인·HTTPS 인증서·리버스 프록시 구성
+- [ ] 외부 서비스 URL 및 `/health` 확인
+
+### 3. 운영 기능 및 모니터링 검증
+
+- [ ] 로그인·사용자 생성·학습 범위 선택
+- [ ] 신규 학습·평가 저장·FSRS 복습 일정 검증
+- [ ] 재접속 및 컨테이너 재기동 후 학습 상태 영속성 검증
+- [ ] 음원 단계별 자동·수동 재생 및 폰트 해금 검증
+- [ ] 인증샷 PNG 저장 및 날짜·레이아웃 확인
+- [ ] 이벤트 및 오너먼트의 정상 운영 규칙 검증
+- [ ] Prometheus Targets 정상 수집 확인
+- [ ] Grafana 대시보드 구성 및 JSON Export
+- [ ] Node Exporter·cAdvisor·FastAPI 메트릭 확인
+- [ ] CloudWatch EC2·RDS 지표 및 필요한 로그 확보
+- [ ] Grafana 관리자 접근은 SSM Port Forwarding으로 제한
+
+### 4. 데이터 백업 및 복구 검증
+
+- [ ] RDS 자동 백업 보존 기간 및 삭제 보호 설정 확인
+- [ ] RDS 최종 스냅샷 생성 계획 수립
+- [ ] PostgreSQL custom-format 논리 백업 생성
+- [ ] SHA-256 체크섬 생성 및 로컬 다운로드
+- [ ] 별도 테스트 DB에 논리 백업 복원
+- [ ] 복원 DB의 용어·관계·사용자 학습 데이터 행 수 검증
+- [ ] 복원 환경의 애플리케이션 연결 및 `/health` 확인
+- [ ] 복구 결과와 백업 시각·파일 크기·체크섬 기록
+
+### 5. 포트폴리오 및 운영 증거 자료 확보
+
+- [ ] 대문·로그인·범위 선택·홈·학습·통계·인증샷·설정·이벤트 화면 캡처
+- [ ] 데스크톱·모바일 반응형 화면 캡처
+- [ ] Terraform Apply 35개 생성 결과 및 No changes 결과 보관
+- [ ] Terraform Remote State·Versioning·Locking 설정 증거 확보
+- [ ] VPC·Subnet·Route·Security Group 구성 캡처
+- [ ] EC2·RDS 구성 및 보안 설정 캡처
+- [ ] SSM 접속 및 EC2 초기화 로그 보관
+- [ ] Prometheus Targets와 Grafana 대시보드 캡처
+- [ ] CloudWatch 지표·로그 확보
+- [ ] AWS Cost Explorer에서 서비스별 실제 비용과 총비용 기록
+- [ ] pytest 및 GitHub Actions 최종 실행 결과 보관
+- [ ] 최종 Git commit SHA 및 배포 버전 기록
+
+### 6. 최종 서비스 AMI 생성 및 로컬 보관
+
+- [ ] 최종 배포 EC2의 서비스 상태 확인
+- [ ] 이미지 생성 전 Deploy Key·개인키·토큰·임시 자격 증명 제거 및 관련 키 폐기
+- [ ] AMI에 운영 비밀정보와 불필요한 사용자 데이터가 포함되지 않는지 점검
+- [ ] 최종 AMI 생성 및 S3 Store Image Task 완료 확인
+- [ ] AMI 파일을 데스크톱 로컬 저장소로 다운로드
+- [ ] 원격 객체와 로컬 파일 크기 비교
+- [ ] 로컬 SHA-256 생성 및 재검증
+- [ ] AMI 메타데이터·AMI ID·Snapshot ID·생성 시각 기록
+- [ ] 로컬 파일 재업로드 및 AMI Restore 수행
+- [ ] 복원 AMI로 임시 EC2 생성, 부팅·SSM 접속·Docker 확인
+- [ ] 테스트 인스턴스·임시 AMI·Snapshot·임시 S3 정리
+- [ ] 최종 AMI 파일과 검증 자료를 암호화된 로컬 저장소에 보관
+
+AMI에는 EC2의 EBS 기반 시스템 디스크만 포함되며 RDS 데이터는 포함되지 않는다. RDS 논리 백업과 스냅샷은 별도로 확보한다. 이미지 생성 전 자격 증명 폐기 및 제거를 확인하고, AMI 자체도 민감 자료로 취급한다.
+
+### 7. AWS 삭제 전 최종 보존 점검
+
+- [ ] GitHub 최종 소스 및 문서 push 확인
+- [ ] Terraform 코드, outputs, 리소스 목록 보관
+- [ ] Terraform State를 암호화해 로컬 보관하고 공개 저장소에서 제외
+- [ ] PostgreSQL 논리 백업 및 SHA-256 보관
+- [ ] RDS 복원 테스트 완료
+- [ ] 최종 AMI 파일·SHA-256·메타데이터 보관
+- [ ] AMI 복원 및 부팅 테스트 완료
+- [ ] Grafana JSON·Prometheus 설정·CloudWatch 자료 보관
+- [ ] 서비스 화면·AWS 구성·비용 증거 자료 보관
+- [ ] 배포·복구·삭제 절차 문서화 완료
+
+### 8. AWS 리소스 정리
+
+- [ ] 최종 보존 점검표 전 항목 확인 후 삭제 승인
+- [ ] RDS 삭제 보호 해제 및 최종 스냅샷 보존 여부 결정
+- [ ] 운영 EC2 및 EBS 정리
+- [ ] Elastic IP 연결 해제 및 반납
+- [ ] RDS 및 불필요한 스냅샷 정리
+- [ ] 임시 AMI 및 연결된 Snapshot 정리
+- [ ] Terraform 관리 VPC·Subnet·Route·Security Group·IAM·백업 S3 정리
+- [ ] Terraform State S3는 다른 리소스 정리 후 별도 최종 단계에서 처리
+- [ ] Bootstrap State 버킷과 Bootstrap 리소스의 보존·삭제 여부 결정 후 처리
+- [ ] 잔여 EBS·Snapshot·EIP·S3·RDS 등 과금 리소스 확인
+- [ ] Cost Explorer에서 삭제 후 잔여 과금 여부 재확인
 
 ## 후속 검증 및 운영
 
 - [ ] 학습 콘텐츠의 선행지식 의존성과 원장 변경이 기존 관계 판정에 미치는 영향을 검토한다.
-- [ ] 실제 발음 MP3, 단계별 재생 규칙, 폰트 문자 커버리지, 폰트·화면 설정 해금 및 데스크톱·모바일 화면을 검증한다.
-- [ ] 개발용 `demo_seed.json` 제거 여부와 실제 데이터 기준 전체 학습 흐름을 최종 점검한다.
-- [ ] RDS 자동 백업·스냅샷, 논리 백업 스크립트의 RDS/S3 전환 및 복구를 검증하고 CloudWatch 알림을 검토한다.
-- [ ] 두 PC에서 동일 원격 State 접근, Locking 및 Versioning 복구 검증. Terraform plan/apply 변경 관리 및 안전한 재현성 검증.
-- [ ] 기능 명세, 아키텍처, 운영 점검·배포 문서와 포트폴리오를 갱신한다.
+- [ ] 최종 학습 데이터 문자 커버리지 및 폰트 표시 범위를 검증한다.
+- [ ] `demo_seed.json` 제거 여부와 개발용 데이터 잔존 여부를 최종 결정한다.
+- [ ] 실제 운영 백업·복구와 모니터링 결과를 문서에 반영한다.
+- [ ] 포트폴리오에 공개할 자료에서 계정 ID, IP, ARN, 도메인, 사용자 데이터 및 기타 민감정보를 마스킹한다.
 
 ## 기존 9~10월 계획과 체크리스트
 
