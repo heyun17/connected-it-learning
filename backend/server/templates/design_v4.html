@@ -624,6 +624,10 @@ button:disabled { cursor: default; }
 
 body[data-loading] .workspace .view:not(#event) { visibility: hidden; }
 #app-status:empty { display: none; }
+/* Completion heading should not retain the global keyboard-focus outline. */
+.completion-title:focus-visible {
+    outline: none;
+}
 </style>
 <style>
 .state-message {
