@@ -18,7 +18,7 @@ AWS 서울 리전(`ap-northeast-2`)에 Terraform으로 인프라를 구축했다
 
 ALB, Auto Scaling, Multi-AZ 및 NAT Gateway는 초기 비용과 규모를 고려해 도입하지 않았다. 두 AZ에 서브넷을 두었지만 EC2와 RDS는 각각 단일 인스턴스이며 현재 고가용성 구성은 아니다.
 
-### 1.2 실제 구축 상태 (2026-12-12)
+### 1.2 초기 구축 상태 (2026-12-12, 이력)
 
 | 항목 | 상태 |
 |---|---|
@@ -193,7 +193,7 @@ nc -vz "$RDS_ENDPOINT" 5432
 
 ## 5. 운영 환경 준비 및 Compose 전환
 
-### 5.1 현재 Compose 상태
+### 5.1 초기 Compose 상태
 
 현재 저장소의 `docker-compose.prod.yml`에는 다음 서비스가 정의되어 있다.
 
@@ -356,7 +356,7 @@ pg_dump --format=custom --no-owner --no-acl \
 sha256sum connected-it-learning.dump > connected-it-learning.dump.sha256
 ```
 
-복구는 운영 DB를 덮어쓰지 않고 별도 테스트 DB에서 수행한다. Endpoint, checksum, 용어·관계 행 수, 사용자 학습 기록 및 `/health`를 확인한다. 현재 RDS 논리 백업 업로드 및 별도 DB 복원은 미완료다.
+복구는 운영 DB를 덮어쓰지 않고 별도 테스트 DB에서 수행한다. Endpoint, checksum, 용어·관계 행 수, 사용자 학습 기록 및 `/health`를 확인한다. 최종 논리 백업은 로컬에 보존하고 별도 PostgreSQL에 복원했다. 실측 결과는 13절을 참조한다.
 
 AMI에는 RDS 데이터가 포함되지 않으므로 AMI와 RDS Snapshot·논리 백업을 각각 보존한다. 상세 절차는 [AMI 백업·복원 매뉴얼](ami-backup-restore.md)을 참조한다.
 
@@ -383,7 +383,7 @@ curl -fsS http://127.0.0.1:8000/health
 
 `prod down`은 Compose 서비스만 중지하며 RDS 인스턴스, RDS 데이터 및 Terraform 리소스를 삭제하지 않는다. 운영 데이터와 백업을 별도로 확인하지 않고 DB 컨테이너 볼륨이나 AWS 리소스를 삭제하지 않는다.
 
-## 10. 최종 운영 검증 체크리스트
+## 10. 운영 검증 계획 체크리스트 (이력; 실제 결과는 13절)
 
 - [ ] SSM 접속 정상
 - [ ] RDS Private 접근 및 전용 DB 계정 연결
@@ -436,3 +436,23 @@ Terraform State 버킷과 PostgreSQL 백업 버킷은 로컬 보존과 복원 �
 - Terraform Plan과 State 조회 결과
 
 인프라 변경은 Terraform Plan을 검토한 뒤 승인한다. 운영 장애 대응 절차와 증거는 [Troubleshooting](troubleshooting.md)에 기록한다.
+
+## 13. 최종 운영 검증 기록 (2026-12-18 KST)
+
+실제 운영 Compose는 backend, Prometheus, Grafana, Node Exporter, cAdvisor의 5개 컨테이너로 구성했다. PostgreSQL은 Private RDS를 사용하고 backend 8000 및 Grafana 3000은 loopback에서 SSM Port Forwarding으로 접근했다. Health Check는 status=ok, database=ok, version=0.7.1이었다.
+
+| 데이터 | 건수 |
+|---|---:|
+| users | 2 |
+| glossary | 1,049 |
+| glossary_links | 11,112 |
+| relation_types | 8 |
+| user_term_progress | 50 |
+| review_logs | 72 |
+| user_unlocks | 9 |
+
+중복 진행 상태, 고아 Review Log, Review 없는 진행 상태, FSRS 상태·평가 및 최신 복습 시각·due 일관성 검사에서 이상 0건을 확인했다. 관계 강도는 강함 5,688, 보통 4,689, 약함 735개다.
+
+Prometheus Target 4개가 UP이었다. Grafana 관측 구간에서 p95 약 4.93ms, 호스트 CPU 약 2~5%, 메모리 약 27~29%였다. 5xx 패널의 No data는 오류 0건을 입증하지 않는다. CloudWatch EC2/RDS 지표를 확인했으나 CloudWatch Logs 그룹은 없었고 Docker 보존 로그를 확인했다. 부하 테스트나 알림 검증은 수행하지 않았다.
+
+PostgreSQL 논리 백업과 AMI 복원 부팅 검증 후 Terraform 운영 35개 및 Bootstrap 6개를 철거했다. 현재 AWS 서비스는 종료 상태다. 공개 HTTPS, 통합 서비스 복원, 전체 기능 회귀는 미실시이며 학습 직후 통계 이동 문제는 후속 과제다.
