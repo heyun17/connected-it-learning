@@ -1,0 +1,180 @@
+{
+  "Subnets": [
+    {
+      "AvailabilityZoneId": "apne2-az1",
+      "MapCustomerOwnedIpOnLaunch": false,
+      "OwnerId": "717418040320",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [],
+      "Tags": [
+        {
+          "Key": "ManagedBy",
+          "Value": "terraform"
+        },
+        {
+          "Key": "Environment",
+          "Value": "production"
+        },
+        {
+          "Key": "Name",
+          "Value": "connected-it-learning-private-primary"
+        },
+        {
+          "Key": "Project",
+          "Value": "connected-it-learning"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-0f0b4ce37cfe64d46",
+      "EnableDns64": false,
+      "Ipv6Native": false,
+      "PrivateDnsNameOptionsOnLaunch": {
+        "HostnameType": "ip-name",
+        "EnableResourceNameDnsARecord": false,
+        "EnableResourceNameDnsAAAARecord": false
+      },
+      "BlockPublicAccessStates": {
+        "InternetGatewayBlockMode": "off"
+      },
+      "SubnetId": "subnet-0f0b4ce37cfe64d46",
+      "State": "available",
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "CidrBlock": "10.24.10.0/24",
+      "AvailableIpAddressCount": 250,
+      "AvailabilityZone": "ap-northeast-2a",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false
+    },
+    {
+      "AvailabilityZoneId": "apne2-az1",
+      "MapCustomerOwnedIpOnLaunch": false,
+      "OwnerId": "717418040320",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [],
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "production"
+        },
+        {
+          "Key": "Project",
+          "Value": "connected-it-learning"
+        },
+        {
+          "Key": "Name",
+          "Value": "connected-it-learning-public-primary"
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "terraform"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-031ddbbd70a9e3eb3",
+      "EnableDns64": false,
+      "Ipv6Native": false,
+      "PrivateDnsNameOptionsOnLaunch": {
+        "HostnameType": "ip-name",
+        "EnableResourceNameDnsARecord": false,
+        "EnableResourceNameDnsAAAARecord": false
+      },
+      "BlockPublicAccessStates": {
+        "InternetGatewayBlockMode": "off"
+      },
+      "SubnetId": "subnet-031ddbbd70a9e3eb3",
+      "State": "available",
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "CidrBlock": "10.24.0.0/24",
+      "AvailableIpAddressCount": 250,
+      "AvailabilityZone": "ap-northeast-2a",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false
+    },
+    {
+      "AvailabilityZoneId": "apne2-az3",
+      "MapCustomerOwnedIpOnLaunch": false,
+      "OwnerId": "717418040320",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [],
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "production"
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "terraform"
+        },
+        {
+          "Key": "Project",
+          "Value": "connected-it-learning"
+        },
+        {
+          "Key": "Name",
+          "Value": "connected-it-learning-private-secondary"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-0a7f6419adf511141",
+      "EnableDns64": false,
+      "Ipv6Native": false,
+      "PrivateDnsNameOptionsOnLaunch": {
+        "HostnameType": "ip-name",
+        "EnableResourceNameDnsARecord": false,
+        "EnableResourceNameDnsAAAARecord": false
+      },
+      "BlockPublicAccessStates": {
+        "InternetGatewayBlockMode": "off"
+      },
+      "SubnetId": "subnet-0a7f6419adf511141",
+      "State": "available",
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "CidrBlock": "10.24.11.0/24",
+      "AvailableIpAddressCount": 251,
+      "AvailabilityZone": "ap-northeast-2c",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false
+    },
+    {
+      "AvailabilityZoneId": "apne2-az3",
+      "MapCustomerOwnedIpOnLaunch": false,
+      "OwnerId": "717418040320",
+      "AssignIpv6AddressOnCreation": false,
+      "Ipv6CidrBlockAssociationSet": [],
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "production"
+        },
+        {
+          "Key": "Project",
+          "Value": "connected-it-learning"
+        },
+        {
+          "Key": "Name",
+          "Value": "connected-it-learning-public-secondary"
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "terraform"
+        }
+      ],
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-06ed8cc3a55d1b1aa",
+      "EnableDns64": false,
+      "Ipv6Native": false,
+      "PrivateDnsNameOptionsOnLaunch": {
+        "HostnameType": "ip-name",
+        "EnableResourceNameDnsARecord": false,
+        "EnableResourceNameDnsAAAARecord": false
+      },
+      "BlockPublicAccessStates": {
+        "InternetGatewayBlockMode": "off"
+      },
+      "SubnetId": "subnet-06ed8cc3a55d1b1aa",
+      "State": "available",
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "CidrBlock": "10.24.1.0/24",
+      "AvailableIpAddressCount": 251,
+      "AvailabilityZone": "ap-northeast-2c",
+      "DefaultForAz": false,
+      "MapPublicIpOnLaunch": false
+    }
+  ]
+}

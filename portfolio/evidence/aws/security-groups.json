@@ -1,0 +1,168 @@
+{
+  "SecurityGroups": [
+    {
+      "GroupId": "sg-03da985df6dc01d2e",
+      "IpPermissionsEgress": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 80,
+          "ToPort": 80,
+          "UserIdGroupPairs": [],
+          "IpRanges": [
+            {
+              "Description": "Ubuntu repositories, container registries and AWS endpoints",
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": []
+        },
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 5432,
+          "ToPort": 5432,
+          "UserIdGroupPairs": [
+            {
+              "UserId": "717418040320",
+              "GroupId": "sg-0ecaf4b95d908a359"
+            }
+          ],
+          "IpRanges": [],
+          "Ipv6Ranges": [],
+          "PrefixListIds": []
+        },
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 443,
+          "ToPort": 443,
+          "UserIdGroupPairs": [],
+          "IpRanges": [
+            {
+              "Description": "Ubuntu repositories, container registries and AWS endpoints",
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": []
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Project",
+          "Value": "connected-it-learning"
+        },
+        {
+          "Key": "Environment",
+          "Value": "production"
+        },
+        {
+          "Key": "Name",
+          "Value": "connected-it-learning-app"
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "terraform"
+        }
+      ],
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "SecurityGroupArn": "arn:aws:ec2:ap-northeast-2:717418040320:security-group/sg-03da985df6dc01d2e",
+      "OwnerId": "717418040320",
+      "GroupName": "connected-it-learning-app",
+      "Description": "HTTPS ingress and application egress",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 443,
+          "ToPort": 443,
+          "UserIdGroupPairs": [],
+          "IpRanges": [
+            {
+              "Description": "Public HTTPS",
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-0ecaf4b95d908a359",
+      "IpPermissionsEgress": [],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "connected-it-learning-db"
+        },
+        {
+          "Key": "Environment",
+          "Value": "production"
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "terraform"
+        },
+        {
+          "Key": "Project",
+          "Value": "connected-it-learning"
+        }
+      ],
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "SecurityGroupArn": "arn:aws:ec2:ap-northeast-2:717418040320:security-group/sg-0ecaf4b95d908a359",
+      "OwnerId": "717418040320",
+      "GroupName": "connected-it-learning-db",
+      "Description": "PostgreSQL ingress from the application security group",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 5432,
+          "ToPort": 5432,
+          "UserIdGroupPairs": [
+            {
+              "UserId": "717418040320",
+              "GroupId": "sg-03da985df6dc01d2e"
+            }
+          ],
+          "IpRanges": [],
+          "Ipv6Ranges": [],
+          "PrefixListIds": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-0d7c632f8d8ee05a6",
+      "IpPermissionsEgress": [
+        {
+          "IpProtocol": "-1",
+          "UserIdGroupPairs": [],
+          "IpRanges": [
+            {
+              "CidrIp": "0.0.0.0/0"
+            }
+          ],
+          "Ipv6Ranges": [],
+          "PrefixListIds": []
+        }
+      ],
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "SecurityGroupArn": "arn:aws:ec2:ap-northeast-2:717418040320:security-group/sg-0d7c632f8d8ee05a6",
+      "OwnerId": "717418040320",
+      "GroupName": "default",
+      "Description": "default VPC security group",
+      "IpPermissions": [
+        {
+          "IpProtocol": "-1",
+          "UserIdGroupPairs": [
+            {
+              "UserId": "717418040320",
+              "GroupId": "sg-0d7c632f8d8ee05a6"
+            }
+          ],
+          "IpRanges": [],
+          "Ipv6Ranges": [],
+          "PrefixListIds": []
+        }
+      ]
+    }
+  ]
+}
