@@ -14,7 +14,7 @@ IT 용어의 이름과 뜻부터 시작해 개념 간 관계를 따라 학습하
 
 ## 학습 데이터와 관계 그래프
 
-현재 기준 원장은 v239 Excel이다.
+현재 기준 원장은 v239 Excel이다. 전체 원장과 관계 판정 데이터는 핵심 콘텐츠 자산으로 공개 저장소에 배포하지 않는다.
 
 | 항목 | 수량 |
 | --- | ---: |
@@ -135,6 +135,14 @@ AWS에서 FastAPI 0.7.1과 Private RDS PostgreSQL을 연결하고 SSM Port Forwa
 
 관계 비율은 학습 순서의 구조적 지표이며 실제 학습 효과를 입증하지 않는다. Prometheus·Grafana·CloudWatch 지표를 확인했으며 공개 도메인/HTTPS, 통합 복원 서비스 테스트는 수행하지 않았다. 학습 직후 통계 화면 이동 문제는 후속 과제로 남았다. AWS 운영은 종료했으며 현재 시연은 로컬 환경을 사용한다.
 
+### 대표 운영 증빙
+
+![Docker 서비스 및 Health Check](portfolio/evidence/aws/01-docker-service-health.jpg)
+
+![Grafana 운영 모니터링](portfolio/evidence/monitoring/03-grafana-active.jpg)
+
+[전체 구축·검증·백업·복원 증빙 보기](docs/portfolio-evidence.md)
+
 ## 로컬 실행
 
 사전 준비: Git, Docker Desktop 및 Docker Compose.
@@ -175,5 +183,5 @@ Invoke-RestMethod http://localhost:8000/health
 
 ### 시연 및 포트폴리오
 - [시연 가이드](docs/demo-guide.md)
-- 포트폴리오 증거 자료는 공개 전 민감정보 검수 대상이다.
+- [포트폴리오 증빙 자료 — 스크린샷 23개 및 AWS CLI JSON 8개](docs/portfolio-evidence.md)
 - [개발 기록 블로그](https://heyunctl.tistory.com/)
