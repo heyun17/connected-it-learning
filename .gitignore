@@ -51,3 +51,8 @@ backend/data/generated/
 backups/
 *.dump
 *.dump.sha256
+
+# Private learning content and experimental artifacts
+/backend/data/*.xlsx
+/portfolio/experiments/
+*.bin.sha256
