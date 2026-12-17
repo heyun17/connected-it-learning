@@ -1,9 +1,9 @@
 # AWS 인프라 구축 및 검증 기록
 
-기준일: 2026-12-12  
+최종 갱신: 2026-12-18 KST (초기 구축 기록: 2026-12-12)  
 인프라 구현 기준 커밋: [94157b4](https://github.com/heyun17/connected-it-learning/commit/94157b4)
 
-이 문서는 Connected IT Learning의 AWS 인프라 설계, Terraform 구축 결과, EC2 초기화 자동화, 접근 제어 및 백업·복원 검증을 기록한다. **인프라 구축 완료와 애플리케이션 운영 배포 완료는 구분한다.** 현재 Terraform으로 AWS 리소스는 구축했지만, 최종 FastAPI 배포와 RDS 연결·운영 데이터 적재는 별도 작업이다.
+이 문서는 Connected IT Learning의 AWS 인프라 설계, Terraform 구축 결과, EC2 초기화 자동화, 접근 제어 및 백업·복원 검증을 기록한다. **인프라 구축 완료와 애플리케이션 운영 배포 완료는 구분한다.** 이후 FastAPI 배포 및 RDS 연결을 검증하고 AWS 리소스를 철거했다. 초기 구축 기록과 최종 결과를 구분한다.
 
 관련 문서:
 - [Terraform 실행 안내](../infra/terraform/README.md)
@@ -264,7 +264,7 @@ RDS PostgreSQL
 Private RDS endpoint
 ```
 
-### 6.3 현재 완료와 미완료 구분
+### 6.3 초기 구축 당시 완료와 미완료 구분
 
 | 항목 | 상태 |
 |---|---|
@@ -340,7 +340,7 @@ Deploy Key, 개인 키, 토큰 및 운영 비밀정보가 AMI에 포함되지 �
 
 추가로 Terraform의 AMI 조회는 Canonical 소유자 ID로 제한한다. 자체 복원 AMI를 직접 조회·사용하려면 별도의 입력 로직 변경이 필요하다.
 
-## 10. 구축 및 검증 결과 요약
+## 10. 초기 구축 및 검증 결과 요약 (2026-12-12)
 
 | 영역 | 결과 |
 |---|---|
@@ -361,7 +361,7 @@ Deploy Key, 개인 키, 토큰 및 운영 비밀정보가 AMI에 포함되지 �
 | RDS 논리 백업·복원 | 미완료 |
 | 운영 모니터링·알림 | 미완료 |
 
-## 11. 미완료 작업
+## 11. 초기 구축 당시 후속 작업 계획 (이력)
 
 최종 서비스 운영 및 AWS 정리 전에 다음 항목을 수행한다.
 
@@ -379,3 +379,20 @@ Deploy Key, 개인 키, 토큰 및 운영 비밀정보가 AMI에 포함되지 �
 - [ ] AWS 삭제 전 Terraform State, DB 백업, AMI 및 포트폴리오 증거 자료 보존 확인
 
 AWS 배포와 정리 작업의 순서는 [개발 계획](plan.md) 및 [배포·운영 절차](deployment-operations.md)를 기준으로 진행한다.
+
+## 12. 최종 운영 및 철거 기록 (2026-12-18 KST)
+
+실제 운영은 EC2 t3.medium, 암호화 gp3 20GB, Private RDS db.t4g.micro PostgreSQL 16 계열 20GB, SSM 접속 구조에서 수행했다. FastAPI 0.7.1은 RDS TLS verify-full로 연결했다. 공개 도메인·HTTPS는 도입하지 않았다.
+
+운영 검증 후 PostgreSQL 논리 백업과 최종 AMI를 로컬에 보존하고 각각 독립 DB 복원 및 EC2 복원 부팅을 검증했다. RDS 수동 스냅샷은 생성 확인 후 철거 과정에서 삭제했다.
+
+| 철거 단계 | 결과 |
+|---|---|
+| Production Terraform | 35개 삭제, State 비어 있음 |
+| Bootstrap State | S3에서 로컬로 이전, 6개 유지 확인 |
+| State S3 객체 | 객체 버전 24개, 삭제 마커 17개 제거 |
+| Bootstrap Terraform | 6개 삭제, State 비어 있음 |
+| 설정 복구 | 임시 삭제 보호 및 Backend 변경 원상복구 |
+| 잔존 리소스 | EC2, EBS, EBS Snapshot, AMI, EIP, RDS, RDS Snapshot, 자동 백업, S3, NAT, VPC Endpoint, 프로젝트 VPC, LB, Secrets Manager, CloudWatch Logs 모두 0개 |
+
+잔존 검증은 서울 리전 및 계정 전체 S3 범위다. 다른 리전이나 지연 청구의 부재를 보장하지 않는다. 운영 인프라는 현재 존재하지 않으며 재배포 시 Bootstrap부터 다시 구축해야 한다.
