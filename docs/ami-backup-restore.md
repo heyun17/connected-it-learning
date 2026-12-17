@@ -7,7 +7,7 @@ EC2 기본 서버 환경을 AMI로 보존하고, AWS S3를 경유해 로컬 PC�
 | 구분 | 목적 | 상태 |
 |---|---|---|
 | 기본 환경 AMI | Ubuntu 및 초기 서버 도구가 설치된 EC2 환경 보존 | 2026-12-10 백업·복원 검증 완료 |
-| 최종 서비스 AMI | 최종 애플리케이션 배포 후 서버 상태 보존 | AWS 앱 배포 후 생성 예정 |
+| 최종 서비스 AMI | 최종 애플리케이션 배포 후 서버 상태 보존 | 2026-12-17~18 로컬 백업 및 복원 부팅 검증 완료 |
 
 ## 준비 및 보안
 
@@ -131,7 +131,7 @@ describe-volumes, describe-snapshots, list-buckets로 삭제를 확인한다. �
 참고: [AWS AMI Store and Restore](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-store-restore.html), [Terraform 구축 절차](../infra/terraform/README.md).
 
 
-## 8. 최종 서비스 AMI 생성 절차
+## 8. 최종 서비스 AMI 생성 절차 (계획 체크리스트; 실측 결과는 10절)
 
 기본 환경 AMI와 최종 서비스 AMI는 목적이 다르다. 최종 서비스 AMI는 최신 FastAPI 애플리케이션과 정적 리소스를 EC2에 배포하고, RDS 연결 및 핵심 서비스 검증을 마친 후 별도로 생성한다.
 
@@ -212,3 +212,24 @@ Bootstrap과 Production State Key가 모두 존재하는지 확인하고 필요�
 5. 백업 파일 체크섬과 별도 복원 확인
 6. 필요한 자료가 모두 확보된 뒤 승인된 순서로 운영 리소스 정리
 7. State 버킷과 백업 버킷은 다른 자료가 보존되었는지 확인하기 전 삭제하지 않음
+
+## 10. 최종 백업 및 복원 실측 기록 (2026-12-17~18 KST)
+
+| 항목 | 결과 |
+|---|---|
+| PostgreSQL custom-format dump | 797,674 bytes, SHA-256 일치 |
+| 독립 PostgreSQL 16 복원 | pg_restore 종료 코드 0, 8개 집계 일치 |
+| RDS 최종 스냅샷 | 암호화 20GiB, available 확인 후 철거 시 삭제 |
+| 최종 서비스 AMI 파일 | 4,740,438,191 bytes (약 4.42 GiB) |
+| AMI SHA-256 | 생성 및 재검증 일치 |
+| AMI 재업로드 및 Restore | 성공 |
+| 복원 EC2 | t3.medium, 상태 검사 정상, SSM 접속 성공 |
+| 복원 루트 EBS | gp3 20GiB, 암호화 재적용 확인 |
+| 복원 서버 | Docker 29.10.2, Compose 5.8.1, 이미지 5개 및 정적 파일 확인 |
+| Terraform State | Production 및 Bootstrap 로컬 백업 확보 |
+
+복원 테스트 보안 그룹은 HTTPS 송신만 허용하여 운영 RDS 접근을 차단했다. 따라서 backend readiness는 확인하지 않았으며 독립 DB 복원과 AMI 부팅을 통합 서비스 복원 성공으로 해석하지 않는다. 복원 서버 Git HEAD는 bc88b84였지만 최종 UI 수정 CSS는 실제 파일에서 확인했다.
+
+최종 AMI는 기존 백업 S3를 경유해 로컬 다운로드 후 별도 객체로 재업로드했다. 복원 이미지의 암호화 속성은 원본과 달라 EC2 생성 시 루트 EBS 암호화를 명시했다. 임시 복원 리소스, 원본 AMI 및 스냅샷, 백업 버킷, 상태 저장 버킷을 철거했다.
+
+로컬 보존 파일에는 AMI, dump, 각각의 SHA-256, 두 Terraform State 및 관계 적재 SQL이 포함된다. AMI에는 운영 환경변수 파일이 존재하므로 민감 자료로 취급한다. 저장소 암호화 및 자격 증명 폐기 여부는 확인되지 않았다. 공개 저장소에 업로드하지 않고 접근 제한 및 필요한 자격 증명 회전을 수행해야 한다.
