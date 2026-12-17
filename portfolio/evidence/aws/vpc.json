@@ -1,0 +1,43 @@
+{
+  "Vpcs": [
+    {
+      "OwnerId": "717418040320",
+      "InstanceTenancy": "default",
+      "CidrBlockAssociationSet": [
+        {
+          "AssociationId": "vpc-cidr-assoc-0006eb74874998f24",
+          "CidrBlock": "10.24.0.0/16",
+          "CidrBlockState": {
+            "State": "associated"
+          }
+        }
+      ],
+      "IsDefault": false,
+      "Tags": [
+        {
+          "Key": "Environment",
+          "Value": "production"
+        },
+        {
+          "Key": "ManagedBy",
+          "Value": "terraform"
+        },
+        {
+          "Key": "Name",
+          "Value": "connected-it-learning"
+        },
+        {
+          "Key": "Project",
+          "Value": "connected-it-learning"
+        }
+      ],
+      "BlockPublicAccessStates": {
+        "InternetGatewayBlockMode": "off"
+      },
+      "VpcId": "vpc-03e3761d54fca89aa",
+      "State": "available",
+      "CidrBlock": "10.24.0.0/16",
+      "DhcpOptionsId": "dopt-071e1aaf126bc098b"
+    }
+  ]
+}
