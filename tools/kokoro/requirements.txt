@@ -1,0 +1,5 @@
+gradio
+numpy
+soundfile
+kokoro
+openpyxl

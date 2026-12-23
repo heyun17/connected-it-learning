@@ -1,0 +1,15 @@
+[
+  {
+    "term_id": "1001",
+    "kind": "term",
+    "display_text": "Example Term",
+    "audio_path": "term/1001.mp3",
+    "old_tts": "Example Term",
+    "new_tts": "Example Term",
+    "retry_v1_tts": "Example Term",
+    "phonemes": "ɪɡˈzæmpəl tɜːrm",
+    "note": "Synthetic example only",
+    "action": "retry_v3",
+    "tts_text": "Example Term"
+  }
+]
