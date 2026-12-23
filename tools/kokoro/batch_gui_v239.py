@@ -8,17 +8,16 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+ROOT = Path(os.environ.get("KOKORO_ROOT", Path(__file__).resolve().parents[2])).resolve()
+os.chdir(ROOT)
+os.environ.setdefault("HF_HOME", str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts" / "gradio_v5"))
+
 import gradio as gr
 import numpy as np
 import soundfile as sf
 from kokoro import KPipeline
 from openpyxl import load_workbook
-
-
-ROOT = Path(__file__).resolve().parents[2]
-os.chdir(ROOT)
-os.environ["HF_HOME"] = str(ROOT)
-sys.path.insert(0, str(ROOT / "scripts" / "gradio_v5"))
 
 from tts_core import VOICES, get_lang_code
 
