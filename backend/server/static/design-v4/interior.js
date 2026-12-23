@@ -424,6 +424,27 @@ function renderCard(response) {
   if (response.previous_rating != null) showAnswer();
   else playStagePronunciations();
 }
+const richTextTags = new Set(['DIV','BR','CODE','PRE','STRONG','B','TABLE','TBODY','TR','TD']);
+function renderRichText(target, value) {
+  if (!/[<&]/.test(value)) {
+    target.textContent = value;
+    return;
+  }
+  // Rebuild only the known glossary tags without attributes; everything else stays plain text.
+  const copy = (source, parent) => source.childNodes.forEach(node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      parent.append(node.data);
+    } else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','TEMPLATE'].includes(node.tagName)) {
+      const next = richTextTags.has(node.tagName) ? document.createElement(node.tagName) : null;
+      if (next?.tagName === 'CODE') next.style.whiteSpace = 'pre-wrap';
+      if (next?.tagName === 'TD') next.style.paddingRight = '1.2em';
+      copy(node, next || parent);
+      if (next) parent.append(next);
+    }
+  });
+  target.replaceChildren();
+  copy(new DOMParser().parseFromString(value, 'text/html').body, target);
+}
 function syncCardDisplay() {
   const data = current.term;
   if (!data) return;
@@ -437,10 +458,10 @@ function syncCardDisplay() {
   });
   const values = {...data, common_usage:data.common_usage.join(' · '), usage_example:data.usage_example.join(' · ')};
   const paragraphs = displayFields.flatMap(([key]) => {
-    if (!visible[key] || !values[key]) return [];
+    if (key === 'full_name' || !visible[key] || !values[key]) return [];
     const paragraph = document.createElement('p');
     paragraph.dataset.field = key;
-    paragraph.textContent = values[key];
+    renderRichText(paragraph, values[key]);
     const label = key === 'common_usage' ? '사용처' : key === 'usage_example' ? '예시' : '';
     if (!label) return [paragraph];
     const group = document.createElement('section');

@@ -242,7 +242,7 @@ function drawPoster(background, accent) {
   context.lineTo(739, 868);
   context.stroke();
   text('오늘의 연결', koreanBold, 54, 883, 24);
-  text(linkedTerms, sans, 54, 925, 47, 658);
+  text(linkedTerms, /[\uac00-\ud7a3]/.test(linkedTerms) ? sans : '400 100px "Poster Display", "Poster Sans", sans-serif', 54, 925, 47, 658);
   text(relation, korean, 54, 1000, 26, 972);
 }
 
