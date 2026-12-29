@@ -10,7 +10,7 @@
 - 배포·운영 절차: `docs/deployment-operations.md`
 - AWS 인프라 구축 증거: `docs/aws-infrastructure.md`
 
-구현 완료, 인프라 구축 완료, AWS 애플리케이션 배포 완료는 서로 다른 상태로 구분한다.
+구현·인프라 구축·AWS 애플리케이션 배포·검증 결과를 구분한다. AWS 운영 검증과 백업·철거는 2026-12-18 완료했으며, 현재 시연은 로컬 환경을 사용한다.
 
 ## 2. 전체 시스템 구조
 
@@ -47,9 +47,9 @@ PostgreSQL
 | 로컬 개발 | Docker Compose / FastAPI | Docker Compose / PostgreSQL | 구현 및 실행 확인 |
 | 자동 테스트 | pytest 격리 테스트 컨테이너 | SQLite | 테스트 환경 구성 |
 | 로컬 시연 | FastAPI / 최종 디자인 v4 | 로컬 PostgreSQL | 2026-12-11 시연 완료 |
-| AWS 운영 대상 | EC2 / Docker Compose | Private RDS PostgreSQL | 인프라 구축 완료, 앱 배포 및 RDS 연결 검증 대기 |
+| AWS 운영 당시 | EC2 / Docker Compose | Private RDS PostgreSQL | 배포·RDS 연결 검증 완료, 2026-12-18 운영 종료 |
 
-DB 접속 대상은 `DATABASE_URL` 환경변수로 분리한다. 로컬 Compose의 PostgreSQL과 AWS RDS는 서로 다른 데이터베이스 인스턴스이며, AWS RDS가 구축되었다는 사실만으로 애플리케이션이 RDS를 사용 중인 것은 아니다.
+DB 접속 대상은 `DATABASE_URL` 환경변수로 분리한다. 로컬 Compose의 PostgreSQL과 AWS RDS는 별도 인스턴스이며, AWS 운영 당시 FastAPI는 Private RDS에 TLS `verify-full`로 연결했다.
 
 ## 3. Backend 구조
 
@@ -227,7 +227,7 @@ PostgreSQL
 - 기존 `term_id`를 유지해 사용자 학습 상태와 관계 참조를 보존한다.
 - 학습 콘텐츠 의존성 검증과 최종 원장 확정은 DB 적용과 구분해 관리한다.
 
-v239 원장 기준 전체 1,049개, 필수 605개를 사용한다. 로컬 PostgreSQL의 원장 동기화 및 분류·태그 적재를 확인했다. 운영 RDS로의 최종 데이터 적재는 별도 배포 작업이다.
+v239 원장 기준 전체 1,049개, 필수 605개를 사용한다. 로컬 PostgreSQL의 원장 동기화 및 분류·태그 적재를 확인했다. 운영 RDS에도 최종 용어 1,049개를 적재하고 행 수를 확인했다.
 
 ## 7. 관계 데이터 생성 및 검증 파이프라인
 
@@ -269,7 +269,7 @@ v239 기준 후보 13,663쌍의 의미 판정과 제외 후보 전수 재검토�
 | 복원 기준 그래프 오류 | 0건 |
 | 복원 기준 그래프 경고 | 0건 |
 
-Gemini Embedding 2는 Recall@K 비교로 선정했다. 임베딩 캐시를 재사용하며 일반 학습 요청마다 임베딩이나 외부 LLM API를 호출하지 않는다. 최종 관계 11,112행은 부트캠프 로컬 PostgreSQL에 적재된 것을 확인했다. 운영 RDS 적재 및 AWS 배포 환경의 관계 기반 학습 검증은 남아 있다.
+Gemini Embedding 2는 Recall@K 비교로 선정했다. 임베딩 캐시를 재사용하며 일반 학습 요청마다 임베딩이나 외부 LLM API를 호출하지 않는다. 최종 관계 11,112행은 부트캠프 로컬 PostgreSQL에 적재된 것을 확인했다. 운영 RDS에서도 관계 11,112행을 확인했다. 필수 범위 인접 강관계 비율은 44.44% → 95.96%, 전체 범위는 47.47% → 96.97%였다. 이는 학습 순서의 구조적 검증 결과이며 실제 학습 효과를 입증하지 않는다.
 
 ## 8. Frontend 및 정적 리소스
 
@@ -343,7 +343,7 @@ pytest는 개발자 로컬 PostgreSQL과 분리된 테스트 DB를 사용한다.
 
 ### 10.1 실제 구축 구성
 
-AWS 서울 리전(`ap-northeast-2`)에 Terraform으로 인프라를 구축했다.
+AWS 서울 리전(`ap-northeast-2`)에 Terraform으로 아래 인프라를 구축하고 운영 검증 후 철거했다.
 
 ```text
 AWS Seoul (ap-northeast-2)
@@ -387,7 +387,7 @@ AWS Seoul (ap-northeast-2)
 | Admin Access | SSM Session Manager |
 | SSH | TCP 22 인바운드 미개방 |
 
-두 Private Subnet은 RDS DB Subnet Group에 포함하지만 RDS 인스턴스는 Single-AZ로 배치한다. 따라서 Multi-AZ 고가용성 구성은 아니다. ALB, Auto Scaling, NAT Gateway는 초기 구성에 포함하지 않았다.
+두 Private Subnet은 RDS DB Subnet Group에 포함하지만 RDS 인스턴스는 Single-AZ로 배치했다. 따라서 Multi-AZ 고가용성 구성은 아니다. ALB, Auto Scaling, NAT Gateway는 초기 구성에 포함하지 않았다.
 
 ### 10.2 인프라 구축과 애플리케이션 배포 상태 구분
 
@@ -400,54 +400,38 @@ AWS Seoul (ap-northeast-2)
 | RDS·DB Subnet Group | Terraform 구축 완료 |
 | State 및 백업용 S3 버킷 | Terraform 구축 완료 |
 | SSM Online 및 접속 | 확인 완료 |
-| EC2에서 운영 앱 기동 | 최종 배포 검증 전 |
-| FastAPI에서 RDS 연결 | 검증 전 |
-| 운영 RDS에 최종 데이터 적재 | 검증 전 |
-| 외부 HTTPS 서비스 | 검증 전 |
-| AWS 환경 모니터링 | 검증 전 |
+| EC2에서 운영 앱 기동 | FastAPI 0.7.1 배포 및 `/health` 정상 확인 |
+| FastAPI에서 RDS 연결 | TLS `verify-full` 연결 확인 |
+| 운영 RDS에 최종 데이터 적재 | 용어 1,049개·관계 11,112개 확인 |
+| 외부 HTTPS 서비스 | 미구축, SSM Port Forwarding으로 시연 |
+| AWS 환경 모니터링 | Prometheus·Grafana 및 CloudWatch EC2/RDS 지표 확인 |
+| 운영 종료 | Production 35개·Bootstrap 6개 철거 완료 |
 
 **RDS 인스턴스가 EC2 안에 설치된 것은 아니다.** EC2와 RDS는 같은 VPC 안의 별도 AWS 관리 리소스이며, EC2의 FastAPI 컨테이너가 VPC 내부 네트워크를 통해 RDS endpoint의 TCP 5432로 접속하는 구조다.
 
 ### 10.3 네트워크 및 접근 제어
 
 ```text
-Internet
-   │
-   ▼
-Internet Gateway
-   │
+Administrator / Demo Browser
+   │ AWS Systems Manager / SSM Port Forwarding
    ▼
 Public EC2 / Elastic IP
-   │
-   ├─ Web traffic (HTTPS 적용·검증 단계)
-   │
-   └─ VPC internal TCP 5432
-          │
-          ▼
-      RDS Security Group
-          │
-          ▼
-      Private RDS PostgreSQL
-
-Administrator
-   │
-   ▼
-AWS Systems Manager
-   │
-   ▼
-SSM Session Manager
-   │
-   ▼
-EC2
+   ├─ FastAPI 127.0.0.1:8000
+   ├─ Grafana 127.0.0.1:3000
+   └─ FastAPI → VPC internal TCP 5432 / TLS
+                  │
+                  ▼
+              RDS Security Group
+                  │
+                  ▼
+              Private RDS PostgreSQL
 ```
 
-- RDS는 Public Access를 비활성화한다.
-- RDS TCP 5432는 애플리케이션 EC2 Security Group에서만 허용한다.
-- SSH TCP 22 인바운드는 개방하지 않는다.
-- 관리자 접속은 SSM Session Manager와 EC2 IAM Role을 사용한다.
-- Grafana는 SSM Port Forwarding으로 접근하도록 설계한다.
-- Prometheus 및 Exporter 포트는 인터넷에 공개하지 않는다.
-- HTTPS 인증서·도메인·리버스 프록시의 최종 운영 검증은 배포 단계에서 수행한다.
+- RDS Public Access 비활성화, TCP 5432는 애플리케이션 EC2 Security Group에서만 허용했다.
+- SSH TCP 22 인바운드는 개방하지 않고 IAM Role과 SSM Session Manager를 사용했다.
+- Backend와 Grafana는 loopback에서 SSM Port Forwarding으로 접근했다.
+- Prometheus 및 Exporter 포트는 인터넷에 공개하지 않았다.
+- Security Group의 TCP 443 허용과 실제 HTTPS 서비스 제공은 구분한다. 공개 도메인·TLS 인증서·리버스 프록시는 구축하지 않았다.
 
 ## 11. Docker Compose 및 운영 DB 경계
 
@@ -461,34 +445,24 @@ docker-compose.yml
 
 로컬 개발과 오프라인 시연은 Docker Compose의 PostgreSQL을 사용한다.
 
-### 11.2 운영 목표 Compose
-
-운영 목표 서비스는 다음과 같다.
+### 11.2 AWS 운영 당시 Compose
 
 ```text
-docker-compose.prod.yml
-├─ backend
+EC2 / Docker Compose
+├─ backend (FastAPI) ──→ Private RDS PostgreSQL
 ├─ prometheus
 ├─ grafana
 ├─ node-exporter
 └─ cadvisor
 ```
 
-운영 DB는 Private RDS로 분리하고 운영 Compose에서 PostgreSQL 컨테이너를 제거해야 한다. 그러나 현재 저장소의 `docker-compose.prod.yml`에는 `database` PostgreSQL 서비스와 Backend의 해당 서비스 의존성이 남아 있다. 따라서 RDS 전환용 Compose 및 환경변수 설정은 아직 완료된 것으로 간주하지 않는다.
+실제 AWS 운영 환경에서는 PostgreSQL 컨테이너를 제외하고 위 5개 서비스를 실행했다. FastAPI의 `DATABASE_URL`은 Private RDS를 대상으로 설정했고 TLS `verify-full` 및 `/health` 정상 응답을 확인했다. Backend와 Grafana는 loopback에서 접근했다.
 
-운영 전환 시 다음을 확인한다.
-
-- Backend의 `DATABASE_URL`을 RDS endpoint로 지정
-- 앱 전용 DB 계정 및 최소 권한 적용
-- Secrets Manager에서 필요한 자격 증명 조회
-- RDS CA 및 TLS 인증서 검증
-- 운영 Compose에서 database 서비스 및 depends_on 제거
-- Backend healthcheck가 RDS readiness를 확인
-- 개발 Compose의 PostgreSQL은 그대로 유지
+현재 저장소의 `docker-compose.prod.yml`은 컨테이너 DB 구성을 유지하며 `database` 서비스와 Backend의 해당 의존성이 남아 있다. 따라서 이 파일 자체를 AWS에서 검증된 5개 서비스 구성과 동일하다고 간주하지 않는다. AWS 재배포 시 RDS 연결용 Compose 및 비밀정보 설정을 다시 적용하고 검증해야 한다. 로컬 개발 Compose의 PostgreSQL은 유지한다.
 
 ## 12. 모니터링 구조
 
-목표 모니터링 구조:
+AWS 운영 당시 모니터링 구조:
 
 ```text
 EC2 / RDS ───────────────────────→ CloudWatch
@@ -502,15 +476,15 @@ cAdvisor ────────────────┘                    
 
 | 구성 | 역할 | 운영 검증 상태 |
 | --- | --- | --- |
-| CloudWatch | EC2·RDS 인프라 지표 및 로그 | AWS 환경 최종 수집 확인 필요 |
-| Prometheus | 메트릭 수집 및 시계열 저장 | 배포 환경 검증 필요 |
-| Grafana | 대시보드 시각화 | 배포 환경 검증 필요 |
-| Node Exporter | 호스트 CPU·메모리·파일시스템 | 배포 환경 검증 필요 |
-| cAdvisor | 컨테이너 자원 상태 | 배포 환경 검증 필요 |
-| Docker healthcheck | 컨테이너 상태 확인 | Compose 설정에 정의 |
-| FastAPI `/health` | 애플리케이션 및 DB readiness | 로컬 정상 응답 확인 |
+| CloudWatch | EC2·RDS 인프라 지표 | EC2/RDS 지표 확인, Logs 그룹 미구성 |
+| Prometheus | 메트릭 수집 및 시계열 저장 | Target 4개 UP |
+| Grafana | 대시보드 시각화 | SSM 접근 및 대시보드 지표 확인 |
+| Node Exporter | 호스트 CPU·메모리·파일시스템 | Target UP, 호스트 CPU·메모리 지표 확인 |
+| cAdvisor | 컨테이너 자원 상태 | Target UP |
+| Docker healthcheck | 컨테이너 상태 확인 | Backend 정상 확인 |
+| FastAPI `/health` | 애플리케이션 및 DB readiness | 로컬·AWS RDS 연결 상태에서 정상 응답 확인 |
 
-FastAPI 요청량·응답 시간·오류 메트릭과 CloudWatch 알림은 실제 AWS 배포 환경에서 수집·동작 여부를 검증한 뒤 완료 처리한다.
+Grafana 관측 구간에서 p95 응답 시간 약 4.93ms, 호스트 CPU 약 2~5%, 메모리 약 27~29%를 확인했다. 5xx 패널의 No data는 오류 0건을 입증하지 않는다. CloudWatch Logs 대신 Docker 보존 로그를 확인했으며 부하 테스트 및 알림 검증은 수행하지 않았다.
 
 ## 13. Health Check
 
@@ -522,7 +496,7 @@ FastAPI 요청량·응답 시간·오류 메트릭과 CloudWatch 알림은 실�
 {"status":"ok","database":"ok","version":"0.7.1"}
 ```
 
-DB 연결 실패 시 HTTP 503과 `status=degraded`, `database=unavailable` 상태를 반환한다. Docker Backend healthcheck도 이 endpoint를 사용한다. 로컬에서 정상 응답을 확인했으며, 운영 RDS를 연결한 상태의 readiness 검증은 배포 후 수행한다.
+DB 연결 실패 시 HTTP 503과 `status=degraded`, `database=unavailable` 상태를 반환한다. Docker Backend healthcheck도 이 endpoint를 사용한다. 로컬 환경과 AWS 운영 RDS 연결 상태 모두에서 `status=ok`, `database=ok`, `version=0.7.1`을 확인했다.
 
 ## 14. Infrastructure as Code 및 Remote State
 
@@ -547,7 +521,7 @@ infra/terraform/
    └─ backend.hcl (로컬 비공개 설정)
 ```
 
-두 State는 동일한 전용 S3 버킷의 서로 다른 key를 사용한다.
+운영 당시 두 State는 동일한 전용 S3 버킷의 서로 다른 key를 사용했다.
 
 | 구분 | Bucket | Key |
 | --- | --- | --- |
@@ -581,7 +555,7 @@ State 버킷 구성:
 
 Terraform Plan에서 기존 EC2가 최신 AMI로 교체되는 계획이 발생했다. 운영 EC2에 사용된 Canonical Ubuntu AMI `ami-05df49a0c77d88a32`를 로컬 비공개 `terraform.tfvars`의 `ubuntu_ami_id`로 고정한 뒤 Production Plan에서 No changes를 확인했다. AMI가 새로 출시되었다는 이유만으로 기존 EC2가 교체되지 않도록 운영 AMI를 명시적으로 관리한다.
 
-Terraform은 인프라 생명주기를, Docker Compose는 애플리케이션과 모니터링 실행을 담당한다. 실제 변경은 Plan 검토와 별도 승인 후 Apply한다.
+Terraform은 인프라 생명주기를, Docker Compose는 애플리케이션과 모니터링 실행을 담당한다. 실제 변경은 Plan 검토와 별도 승인 후 Apply한다. 최종 백업·복원 검증 이후 Production 35개 및 Bootstrap 6개 관리 리소스를 철거하고 각 State가 비어 있음을 확인했다. 두 State의 로컬 백업을 확보했으며, 재배포 시 Bootstrap부터 다시 구축해야 한다.
 
 ## 15. EC2 초기화 자동화 및 AMI
 
@@ -609,26 +583,27 @@ Terraform `user_data`에 `infra/terraform/aws/bootstrap-ec2.sh`를 연결해 Ubu
 
 213초는 AMI 생성 시간이나 Terraform 전체 성능이 아니라 해당 EC2의 cloud-init 기반 초기화 스크립트가 도구 설치를 완료하는 데 걸린 시간이다.
 
-### 15.2 기본 환경 AMI 백업·복원
+### 15.2 기본 환경 및 최종 서비스 AMI 백업·복원
 
-기본 서버 환경을 AMI로 생성해 약 1.86GiB 파일로 로컬 보관했다. 파일을 S3에 다시 업로드하고 복원용 AMI 및 임시 EC2를 생성해 부팅과 SSM 접속을 확인했다. 임시 검증 리소스는 정리했다.
+기본 서버 환경 AMI(약 1.86GiB)를 로컬 보관하고 재업로드·복원·부팅·SSM 접속을 검증했다.
 
-이 검증은 **기본 EC2 환경의 백업·복원 검증**이다. 최종 애플리케이션 배포 및 운영 데이터를 반영한 서비스 AMI는 별도로 생성해야 한다.
+최종 서비스 AMI도 생성해 4,740,438,191bytes(약 4.42GiB) 파일로 로컬 보관했다. SHA-256 일치, 재업로드·복원, 임시 EC2 상태 검사 정상, SSM 접속, Docker/Compose, 이미지 5개 및 정적 파일을 확인했다. 복원 루트 EBS에는 암호화를 재적용했다.
 
-최종 서비스 AMI 생성 시 자격 증명·Deploy Key·토큰·운영 비밀정보가 이미지에 포함되지 않도록 제거·폐기 여부를 확인하고, AMI와 RDS 백업을 별도로 보존한다.
+복원 EC2의 운영 RDS 접근을 차단했으므로 Backend readiness 및 통합 서비스 복원은 검증하지 않았다. AMI에는 운영 환경변수 파일이 존재하므로 공개하지 않으며 접근 제한 및 필요한 자격 증명 회전이 필요하다. 로컬 저장소 암호화 및 자격 증명 폐기 여부는 확인되지 않았다. AMI와 DB 백업은 별도로 보존한다.
 
 ## 16. 데이터 영속성 및 백업
 
-| 데이터 | 목표 저장 위치 | 현재 상태 |
+| 데이터 | AWS 운영 당시 저장 위치 | 검증·보존 상태 |
 | --- | --- | --- |
-| 용어·분류·태그·관계·사용자 학습 상태·Review Log·FSRS | RDS PostgreSQL | RDS 구축 완료, 앱 연결 및 최종 적재 전 |
-| 애플리케이션 및 정적 파일 | EC2 EBS | EC2 인프라 구축 완료 |
-| Prometheus 및 Grafana 상태 | EBS 기반 Docker Volume | 운영 배포 검증 전 |
-| Terraform State | 전용 S3 버킷 | Versioning·암호화·Locking 확인 |
-| PostgreSQL 논리 백업 | 별도 비공개 S3 백업 버킷 | 버킷·IAM 구성, 실제 RDS 백업·복원 검증 전 |
-| 최종 서비스 AMI | 로컬 암호화 보관소 및 필요 시 S3 | 배포 후 생성 예정 |
+| 용어·관계·사용자 학습 상태·Review Log·FSRS | Private RDS PostgreSQL | 적재 및 데이터 일관성 확인 |
+| 애플리케이션 및 정적 파일 | EC2 EBS | 배포 및 AMI 복원 후 파일 확인 |
+| Prometheus 및 Grafana 상태 | EBS 기반 Docker Volume | 운영 지표 확인 |
+| Terraform State | 전용 S3 버킷 | Versioning·암호화·Locking 확인, 철거 전 로컬 백업 |
+| PostgreSQL 논리 백업 | 로컬 보존 파일 | 797,674bytes, SHA-256 일치, 별도 PostgreSQL 16 복원 성공 |
+| RDS 최종 스냅샷 | RDS Snapshot | 암호화 20GiB, available 확인 후 철거 시 삭제 |
+| 최종 서비스 AMI | 로컬 보존 파일 | 약 4.42GiB, SHA-256 및 복원 부팅 확인 |
 
-RDS 자동 백업, 최종 스냅샷 및 PostgreSQL custom-format dump와 SHA-256 체크섬 기반 논리 백업을 별도로 관리한다. AMI에는 RDS 데이터가 포함되지 않으므로 DB 백업은 반드시 별도 수행한다. 복구는 별도 테스트 DB에서 수행하고 용어·관계·학습 기록 행 수 및 애플리케이션 readiness를 확인한다.
+논리 백업의 `pg_restore` 종료 코드 0 및 8개 집계 일치를 확인했다. 운영 데이터는 users 2, glossary 1,049, glossary_links 11,112, relation_types 8, user_term_progress 50, review_logs 72, user_unlocks 9였고 학습 데이터 일관성 검사에서 이상 0건을 확인했다. 시연용 학습 이력은 실제 사용자 학습 성과가 아니다. AMI에는 RDS 데이터가 포함되지 않으며 독립 DB 복원과 AMI 부팅 검증을 통합 서비스 복원 성공으로 해석하지 않는다. RDS 스냅샷에서 새 RDS를 생성하는 복원은 검증하지 않았다.
 
 ## 17. 주요 책임 경계
 
@@ -661,15 +636,24 @@ RDS 자동 백업, 최종 스냅샷 및 PostgreSQL custom-format dump와 SHA-256
 - [x] 두 PC Remote State 연결 및 Bootstrap·Production No changes 확인
 - [x] EC2 cloud-init 초기화 자동화 및 기본 AMI 백업·복원 검증
 
-### 미완료
+### AWS 운영·검증 및 종료 완료
 
-- [ ] 운영 Docker Compose에서 PostgreSQL 컨테이너 제거 및 RDS 연결 전환
-- [ ] EC2 FastAPI 애플리케이션 배포
-- [ ] 운영 RDS에 최종 용어·관계 데이터 적재
-- [ ] 도메인·HTTPS·리버스 프록시 구성 및 외부 접속 검증
-- [ ] AWS 운영 환경에서 로그인·학습·FSRS·음원·인증샷·이벤트 검증
-- [ ] Prometheus·Grafana·Exporter 및 CloudWatch 실제 운영 지표 확인
-- [ ] RDS 논리 백업·스냅샷·복원 검증
-- [ ] 최종 서비스 AMI 생성·로컬 보관·복원 검증
+- [x] EC2에 FastAPI 0.7.1과 모니터링 서비스(총 5개 컨테이너) 배포, Private RDS TLS 연결 및 `/health` 확인
+- [x] 운영 RDS 용어 1,049개·관계 11,112개 적재 및 학습 데이터 일관성 검증
+- [x] SSM Port Forwarding으로 로그인·신규 학습·평가 저장 검증
+- [x] Prometheus Target 4개 UP, Grafana 대시보드 및 CloudWatch EC2/RDS 지표 확인
+- [x] PostgreSQL 논리 백업의 SHA-256 및 독립 DB 복원(8개 집계 일치) 검증
+- [x] RDS 최종 스냅샷 생성 및 available 확인
+- [x] 최종 서비스 AMI 로컬 보관·SHA-256·재업로드·복원 EC2 부팅·SSM 접속 검증
+- [x] Terraform State 로컬 백업 및 Production 35개·Bootstrap 6개 철거
 
-상세 배포 절차와 AWS 인프라 구축 증거는 `docs/deployment-operations.md`, `docs/aws-infrastructure.md`, `docs/ami-backup-restore.md`를 참조한다.
+### 미구축·미검증 및 후속 과제
+
+- [ ] 공개 도메인·HTTPS·리버스 프록시 구성 및 외부 접속 검증
+- [ ] AWS 환경 전체 기능 회귀(음원·인증샷·이벤트 등) 및 학습 직후 통계 화면 이동 문제
+- [ ] 부하 테스트·CloudWatch Logs 및 알림 검증
+- [ ] RDS 스냅샷 기반 복원 및 AMI와 DB를 연결한 통합 서비스 복원
+
+현재 AWS 운영은 종료했고 로컬 환경으로 시연한다. 위 미검증 항목은 완료된 AWS 운영 검증과 구분한다.
+
+상세 검증 기록은 [배포 및 운영](deployment-operations.md), [AWS 인프라](aws-infrastructure.md), [AMI 및 DB 백업·복원](ami-backup-restore.md), [포트폴리오 증빙](portfolio-evidence.md)을 참조한다.
