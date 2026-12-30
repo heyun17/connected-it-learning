@@ -26,10 +26,10 @@
 
 | 폰트 | 파일 | 굵기 | 용도 | 라이선스 |
 | --- | --- | --- | --- | --- |
-| Gowun Batang | `GowunBatang-Bold.woff2` | 700 | 대문 한국어 제목, 내부 제목·숫자 | SIL OFL 1.1. [전문](fonts/GowunBatang-OFL.txt) |
-| Gowun Dodum | `GowunDodum-Regular.woff2` | 400 | 대문·내부 UI, Masthead·Settings 별칭 | SIL OFL 1.1. [전문](fonts/GowunDodum-OFL.txt) |
-| Noto Sans KR | `NotoSansKR-Variable.woff2` | 100–900 가변 | 카드·통계·설정 UI 및 기본 학습 글꼴 | SIL OFL 1.1. [전문](fonts/NotoSansKR-OFL.txt) |
-| Gloock | 해시 WOFF 파일 | 400 | Editorial v16 로그인, 범위 선택 영문 제목 | SIL OFL 1.1. [전문](fonts/Gloock-OFL.txt) |
+| Gowun Batang | `GowunBatang-Bold.woff2` | 700 | 대문 한국어 제목, 내부 제목·숫자 | SIL OFL 1.1. [전문](../../backend/server/static/design-v4/fonts/GowunBatang-OFL.txt) |
+| Gowun Dodum | `GowunDodum-Regular.woff2` | 400 | 대문·내부 UI, Masthead·Settings 별칭 | SIL OFL 1.1. [전문](../../backend/server/static/design-v4/fonts/GowunDodum-OFL.txt) |
+| Noto Sans KR | `NotoSansKR-Variable.woff2` | 100–900 가변 | 카드·통계·설정 UI 및 기본 학습 글꼴 | SIL OFL 1.1. [전문](../../backend/server/static/design-v4/fonts/NotoSansKR-OFL.txt) |
+| Gloock | 해시 WOFF 파일 | 400 | Editorial v16 로그인, 범위 선택 영문 제목 | SIL OFL 1.1. [전문](../../backend/server/static/design-v4/fonts/Gloock-OFL.txt) |
 
 디자인 기본 폰트의 실제 CSS 선언은 `fonts/fonts.css`를 기준으로 한다. 개별 디자인 파일에 포함된 Gloock 등은 해당 HTML과 `static/design-v4/`의 리소스 참조를 따른다.
 
@@ -39,9 +39,9 @@
 
 | 폰트 | 굵기 | 용도 | 라이선스 고지 |
 | --- | --- | --- | --- |
-| Anton | 400 | 큰 숫자와 영문 표시 | [전문](fonts/Poster-font-notices.txt) |
-| Liberation Sans | 700 | 라틴 글자·수치 | [전문](fonts/Poster-font-notices.txt) |
-| Poster Korean | 500, 700 | 한글 레이블용 Pretendard 기반 서브셋 | [전문](fonts/Poster-font-notices.txt) |
+| Anton | 400 | 큰 숫자와 영문 표시 | [전문](../../backend/server/static/design-v4/fonts/Poster-font-notices.txt) |
+| Liberation Sans | 700 | 라틴 글자·수치 | [전문](../../backend/server/static/design-v4/fonts/Poster-font-notices.txt) |
+| Poster Korean | 500, 700 | 한글 레이블용 Pretendard 기반 서브셋 | [전문](../../backend/server/static/design-v4/fonts/Poster-font-notices.txt) |
 
 고정 레이블용 한글 서브셋에 실제 관계 설명에서 사용하는 글자가 없을 수 있으므로 실제 데이터로 Canvas 렌더링을 확인한다. 포스터 크기와 렌더링 기준은 실제 `poster.html`의 Canvas 선언을 따른다.
 
