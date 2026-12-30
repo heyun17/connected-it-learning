@@ -3,7 +3,7 @@
     {
       "AvailabilityZoneId": "apne2-az1",
       "MapCustomerOwnedIpOnLaunch": false,
-      "OwnerId": "717418040320",
+      "OwnerId": "ACCOUNT_ID",
       "AssignIpv6AddressOnCreation": false,
       "Ipv6CidrBlockAssociationSet": [],
       "Tags": [
@@ -24,7 +24,7 @@
           "Value": "connected-it-learning"
         }
       ],
-      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-0f0b4ce37cfe64d46",
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:ACCOUNT_ID:subnet/subnet-REDACTED-04",
       "EnableDns64": false,
       "Ipv6Native": false,
       "PrivateDnsNameOptionsOnLaunch": {
@@ -35,9 +35,9 @@
       "BlockPublicAccessStates": {
         "InternetGatewayBlockMode": "off"
       },
-      "SubnetId": "subnet-0f0b4ce37cfe64d46",
+      "SubnetId": "subnet-REDACTED-04",
       "State": "available",
-      "VpcId": "vpc-03e3761d54fca89aa",
+      "VpcId": "vpc-REDACTED-01",
       "CidrBlock": "10.24.10.0/24",
       "AvailableIpAddressCount": 250,
       "AvailabilityZone": "ap-northeast-2a",
@@ -47,7 +47,7 @@
     {
       "AvailabilityZoneId": "apne2-az1",
       "MapCustomerOwnedIpOnLaunch": false,
-      "OwnerId": "717418040320",
+      "OwnerId": "ACCOUNT_ID",
       "AssignIpv6AddressOnCreation": false,
       "Ipv6CidrBlockAssociationSet": [],
       "Tags": [
@@ -68,7 +68,7 @@
           "Value": "terraform"
         }
       ],
-      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-031ddbbd70a9e3eb3",
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:ACCOUNT_ID:subnet/subnet-REDACTED-01",
       "EnableDns64": false,
       "Ipv6Native": false,
       "PrivateDnsNameOptionsOnLaunch": {
@@ -79,9 +79,9 @@
       "BlockPublicAccessStates": {
         "InternetGatewayBlockMode": "off"
       },
-      "SubnetId": "subnet-031ddbbd70a9e3eb3",
+      "SubnetId": "subnet-REDACTED-01",
       "State": "available",
-      "VpcId": "vpc-03e3761d54fca89aa",
+      "VpcId": "vpc-REDACTED-01",
       "CidrBlock": "10.24.0.0/24",
       "AvailableIpAddressCount": 250,
       "AvailabilityZone": "ap-northeast-2a",
@@ -91,7 +91,7 @@
     {
       "AvailabilityZoneId": "apne2-az3",
       "MapCustomerOwnedIpOnLaunch": false,
-      "OwnerId": "717418040320",
+      "OwnerId": "ACCOUNT_ID",
       "AssignIpv6AddressOnCreation": false,
       "Ipv6CidrBlockAssociationSet": [],
       "Tags": [
@@ -112,7 +112,7 @@
           "Value": "connected-it-learning-private-secondary"
         }
       ],
-      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-0a7f6419adf511141",
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:ACCOUNT_ID:subnet/subnet-REDACTED-03",
       "EnableDns64": false,
       "Ipv6Native": false,
       "PrivateDnsNameOptionsOnLaunch": {
@@ -123,9 +123,9 @@
       "BlockPublicAccessStates": {
         "InternetGatewayBlockMode": "off"
       },
-      "SubnetId": "subnet-0a7f6419adf511141",
+      "SubnetId": "subnet-REDACTED-03",
       "State": "available",
-      "VpcId": "vpc-03e3761d54fca89aa",
+      "VpcId": "vpc-REDACTED-01",
       "CidrBlock": "10.24.11.0/24",
       "AvailableIpAddressCount": 251,
       "AvailabilityZone": "ap-northeast-2c",
@@ -135,7 +135,7 @@
     {
       "AvailabilityZoneId": "apne2-az3",
       "MapCustomerOwnedIpOnLaunch": false,
-      "OwnerId": "717418040320",
+      "OwnerId": "ACCOUNT_ID",
       "AssignIpv6AddressOnCreation": false,
       "Ipv6CidrBlockAssociationSet": [],
       "Tags": [
@@ -156,7 +156,7 @@
           "Value": "terraform"
         }
       ],
-      "SubnetArn": "arn:aws:ec2:ap-northeast-2:717418040320:subnet/subnet-06ed8cc3a55d1b1aa",
+      "SubnetArn": "arn:aws:ec2:ap-northeast-2:ACCOUNT_ID:subnet/subnet-REDACTED-02",
       "EnableDns64": false,
       "Ipv6Native": false,
       "PrivateDnsNameOptionsOnLaunch": {
@@ -167,9 +167,9 @@
       "BlockPublicAccessStates": {
         "InternetGatewayBlockMode": "off"
       },
-      "SubnetId": "subnet-06ed8cc3a55d1b1aa",
+      "SubnetId": "subnet-REDACTED-02",
       "State": "available",
-      "VpcId": "vpc-03e3761d54fca89aa",
+      "VpcId": "vpc-REDACTED-01",
       "CidrBlock": "10.24.1.0/24",
       "AvailableIpAddressCount": 251,
       "AvailabilityZone": "ap-northeast-2c",

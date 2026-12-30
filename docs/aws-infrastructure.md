@@ -112,8 +112,8 @@ Bootstrap은 State 저장소 자체를 관리하고 Production은 서비스 인�
 
 | 구분 | Bucket | Key |
 |---|---|---|
-| Bootstrap | `connected-it-learning-state-717418040320-ap-northeast-2` | `bootstrap/terraform.tfstate` |
-| Production | `connected-it-learning-state-717418040320-ap-northeast-2` | `production/terraform.tfstate` |
+| Bootstrap | `connected-it-learning-state-ACCOUNT_ID-ap-northeast-2` | `bootstrap/terraform.tfstate` |
+| Production | `connected-it-learning-state-ACCOUNT_ID-ap-northeast-2` | `production/terraform.tfstate` |
 
 State Bucket의 설정:
 
@@ -288,8 +288,8 @@ Terraform State와 PostgreSQL 논리 백업은 서로 다른 S3 버킷으로 분
 
 | 구분 | 버킷 | 목적 |
 |---|---|---|
-| Terraform State | `connected-it-learning-state-717418040320-ap-northeast-2` | Bootstrap / Production Remote State |
-| PostgreSQL Backup | `connected-it-learning-backups-717418040320-ap-northeast-2` | PostgreSQL 논리 백업 파일 |
+| Terraform State | `connected-it-learning-state-ACCOUNT_ID-ap-northeast-2` | Bootstrap / Production Remote State |
+| PostgreSQL Backup | `connected-it-learning-backups-ACCOUNT_ID-ap-northeast-2` | PostgreSQL 논리 백업 파일 |
 
 ### 7.1 PostgreSQL Backup Bucket 설정
 

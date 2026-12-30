@@ -525,8 +525,8 @@ infra/terraform/
 
 | 구분 | Bucket | Key |
 | --- | --- | --- |
-| Bootstrap | `connected-it-learning-state-717418040320-ap-northeast-2` | `bootstrap/terraform.tfstate` |
-| Production | `connected-it-learning-state-717418040320-ap-northeast-2` | `production/terraform.tfstate` |
+| Bootstrap | `connected-it-learning-state-ACCOUNT_ID-ap-northeast-2` | `bootstrap/terraform.tfstate` |
+| Production | `connected-it-learning-state-ACCOUNT_ID-ap-northeast-2` | `production/terraform.tfstate` |
 
 State 버킷 구성:
 
