@@ -1,8 +1,8 @@
 # AWS Terraform
 
-서울 리전에 EC2 한 대와 비공개 RDS PostgreSQL 한 대를 구성한다. VPC에는 두 AZ에 걸쳐 Public Subnet과 Private Subnet을 각각 두 개 만들고, EC2와 Single-AZ RDS는 동일한 기본 AZ에 둔다. EC2의 공개 IPv4 하나는 DNS에 연결할 Elastic IP로 고정한다. 인바운드는 HTTPS 443만 열고 운영 접속은 SSM Session Manager를 사용한다. RDS 5432는 EC2 보안 그룹에만 허용한다.
+서울 리전에 EC2 한 대와 비공개 RDS PostgreSQL 한 대를 구성한다. VPC에는 두 AZ에 걸쳐 Public Subnet과 Private Subnet을 각각 두 개 만들고, EC2와 Single-AZ RDS는 동일한 기본 AZ에 둔다. EC2의 공개 IPv4 하나를 Elastic IP로 고정한다. 인바운드 TCP 443을 허용하지만 이번 운영에서 공개 도메인·HTTPS는 구축하지 않았고 SSM Session Manager 및 Port Forwarding을 사용했다. RDS 5432는 EC2 보안 그룹에만 허용한다.
 
-Terraform 1.10 이상, AWS CLI, 부트캠프 계정의 배포 권한이 필요하다. SSM 접속에는 Session Manager Plugin도 필요하다. 두 Terraform 구성 모두 입력한 계정 ID가 실제 AWS 자격 증명의 계정과 일치하는지 검사한다. AWS CLI에서 별도 프로필을 쓰는 경우 PowerShell에서 `$env:AWS_PROFILE`을 설정한다.
+2026-12-18 운영 및 Bootstrap 리소스를 철거했으며 현재 AWS 서비스는 종료 상태다. 아래 절차는 새 환경에 재배포할 때 사용한다. Terraform 1.10 이상, AWS CLI, 대상 AWS 계정의 배포 권한이 필요하다. SSM 접속에는 Session Manager Plugin도 필요하다. 두 Terraform 구성 모두 입력한 계정 ID가 실제 AWS 자격 증명의 계정과 일치하는지 검사한다. AWS CLI에서 별도 프로필을 쓰는 경우 PowerShell에서 `$env:AWS_PROFILE`을 설정한다.
 
 ## 첫 번째 작업 PC에서 State 버킷 생성
 
@@ -69,7 +69,7 @@ terraform output
 aws ssm start-session --target (terraform output -raw app_instance_id) --region ap-northeast-2
 ```
 
-`app_public_ipv4`를 도메인의 DNS 레코드에 설정한다. HTTPS 리버스 프록시와 인증서는 앱 배포에서 구성한다. 현재 443만 공개하도록 정의되어 있으므로 ACME 방식 선택 시 이 조건을 반영한다. 기존 Prometheus, Grafana, Node Exporter, cAdvisor는 운영 Compose에서 구동하고 Grafana는 SSM으로 접근한다.
+실제 AWS 운영에서는 Backend·Grafana를 loopback에 바인딩하고 SSM Port Forwarding으로 접근했다. 공개 서비스 확장 시에만 `app_public_ipv4`를 도메인의 DNS 레코드에 설정하고 HTTPS 리버스 프록시·인증서를 구성한다. TCP 443만 공개하도록 정의되어 있으므로 ACME 방식 선택 시 이 조건을 반영한다. Prometheus, Grafana, Node Exporter, cAdvisor는 Backend와 함께 운영 Compose에서 구동했다. 현재 저장소의 `docker-compose.prod.yml`에는 컨테이너 DB가 포함되어 있으므로 RDS 전용 설정을 별도 준비한다. [배포 및 운영](../../docs/deployment-operations.md)을 참조한다.
 
 RDS 관리자 시크릿은 초기 DB 설정에만 사용한다. 앱에는 별도 DB 계정을 쓰고 DB 호스트명과 RDS CA를 사용해 `sslmode=verify-full`로 연결한다. 운영 Compose의 RDS 연결과 실제 데이터 이관은 인프라 생성 후 진행한다.
 

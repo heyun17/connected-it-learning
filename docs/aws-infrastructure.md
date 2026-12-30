@@ -1,6 +1,6 @@
 # AWS 인프라 구축 및 검증 기록
 
-최종 갱신: 2026-12-18 KST (초기 구축 기록: 2026-12-12)  
+운영 검증·철거 기준: 2026-12-18 KST (초기 구축 기록: 2026-12-12)  
 인프라 구현 기준 커밋: [94157b4](https://github.com/heyun17/connected-it-learning/commit/94157b4)
 
 이 문서는 Connected IT Learning의 AWS 인프라 설계, Terraform 구축 결과, EC2 초기화 자동화, 접근 제어 및 백업·복원 검증을 기록한다. **인프라 구축 완료와 애플리케이션 운영 배포 완료는 구분한다.** 이후 FastAPI 배포 및 RDS 연결을 검증하고 AWS 리소스를 철거했다. 초기 구축 기록과 최종 결과를 구분한다.
@@ -77,7 +77,7 @@ AWS Seoul (ap-northeast-2)
 
 RDS는 Public Access를 비활성화하고, 데이터베이스 Security Group은 Application Security Group에서 오는 TCP 5432만 허용한다. EC2에 연결된 보안 그룹은 외부에서 TCP 443만 허용하며 SSH 22는 개방하지 않는다.
 
-현재 Terraform에는 HTTPS 443 인바운드 규칙이 있지만, 도메인·인증서·리버스 프록시를 이용한 최종 HTTPS 서비스 구성 및 외부 접속 검증은 애플리케이션 배포 단계에서 수행한다.
+Terraform에는 TCP 443 인바운드 규칙이 있었지만 공개 도메인·인증서·리버스 프록시를 구축하지 않았다. 실제 Backend 및 Grafana 접근은 loopback과 SSM Port Forwarding으로 검증했다. 공개 HTTPS는 향후 확장 시 별도 구성·검증할 항목이다.
 
 ### 2.2 인스턴스 및 자격 증명 보호
 
@@ -378,7 +378,7 @@ Deploy Key, 개인 키, 토큰 및 운영 비밀정보가 AMI에 포함되지 �
 - [ ] 최종 서비스 AMI 생성·로컬 보관·SHA-256 검증·복원 테스트
 - [ ] AWS 삭제 전 Terraform State, DB 백업, AMI 및 포트폴리오 증거 자료 보존 확인
 
-AWS 배포와 정리 작업의 순서는 [개발 계획](plan.md) 및 [배포·운영 절차](deployment-operations.md)를 기준으로 진행한다.
+위 목록은 초기 구축 당시 계획이며 실제 최종 운영·정리 결과는 12절, 재배포 절차는 [배포·운영 절차](deployment-operations.md)를 참조한다.
 
 ## 12. 최종 운영 및 철거 기록 (2026-12-18 KST)
 

@@ -41,7 +41,7 @@ IT 용어의 이름과 뜻부터 시작해 개념 간 관계를 따라 학습하
 - 한글 또는 한글·영어 혼용 용어 중 부자연스러운 TTS 항목은 재생 대상에서 제외
 - 음원 파일은 `backend/server/static/audio/`에 저장
 
-세부 제작 과정은 [발음 음원 제작 및 품질 검증](docs/audio-production.md)을 참조한다.
+세부 제작 과정은 [발음 음원 제작 및 품질 검증](docs/audio-production.md), 공개된 자체 배치 생성·검수 도구는 [Kokoro 도구](tools/kokoro/README.md)를 참조한다. Kokoro 모델과 Windows 번들 자체는 외부 제공 리소스이며 재배포하지 않는다.
 
 ## 기술 구성
 
@@ -82,29 +82,25 @@ Static assets: HTML / CSS / JavaScript / Fonts / MP3
 ### AWS 운영 당시 구조
 
 ```text
-Browser
-   │ HTTPS (운영 배포 단계)
+Administrator / Demo Browser
+   │ AWS SSM Session Manager / Port Forwarding
    ▼
 EC2 / Docker Compose
-   ├─ FastAPI
+   ├─ FastAPI (127.0.0.1:8000) ── TLS verify-full / TCP 5432 ── Private RDS PostgreSQL
    ├─ Prometheus
-   ├─ Grafana
+   ├─ Grafana (127.0.0.1:3000)
    ├─ Node Exporter
    └─ cAdvisor
-   │ PostgreSQL 5432 (private)
-   ▼
-Private RDS for PostgreSQL
 
-Administrator ── SSM Session Manager ── EC2
 Terraform CLI ── S3 Remote State
-PostgreSQL logical backup ── private S3 backup bucket
+PostgreSQL logical backup ── local backup / independent restore
 ```
 
 AWS 리소스는 서울 리전(`ap-northeast-2`)에 구성했다. VPC 1개, 2개 AZ에 걸친 Public Subnet 2개와 Private Subnet 2개를 사용한다. EC2는 `t3.medium`, RDS는 PostgreSQL 16 계열 `db.t4g.micro`의 Single-AZ 구성이다. RDS는 Public Access를 비활성화하고 EC2 보안 그룹에서만 TCP 5432 접근을 허용한다. SSH 22 대신 SSM Session Manager를 관리자 접속 경로로 사용한다. ALB, NAT Gateway, Auto Scaling 및 RDS Multi-AZ는 초기 비용과 규모를 고려해 사용하지 않았다.
 
 ## Terraform 및 인프라 구축 결과
 
-Terraform으로 AWS 인프라를 코드화하고 S3 Remote Backend를 사용한다.
+Terraform으로 AWS 인프라를 코드화하고 운영 당시 S3 Remote Backend를 사용했다.
 
 - Bootstrap State와 Production State를 별도 Key로 관리
 - S3 Versioning, SSE-S3, Public Access Block 적용
@@ -170,8 +166,11 @@ Invoke-RestMethod http://localhost:8000/health
 - [데이터 모델](docs/data-model.md)
 - [디자인 인계 및 통합](docs/design-handoff-v4/README.md)
 
-### 데이터·음원
+### 데이터·음원 및 검증
+- [임베딩 모델 비교 실험](docs/embedding-benchmark.md)
+- [학습 순서 및 FSRS 검증](docs/learning-validation.md)
 - [발음 음원 제작 및 품질 검증](docs/audio-production.md)
+- [Kokoro 배치 생성·검수 도구](tools/kokoro/README.md)
 - [폰트 라이선스](docs/FONT_LICENSES.md)
 
 ### 인프라·운영

@@ -2,9 +2,9 @@
 
 ## 1. 운영 목표 및 실제 구축 상태
 
-AWS 서울 리전(`ap-northeast-2`)에 Terraform으로 인프라를 구축했다. 인프라 생성 및 접근 검증과 애플리케이션 운영 배포는 구분한다.
+AWS 서울 리전(`ap-northeast-2`)에 Terraform으로 인프라를 구축하고 FastAPI·Private RDS 운영 검증 및 독립 백업 복원을 수행했다. 2026-12-18 운영 리소스를 철거했으며 현재 시연은 로컬 환경을 사용한다. 아래 구축·재배포 절차는 운영 당시 구성과 향후 재현 방법을 설명한다.
 
-### 1.1 목표 아키텍처
+### 1.1 실제 운영 아키텍처
 
 - VPC 1개, 2 Availability Zones
 - Public Subnet 2개 및 Private Subnet 2개
@@ -12,13 +12,13 @@ AWS 서울 리전(`ap-northeast-2`)에 Terraform으로 인프라를 구축했다
 - Private RDS PostgreSQL `db.t4g.micro`, gp3 20GB, Single-AZ
 - SSM Session Manager 및 EC2 IAM Role
 - SSH TCP 22 미개방, RDS TCP 5432는 EC2 Security Group에서만 허용
-- 외부 HTTPS 443 진입, Grafana는 SSM Port Forwarding으로 접근
-- CloudWatch와 Prometheus, Grafana, Node Exporter, cAdvisor 사용 목표
-- RDS 자동 백업 및 S3 논리 백업
+- Backend 및 Grafana loopback 바인딩, SSM Port Forwarding으로 접근. 공개 도메인·HTTPS는 미구축
+- CloudWatch EC2/RDS 기본 지표 및 Prometheus, Grafana, Node Exporter, cAdvisor
+- RDS 자동 백업 설정, 최종 스냅샷, 논리 백업 로컬 보존 및 독립 복원
 
 ALB, Auto Scaling, Multi-AZ 및 NAT Gateway는 초기 비용과 규모를 고려해 도입하지 않았다. 두 AZ에 서브넷을 두었지만 EC2와 RDS는 각각 단일 인스턴스이며 현재 고가용성 구성은 아니다.
 
-### 1.2 초기 구축 상태 (2026-12-12, 이력)
+### 1.2 최종 구축·운영 상태 (2026-12-18)
 
 | 항목 | 상태 |
 |---|---|
@@ -34,12 +34,14 @@ ALB, Auto Scaling, Multi-AZ 및 NAT Gateway는 초기 비용과 규모를 고려
 | Terraform Plan | Bootstrap / Production No changes |
 | EC2 cloud-init | 자동 설치 성공, 약 213.52초 |
 | 기본 환경 AMI | 로컬 보관·복원·SSM 접속 확인 |
-| FastAPI 운영 배포 | 미완료 |
-| FastAPI → RDS 연결 | 미완료 |
-| 최종 용어·관계 데이터 RDS 적재 | 미완료 |
-| 도메인·HTTPS 서비스 | 미완료 |
-| AWS 운영 모니터링 | 미완료 |
-| RDS 논리 백업·복원 | 미완료 |
+| FastAPI 운영 배포 | FastAPI 0.7.1, 모니터링 포함 5개 컨테이너 |
+| FastAPI → RDS 연결 | TLS verify-full 및 Health Check 정상 |
+| 최종 용어·관계 데이터 RDS 적재 | 1,049개 / 11,112개 확인 |
+| 도메인·HTTPS 서비스 | 미구축; SSM Port Forwarding으로 검증 |
+| AWS 운영 모니터링 | Prometheus 4개 Target UP, Grafana 및 CloudWatch 지표 확인 |
+| RDS 논리 백업·복원 | SHA-256 및 독립 DB 복원 8개 집계 일치 |
+| 최종 AMI | 로컬 보존 및 복원 부팅·SSM 확인 |
+| AWS 운영 종료 | Production 35개, Bootstrap 6개 철거 |
 
 인프라 세부 내용과 구축 증거는 [AWS 인프라 구축 및 검증 기록](aws-infrastructure.md)을 참조한다.
 
@@ -173,9 +175,9 @@ terraform output -raw database_master_secret_arn
 
 RDS는 Private Subnet에 있으며 Public Access가 비활성화되어 있다. DB Security Group은 EC2 Application Security Group에서 오는 TCP 5432만 허용한다.
 
-### 4.1 실제 운영 RDS 연결 전환 시 확인
+### 4.1 RDS 연결 확인 및 재배포 절차
 
-현재 인프라와 RDS 인스턴스는 구축했지만 FastAPI가 RDS에 연결된 운영 배포는 아직 완료되지 않았다. 다음을 순서대로 수행한다.
+실제 AWS 운영에서 FastAPI의 Private RDS TLS verify-full 연결 및 Health Check를 검증했다. 재배포 시 다음 절차를 따른다.
 
 1. RDS 관리형 Secret을 안전하게 조회한다.
 2. 관리자 계정으로 애플리케이션 전용 DB 사용자와 최소 권한을 생성한다.
@@ -209,20 +211,17 @@ docker-compose.prod.yml
 
 Backend는 현재 `database` 서비스의 healthy 상태에 의존한다. 따라서 이 파일은 아직 Private RDS 전환이 완료된 운영 Compose가 아니다.
 
-### 5.2 RDS 전환 후 목표 Compose
+### 5.2 AWS 운영 당시 Compose 및 재배포
 
-운영 전환 시 PostgreSQL 컨테이너와 Backend의 `depends_on: database`를 제거하고 Backend가 RDS endpoint로 연결되도록 별도 Compose 설정을 검증한다.
+AWS에서 PostgreSQL 컨테이너와 Backend의 `depends_on: database`를 제거한 5개 서비스 구성을 실행했고 Backend를 Private RDS에 연결했다. 현재 저장소의 `docker-compose.prod.yml`은 컨테이너 DB 구성으로 유지되므로 재배포 시 RDS 전용 Compose 설정을 별도 준비해야 한다.
 
 ```text
 EC2
-├─ backend (FastAPI)
+├─ backend (FastAPI) ──→ Private RDS PostgreSQL
 ├─ prometheus
 ├─ grafana
 ├─ node-exporter
 └─ cadvisor
-       │
-       ▼
-Private RDS PostgreSQL
 ```
 
 개발용 `docker-compose.yml`과 로컬 PostgreSQL은 유지한다. 운영 환경에서는 다음을 적용한다.
@@ -233,14 +232,14 @@ Private RDS PostgreSQL
 - Grafana 관리자 비밀번호: 안전한 비밀정보
 - 운영 환경변수 파일 권한 제한(예: chmod 600)
 - Secrets Manager 또는 안전한 Secret 주입 방식
-- Grafana는 localhost 바인딩을 유지하고 SSM Port Forwarding으로 접근
+- Backend와 Grafana를 localhost에 바인딩하고 SSM Port Forwarding으로 접근
 - Backend Health Check는 실제 DB readiness를 확인
 
-RDS 전환용 Compose와 환경변수 설정이 검증된 후에만 아래 명령을 사용한다.
+재배포 시 `docker-compose.prod.yml`을 참고해 RDS 전용 Compose 파일(아래 예시 이름 `docker-compose.rds.yml`; 저장소에 존재한다고 가정하지 않음)을 별도로 준비한다. DB 서비스·의존성 제거, TLS CA 및 연결 설정, loopback 바인딩을 확인한 후 아래 명령을 사용한다.
 
 ```bash
 prod() {
-  docker compose --env-file .env.production -f docker-compose.prod.yml "$@"
+  docker compose --env-file .env.production -f docker-compose.rds.yml "$@"
 }
 
 prod config
@@ -293,13 +292,13 @@ prod exec backend python scripts/validate_relation_results.py /tmp/relations.jso
   --report-output /tmp/relation_validation_report.json
 ```
 
-위 스크립트는 정규화 결과와 검증 보고서를 생성한다. 이것만으로 `glossary_links`에 데이터가 적재되는 것은 아니다. 실제 DB 적재 절차를 별도로 확정하고 적용 후 관계 행 수, 중복·자기참조·알 수 없는 term_id, 그래프 검증 결과 및 실제 신규 학습 경로를 확인한다.
+위 스크립트는 정규화 결과와 검증 보고서를 생성한다. 이것만으로 `glossary_links`에 데이터가 적재되는 것은 아니다. 실제 운영 RDS에는 최종 관계 11,112행을 적재하고 강도별 집계 및 관계 기반 신규 학습 순서 구조를 검증했다. 재배포 시 검증된 관계 적재 SQL 등 별도 비공개 자료를 준비하고 관계 행 수, 중복·자기참조·알 수 없는 term_id 및 그래프 검증 결과를 확인한다.
 
 ## 7. 외부 접속 및 모니터링
 
-### 7.1 HTTPS
+### 7.1 공개 HTTPS (미구축; 향후 확장)
 
-배포 환경에서 다음을 구성하고 검증한다.
+실제 운영 검증은 SSM Port Forwarding으로 수행했다. 공개 서비스로 확장할 경우 다음을 구성하고 검증한다.
 
 - 도메인 DNS → Elastic IP
 - TLS 인증서
@@ -308,11 +307,11 @@ prod exec backend python scripts/validate_relation_results.py /tmp/relations.jso
 - Backend 8000 및 Grafana 3000의 직접 인터넷 노출 방지
 - 외부 HTTPS 응답과 내부 `/health` 결과를 각각 확인
 
-현재 인프라 Security Group은 TCP 443 인바운드를 허용하지만 도메인, 인증서 및 Reverse Proxy는 별도 배포 작업이다.
+Terraform Security Group이 TCP 443을 허용하는 것과 실제 HTTPS 서비스 제공은 구분한다. 이번 운영에서는 도메인·인증서·Reverse Proxy를 구성하지 않았다.
 
-### 7.2 Grafana SSM Port Forwarding
+### 7.2 Backend 및 Grafana SSM Port Forwarding
 
-Grafana는 EC2 localhost에 바인딩하고 SSM Port Forwarding으로 접근한다.
+운영 당시 Backend와 Grafana는 EC2 localhost에 바인딩하고 SSM Port Forwarding으로 접근했다. 아래는 재배포 시 Grafana 접속 예시다.
 
 ```bash
 aws ssm start-session \
@@ -336,11 +335,11 @@ aws ssm start-session \
 | FastAPI | 요청량·응답 시간·오류율 메트릭 |
 | Docker Health Check | Backend 및 의존 서비스 상태 |
 
-현재 모니터링 서비스 정의와 설정 파일이 저장소에 있다는 사실과 AWS에서 실제 수집이 검증됐다는 사실을 구분한다. 운영 배포 후 Targets, Dashboard, CloudWatch 지표와 알림을 확인한다.
+실제 운영에서 Prometheus Target 4개 UP, Grafana 대시보드 및 CloudWatch EC2/RDS 지표를 확인했다. CloudWatch Logs 그룹은 없었으며 Docker 보존 로그를 확인했다. 부하 테스트와 알림 검증은 미실시다. 실측 수치는 13절을 참조한다.
 
 ## 8. 백업 및 복구
 
-RDS 자동 백업 보존 기간은 Terraform에서 7일로 설정했고, 삭제 보호와 최종 Snapshot을 활성화했다. 별도 PostgreSQL 논리 백업은 custom-format dump와 SHA-256을 사용해 비공개 S3 버킷의 `postgresql/` prefix에 보관한다.
+RDS 자동 백업 보존 기간은 Terraform에서 7일로 설정했고, 삭제 보호와 최종 Snapshot을 활성화했다. 별도 PostgreSQL 논리 백업은 custom-format dump와 SHA-256을 사용하며 비공개 S3 백업 버킷도 구성했다. 최종 논리 백업은 로컬에 보존하고 독립 PostgreSQL에 복원했다. RDS 최종 스냅샷은 생성 확인 후 철거 시 삭제했다.
 
 기존 `backup_postgres.sh` 및 `restore_postgres.sh`는 컨테이너 DB/OCI 환경 전용이다. RDS 전환 전에 이 스크립트를 운영 RDS 백업·복원용으로 사용하지 않는다.
 
@@ -383,25 +382,24 @@ curl -fsS http://127.0.0.1:8000/health
 
 `prod down`은 Compose 서비스만 중지하며 RDS 인스턴스, RDS 데이터 및 Terraform 리소스를 삭제하지 않는다. 운영 데이터와 백업을 별도로 확인하지 않고 DB 컨테이너 볼륨이나 AWS 리소스를 삭제하지 않는다.
 
-## 10. 운영 검증 계획 체크리스트 (이력; 실제 결과는 13절)
+## 10. 최종 운영 검증 체크리스트 (2026-12-18)
 
-- [ ] SSM 접속 정상
-- [ ] RDS Private 접근 및 전용 DB 계정 연결
-- [ ] RDS TLS hostname 검증
-- [ ] 운영 Compose에서 PostgreSQL 컨테이너 제거
-- [ ] FastAPI와 RDS 연결 및 `/health` 정상
-- [ ] 최종 용어 1,049개 적재
-- [ ] 최종 관계 11,112쌍 적재 및 그래프 검증
-- [ ] 로그인·신규 학습·FSRS 복습
-- [ ] MP3 및 폰트 정적 파일 제공
-- [ ] 통계·인증샷 PNG 저장
-- [ ] 이벤트·오너먼트 영속성
-- [ ] HTTPS 외부 접속
-- [ ] Prometheus Targets 및 Grafana Dashboard
-- [ ] CloudWatch EC2·RDS 지표
-- [ ] RDS 논리 백업 업로드 및 별도 DB 복원
-- [ ] 최종 서비스 AMI 생성·로컬 보관·복원 확인
-- [ ] 배포 Git commit SHA 및 검증 증거 기록
+- [x] SSM 접속 및 Backend/Grafana Port Forwarding
+- [x] RDS Private 연결 및 TLS hostname 검증, `/health` 정상
+- [x] AWS 운영 Compose에서 PostgreSQL 컨테이너 제외
+- [x] 최종 용어 1,049개 및 관계 11,112쌍 적재·검증
+- [x] 로그인·신규 학습·평가 저장 및 FSRS 데이터 무결성
+- [x] 관계 기반 신규 학습 순서 구조 검증
+- [x] Prometheus Targets 4개 UP, Grafana Dashboard, CloudWatch EC2/RDS 지표
+- [x] RDS 논리 백업 로컬 보관·독립 DB 복원, 최종 스냅샷 생성 확인
+- [x] 최종 서비스 AMI 생성·로컬 보관·복원 부팅 및 SSM 접속
+- [x] Terraform State 로컬 보존 및 41개 리소스 철거
+- [ ] AWS 전체 기능 회귀(음원·폰트·통계·인증샷·이벤트 등)
+- [ ] 공개 HTTPS
+- [ ] 부하 테스트·CloudWatch Logs 및 알림 검증
+- [ ] RDS 스냅샷 자체 복원 및 AMI·DB 통합 서비스 복원
+
+기타 상세 결과와 한계는 13절 및 [포트폴리오 증빙](portfolio-evidence.md)을 참조한다.
 
 ## 11. AWS 삭제 전 데이터 보존 및 정리
 
