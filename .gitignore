@@ -47,6 +47,7 @@ Desktop.ini
 
 # Connected IT Learning
 backend/server/static/fonts/*.woff2
+backend/server/static/fonts/GangwonEduAll-Light.ttf
 backend/data/generated/
 backups/
 *.dump

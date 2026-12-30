@@ -1,4 +1,5 @@
-Embedded Anton, Liberation Sans and Noto Sans KR font licenses
+Poster font notices: Anton, Liberation Sans and Pretendard-derived label subsets
+Noto Sans KR notices below are retained for the earlier design version. The current Poster Korean 500/700 subsets are Pretendard-derived; see the Pretendard notice at the end.
 Copyright 2018-2021 The Noto Project Authors (https://github.com/notofonts/noto-cjk)
 The embedded fonts are subsets converted to WOFF.
 Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)

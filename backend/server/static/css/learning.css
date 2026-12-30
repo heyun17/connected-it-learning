@@ -1084,7 +1084,7 @@ button.scope-option:hover,
 
 @font-face {
     font-family: "GangwonEduAll";
-    src: url("/static/fonts/GangwonEduAll-Regular.woff2") format("woff2");
+    src: url("/static/fonts/GangwonEduAll-Light.ttf") format("truetype");
     font-style: normal;
     font-weight: 400;
     font-display: swap;

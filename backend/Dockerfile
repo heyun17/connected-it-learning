@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Bundle pinned WOFF2 assets into the production image so runtime font loading
+# Prepare local webfont assets into the production image so runtime font loading
 # never depends on a third-party CDN.
 RUN python scripts/fetch_webfonts.py
 

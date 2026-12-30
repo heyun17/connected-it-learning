@@ -41,7 +41,7 @@
 | --- | --- | --- | --- |
 | Anton | 400 | 큰 숫자와 영문 표시 | [전문](../../backend/server/static/design-v4/fonts/Poster-font-notices.txt) |
 | Liberation Sans | 700 | 라틴 글자·수치 | [전문](../../backend/server/static/design-v4/fonts/Poster-font-notices.txt) |
-| Poster Korean | 500, 700 | 한글 레이블용 Pretendard 기반 서브셋 | [전문](../../backend/server/static/design-v4/fonts/Poster-font-notices.txt) |
+| Poster Korean | 500, 700 | 한글 레이블용 Pretendard 기반 서브셋 (현재 500/700, 이전 Noto 고지는 이력용) | [전문](../../backend/server/static/design-v4/fonts/Poster-font-notices.txt) |
 
 고정 레이블용 한글 서브셋에 실제 관계 설명에서 사용하는 글자가 없을 수 있으므로 실제 데이터로 Canvas 렌더링을 확인한다. 포스터 크기와 렌더링 기준은 실제 `poster.html`의 Canvas 선언을 따른다.
 
@@ -61,7 +61,7 @@
 | 나눔스퀘어라운드 | Regular 400 | 네이버·네이버문화재단 나눔글꼴 라이선스. [공식 배포](https://hangeul.naver.com/font) |
 | 마루부리 | Regular 400 | 네이버·네이버문화재단 마루부리 라이선스. [공식 조건](https://help.naver.com/service/30048/contents/25663?lang=ko&osType=COMMONOS) |
 | LINE Seed KR | Regular 400 | SIL OFL 1.1, LINE. [공식 배포](https://seed.line.me/index_kr.html) |
-| 강원교육모두체 | Light, 내장 메타데이터 200 | 강원특별자치도교육청 배포 조건. 웹 사용 허용, 출처 표기 권장, 글꼴 자체 유료 양도·판매 금지. 파일 변환·재배포는 권리자 조건을 별도 확인. [공식 조건](https://www.gwe.go.kr/main/content.do?key=m2307211207715) |
+| 강원교육모두체 | Light, 공식 TTF | 강원특별자치도교육청 배포 조건. 웹 사용 허용, 출처 표기 권장, 글꼴 자체 유료 양도·판매 금지. 교육청 공식 Windows 패키지에서 Light TTF를 선택해 원본 그대로 사용; 저장소에 폰트 파일을 재배포하지 않음. [공식 조건](https://www.gwe.go.kr/main/content.do?key=m2307211207715) |
 | 경기천년바탕 | Regular 400 | 경기도 서체 이용조건. 웹 사용 및 프로그램 탑재·배포 허용, 글꼴 자체 판매·유료 양도 금지. [공식 조건](https://www.gg.go.kr/contents/contents.do?ciIdx=679&menuId=2457) |
 
 실제 선택 가능한 폰트 목록과 해금 조건의 기준은 Backend의 `FONT_TIERS` 및 `available_fonts` 응답이다. 시안의 폰트 미리보기와 서버의 사용자별 해금 정책을 혼동하지 않는다.
@@ -74,4 +74,4 @@
 - 폰트 파일을 추출하거나 공식 전체본으로 교체할 때 해당 배포본의 저작권 고지와 라이선스 전문을 함께 보관한다.
 - 폰트명 보호 조건과 재배포 조건은 원 제공자의 라이선스를 따른다.
 
-상세 라이선스 전문 및 서비스 전체 폰트 관리 기록은 [FONT_LICENSES.md](../FONT_LICENSES.md)를 참조한다. 디자인 ZIP과 서비스 정적 폰트 파일의 경로는 서로 다를 수 있으므로 실제 CSS의 `src` 경로를 기준으로 배포한다.
+상세 라이선스 전문 및 서비스 전체 폰트 관리 기록은 [FONT_LICENSES.md](../FONT_LICENSES.md)와 [폰트별 권리자 고지](../../backend/server/static/fonts/licenses/NOTICE.md)를 참조한다. 디자인 ZIP과 서비스 정적 폰트 파일의 경로는 서로 다를 수 있으므로 실제 CSS의 `src` 경로를 기준으로 배포한다.

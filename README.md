@@ -171,7 +171,7 @@ Invoke-RestMethod http://localhost:8000/health
 - [학습 순서 및 FSRS 검증](docs/learning-validation.md)
 - [발음 음원 제작 및 품질 검증](docs/audio-production.md)
 - [Kokoro 배치 생성·검수 도구](tools/kokoro/README.md)
-- [폰트 라이선스](docs/FONT_LICENSES.md)
+- [폰트 라이선스·공식 배포 출처 및 저작권 고지](docs/FONT_LICENSES.md)
 
 ### 인프라·운영
 - [Terraform 구축 절차](infra/terraform/README.md)
